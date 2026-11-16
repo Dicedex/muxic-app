@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import '../main.dart';
+import '../state/dunda_state_controller.dart';
 
 class DundaMusicPlayerScreen extends StatefulWidget {
   const DundaMusicPlayerScreen({super.key});
@@ -12,6 +13,9 @@ class DundaMusicPlayerScreen extends StatefulWidget {
 }
 
 class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen> {
+  final DundaStateController _appState = DundaStateController.instance;
+
+  bool get _isPlaying => _appState.isPlaying;
   static const String _dundaLogoUrl =
       'https://lh3.googleusercontent.com/aida/ALJJyrDLff_A9eCZrCVifmM0GmNZ-VIIYY6p5EMnL-D4CvmskUf1c2HW_GCgUrTKFKI0PZS3Cjki_Sk3kLSvxHYSazhF7u6MpepGGYTcaHZvQ6yszGaS-JMlJrVUQmx3dVVWIUegmwMATSJ1XWdk7GffZd7qf4UrGQ-OiDdzFMbQZRdvZEpfrKVQUQJe8SeycE3ZHCRPZIiHJgSktzrwkWg8MvocC-uWKw7mk_Gym08chUbe';
 
@@ -20,8 +24,6 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen> {
 
   static const String _albumCoverUrl =
       'https://lh3.googleusercontent.com/aida-public/AB6AXuDKvyuDvDGDlz7jNt2wDdn-A4Fl9f0lrLxJkvO3yizEc6BoxnX1KJOsZNgPxdr0sQK5nlv7cYmkc8n1RxU6qr0MQ5RHZr4RHDFC13pgM1aN_gMInCMbv_e-fv44nZPRWKIHW0o7ZN_cVpxsgByndyFhXKbVksxNJ9okiF3SP9thBlIqAKjwIYH1upUv8eWJUrBHZnWVaAGXQJ8wb_MmAiuQWFU4g2D8OtjMg5fQwFg';
-
-  static const List<String> _qualities = ['FLAC', '320k', '96k Lite'];
 
   static const List<double> _playedWaveformHeights = [
     12, // h-3
@@ -53,15 +55,24 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen> {
     8, // h-2
   ];
 
-  bool _isPlaying = true;
-  int _qualityIndex = 0;
   bool _isTipScaling = false;
   Timer? _tipScaleTimer;
 
   @override
+  void initState() {
+    super.initState();
+    _appState.addListener(_onGlobalStateChanged);
+  }
+
+  @override
   void dispose() {
+    _appState.removeListener(_onGlobalStateChanged);
     _tipScaleTimer?.cancel();
     super.dispose();
+  }
+
+  void _onGlobalStateChanged() {
+    if (mounted) setState(() {});
   }
 
   void _goBack() {
@@ -73,6 +84,7 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen> {
   }
 
   void _triggerMomoTipBounce() {
+    _appState.sendArtistMoMoTip(10);
     _tipScaleTimer?.cancel();
     setState(() => _isTipScaling = true);
     _tipScaleTimer = Timer(const Duration(milliseconds: 200), () {
@@ -399,9 +411,7 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen> {
               // Quality Toggle (#qualityToggle)
               _ActiveColorPillButton(
                 onTap: () {
-                  setState(() {
-                    _qualityIndex = (_qualityIndex + 1) % _qualities.length;
-                  });
+                  _appState.cyclePlayerQualityBadge();
                 },
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -413,7 +423,7 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen> {
                     ),
                     const SizedBox(width: 4), // gap-1
                     Text(
-                      _qualities[_qualityIndex],
+                      _appState.playerQualityBadge,
                       style: DundaTypography.labelSm(
                         color: DundaColors.primary,
                         fontWeight: FontWeight.w700,
@@ -597,7 +607,7 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen> {
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 320), // max-w-xs
             child: Text(
-              'Aweah (Acoustic VIP)',
+              _appState.currentTrack.title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
@@ -607,29 +617,36 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen> {
             ),
           ),
           const SizedBox(height: 4), // mt-space-xs
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                'Yo Maps',
-                style: DundaTypography.titleSm(
-                  color: DundaColors.onSurfaceVariant,
-                  fontWeight: FontWeight.w500,
+          GestureDetector(
+            onTap: () {
+              Navigator.of(context).pushNamed('/artist');
+            },
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  _appState.currentTrack.artist,
+                  style: DundaTypography.titleSm(
+                    color: DundaColors.onSurfaceVariant,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 4), // gap-space-xs
-              const Icon(
-                Icons.verified_rounded,
-                size: 18,
-                color: DundaColors.primary,
-              ),
-            ],
+                const SizedBox(width: 4), // gap-space-xs
+                const Icon(
+                  Icons.verified_rounded,
+                  size: 18,
+                  color: DundaColors.primary,
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 8), // mt-space-sm
           // Clickable Producer Credit
           PressableScaleButton(
             pressedScale: 0.95,
-            onTap: () {},
+            onTap: () {
+              Navigator.of(context).pushNamed('/artist');
+            },
             child: Container(
               padding: const EdgeInsets.symmetric(
                 horizontal: 12, // px-space-md
@@ -649,7 +666,7 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen> {
                   ),
                   const SizedBox(width: 4), // gap-space-xs
                   Text(
-                    'Prod. by Mr Stash (Kalandanya Music)',
+                    _appState.currentTrack.producerCredit,
                     style: DundaTypography.bodySm(
                       color: DundaColors.onSurfaceVariant,
                     ).copyWith(
@@ -826,7 +843,9 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen> {
           // Skip Previous
           PressableScaleButton(
             pressedScale: 0.90,
-            onTap: () {},
+            onTap: () {
+              _appState.previousTrack();
+            },
             child: const SizedBox(
               width: 48, // w-12
               height: 48, // h-12
@@ -844,9 +863,7 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen> {
           PressableScaleButton(
             pressedScale: 0.95,
             onTap: () {
-              setState(() {
-                _isPlaying = !_isPlaying;
-              });
+              _appState.togglePlayPause();
             },
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 150),
@@ -877,7 +894,9 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen> {
           // Skip Next
           PressableScaleButton(
             pressedScale: 0.90,
-            onTap: () {},
+            onTap: () {
+              _appState.nextTrack();
+            },
             child: const SizedBox(
               width: 48, // w-12
               height: 48, // h-12
@@ -1530,7 +1549,12 @@ class _TipAmountPresetButtonState extends State<_TipAmountPresetButton> {
       cursor: SystemMouseCursors.click,
       child: PressableScaleButton(
         pressedScale: 0.95,
-        onTap: () {},
+        onTap: () {
+          final parsed =
+              int.tryParse(widget.label.replaceAll(RegExp(r'[^0-9]'), '')) ??
+                  10;
+          DundaStateController.instance.sendArtistMoMoTip(parsed);
+        },
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 150),
           padding: const EdgeInsets.symmetric(vertical: 4), // py-space-xs

@@ -1,6 +1,7 @@
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import '../main.dart';
+import '../state/dunda_state_controller.dart';
 
 /// Screen 7: Dunda — Profile, Micro-Pass Store & Data Guard Screen
 /// Exact 1:1 conversion of the shared HTML/Tailwind/JS mobile_tab code.
@@ -12,6 +13,8 @@ class DundaProfileScreen extends StatefulWidget {
 }
 
 class _DundaProfileScreenState extends State<DundaProfileScreen> {
+  final DundaStateController _appState = DundaStateController.instance;
+
   // Interactive Stream Quality Target selector ('saver' | 'balanced' | 'studio')
   String _selectedQuality = 'saver';
 
@@ -20,8 +23,24 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
   bool _downloadOverWifiOnly = true;
 
   // Mini player state
-  bool _isMiniPlayerPlaying = true;
-  bool _isMiniPlayerFavorited = false;
+  bool get _isMiniPlayerPlaying => _appState.isPlaying;
+  bool get _isMiniPlayerFavorited => _appState.isCurrentTrackLiked;
+
+  @override
+  void initState() {
+    super.initState();
+    _appState.addListener(_onGlobalStateChanged);
+  }
+
+  @override
+  void dispose() {
+    _appState.removeListener(_onGlobalStateChanged);
+    super.dispose();
+  }
+
+  void _onGlobalStateChanged() {
+    if (mounted) setState(() {});
+  }
 
   // Hover states
   bool _isManageBtnHovered = false;
@@ -606,7 +625,7 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
                     ),
                     const SizedBox(height: 4), // mt-space-xs
                     Text(
-                      '7-Day Unlimited Commuter',
+                      _appState.activePassName,
                       style: DundaTypography.headlineMd(
                         color: DundaColors.onSurface,
                       ).copyWith(fontWeight: FontWeight.w700),
@@ -653,7 +672,7 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
                   children: [
                     const TextSpan(text: 'Expires in '),
                     TextSpan(
-                      text: '3 Days, 14 Hours',
+                      text: _appState.activePassExpiry,
                       style: DundaTypography.labelSm(
                         color: DundaColors.onSurface,
                         fontWeight: FontWeight.w600,
@@ -663,7 +682,7 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
                 ),
               ),
               Text(
-                '58% Remaining',
+                '${(_appState.activePassRemainingFraction * 100).round()}% Remaining',
                 style: DundaTypography.labelSm(
                   color: DundaColors.primaryContainer,
                   fontWeight: FontWeight.w700,
@@ -682,7 +701,7 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
             alignment: Alignment.centerLeft,
             clipBehavior: Clip.antiAlias,
             child: FractionallySizedBox(
-              widthFactor: 0.58, // 58%
+              widthFactor: _appState.activePassRemainingFraction, // 58%
               child: Container(
                 height: 8,
                 decoration: BoxDecoration(
@@ -706,7 +725,13 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
               Expanded(
                 child: PressableScaleButton(
                   pressedScale: 0.95,
-                  onTap: () {},
+                  onTap: () {
+                    _appState.activateOrExtendPass(
+                      passName: '7-Day Unlimited Commuter',
+                      expiryLabel: '10 Days, 14 Hours',
+                      remainingFraction: 1.0,
+                    );
+                  },
                   child: Container(
                     height: 44, // h-11
                     decoration: BoxDecoration(
@@ -2122,7 +2147,8 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
                                             children: [
                                               Flexible(
                                                 child: Text(
-                                                  'Yo Maps - Aweah',
+                                                  _appState.currentTrack
+                                                      .shortMiniPlayerTitle,
                                                   maxLines: 1,
                                                   overflow:
                                                       TextOverflow.ellipsis,
@@ -2159,7 +2185,8 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
                                             ],
                                           ),
                                           Text(
-                                            'Afro-Pop • Copperbelt Radio FM',
+                                            _appState.currentTrack
+                                                .genreStationSubtitle,
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                             style: DundaTypography.bodySm(
@@ -2192,20 +2219,14 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
                                         : DundaColors.onSurfaceVariant,
                                     hoverColor: DundaColors.secondary,
                                     onTap: () {
-                                      setState(() {
-                                        _isMiniPlayerFavorited =
-                                            !_isMiniPlayerFavorited;
-                                      });
+                                      _appState.toggleLikeCurrentTrack();
                                     },
                                   ),
                                   const SizedBox(width: 4),
                                   PressableScaleButton(
                                     pressedScale: 0.95,
                                     onTap: () {
-                                      setState(() {
-                                        _isMiniPlayerPlaying =
-                                            !_isMiniPlayerPlaying;
-                                      });
+                                      _appState.togglePlayPause();
                                     },
                                     child: Container(
                                       width: 44, // w-11

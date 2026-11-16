@@ -511,11 +511,11 @@ class _DundaShareLyricCardScreenState extends State<DundaShareLyricCardScreen>
 
                         // Chitenge Geometric Textured Pattern (#canvasPattern)
                         if (_showChitengePattern)
-                          IgnorePointer(
+                          const IgnorePointer(
                             child: Opacity(
                               opacity: 0.15,
                               child: CustomPaint(
-                                painter: const _ChitengeRadialPatternPainter(),
+                                painter: _ChitengeRadialPatternPainter(),
                               ),
                             ),
                           ),

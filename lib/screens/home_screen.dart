@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import '../main.dart';
+import '../state/dunda_state_controller.dart';
 
 class DundaHomeScreen extends StatefulWidget {
   const DundaHomeScreen({super.key});
@@ -11,7 +12,25 @@ class DundaHomeScreen extends StatefulWidget {
 }
 
 class _DundaHomeScreenState extends State<DundaHomeScreen> {
-  bool _isLiteMode = true; // Toggles between 'LITE' and 'HQ' on #data-saver-btn
+  final DundaStateController _appState = DundaStateController.instance;
+
+  bool get _isLiteMode => _appState.isLiteMode;
+
+  @override
+  void initState() {
+    super.initState();
+    _appState.addListener(_onGlobalStateChanged);
+  }
+
+  @override
+  void dispose() {
+    _appState.removeListener(_onGlobalStateChanged);
+    super.dispose();
+  }
+
+  void _onGlobalStateChanged() {
+    if (mounted) setState(() {});
+  }
 
   static const String _dundaLogoUrl =
       'https://lh3.googleusercontent.com/aida/ALJJyrDLff_A9eCZrCVifmM0GmNZ-VIIYY6p5EMnL-D4CvmskUf1c2HW_GCgUrTKFKI0PZS3Cjki_Sk3kLSvxHYSazhF7u6MpepGGYTcaHZvQ6yszGaS-JMlJrVUQmx3dVVWIUegmwMATSJ1XWdk7GffZd7qf4UrGQ-OiDdzFMbQZRdvZEpfrKVQUQJe8SeycE3ZHCRPZIiHJgSktzrwkWg8MvocC-uWKw7mk_Gym08chUbe';
@@ -348,9 +367,7 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
               PressableScaleButton(
                 pressedScale: 0.95,
                 onTap: () {
-                  setState(() {
-                    _isLiteMode = !_isLiteMode;
-                  });
+                  _appState.toggleLiteMode();
                 },
                 child: Container(
                   padding: const EdgeInsets.symmetric(
@@ -1407,7 +1424,7 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
                         color: DundaColors.surfaceContainerHighest,
                         alignment: Alignment.centerLeft,
                         child: FractionallySizedBox(
-                          widthFactor: 0.40, // w-2/5
+                          widthFactor: _appState.playbackProgress, // w-2/5
                           child: Container(
                             decoration: BoxDecoration(
                               color: DundaColors.primaryContainer,
@@ -1474,7 +1491,8 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
                                           children: [
                                             Flexible(
                                               child: Text(
-                                                'Yo Maps - Aweah',
+                                                _appState.currentTrack
+                                                    .shortMiniPlayerTitle,
                                                 maxLines: 1,
                                                 overflow: TextOverflow.ellipsis,
                                                 style: DundaTypography.labelMd(
@@ -1507,7 +1525,8 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
                                           ],
                                         ),
                                         Text(
-                                          'Afro-Pop • Copperbelt Radio FM',
+                                          _appState.currentTrack
+                                              .genreStationSubtitle,
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                           style: DundaTypography.bodySm(
@@ -1532,16 +1551,24 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 _HoverIconButton(
-                                  icon: Icons.favorite_border_rounded,
+                                  icon: _appState.isCurrentTrackLiked
+                                      ? Icons.favorite_rounded
+                                      : Icons.favorite_border_rounded,
                                   size: 22,
-                                  defaultColor: DundaColors.onSurfaceVariant,
+                                  defaultColor: _appState.isCurrentTrackLiked
+                                      ? DundaColors.secondary
+                                      : DundaColors.onSurfaceVariant,
                                   hoverColor: DundaColors.secondary,
-                                  onTap: () {},
+                                  onTap: () {
+                                    _appState.toggleLikeCurrentTrack();
+                                  },
                                 ),
                                 const SizedBox(width: 4), // gap-space-xs
                                 PressableScaleButton(
                                   pressedScale: 0.95,
-                                  onTap: () {},
+                                  onTap: () {
+                                    _appState.togglePlayPause();
+                                  },
                                   child: Container(
                                     width: 44, // w-11
                                     height: 44, // h-11
@@ -1557,8 +1584,10 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
                                       ],
                                     ),
                                     alignment: Alignment.center,
-                                    child: const Icon(
-                                      Icons.pause_rounded,
+                                    child: Icon(
+                                      _appState.isPlaying
+                                          ? Icons.pause_rounded
+                                          : Icons.play_arrow_rounded,
                                       size: 26,
                                       color: DundaColors.onPrimaryContainer,
                                     ),
@@ -1738,6 +1767,10 @@ class _JumpBackGridCardState extends State<_JumpBackGridCard> {
         onTapDown: (_) => setState(() => _isPressed = true),
         onTapUp: (_) => setState(() => _isPressed = false),
         onTapCancel: () => setState(() => _isPressed = false),
+        onTap: () {
+          DundaStateController.instance.selectTrackByTitle(widget.item.title);
+          Navigator.of(context).pushNamed('/player');
+        },
         child: AnimatedScale(
           scale: _isPressed ? 0.98 : 1.0,
           duration: const Duration(milliseconds: 120),

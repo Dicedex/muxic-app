@@ -1,6 +1,7 @@
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import '../main.dart';
+import '../state/dunda_state_controller.dart';
 
 /// Screen 6: Dunda — Offline Vault (Library) Screen
 /// Exact 1:1 conversion of the shared HTML/Tailwind/JS mobile_tab code.
@@ -12,15 +13,33 @@ class DundaLibraryScreen extends StatefulWidget {
 }
 
 class _DundaLibraryScreenState extends State<DundaLibraryScreen> {
+  final DundaStateController _appState = DundaStateController.instance;
+
   // Exact state for #zeroDataToggle JS micro-interaction
-  bool _isZeroDataActive = true;
+  bool get _isZeroDataActive => _appState.isZeroDataOfflineOnly;
 
   // Mini player state
-  bool _isMiniPlayerPlaying = true;
-  bool _isMiniPlayerFavorited = false;
+  bool get _isMiniPlayerPlaying => _appState.isPlaying;
+  bool get _isMiniPlayerFavorited => _appState.isCurrentTrackLiked;
 
   // Auto-Cache on Wi-Fi footer toggle state
-  bool _isAutoCacheEnabled = true;
+  bool get _isAutoCacheEnabled => _appState.autoCacheOnWifi;
+
+  @override
+  void initState() {
+    super.initState();
+    _appState.addListener(_onGlobalStateChanged);
+  }
+
+  @override
+  void dispose() {
+    _appState.removeListener(_onGlobalStateChanged);
+    super.dispose();
+  }
+
+  void _onGlobalStateChanged() {
+    if (mounted) setState(() {});
+  }
 
   // Hover states for interactive cards
   bool _isTopUpHovered = false;
@@ -209,9 +228,7 @@ class _DundaLibraryScreenState extends State<DundaLibraryScreen> {
                         defaultColor: DundaColors.onSurfaceVariant,
                         hoverColor: DundaColors.primary,
                         onTap: () {
-                          setState(() {
-                            _isZeroDataActive = !_isZeroDataActive;
-                          });
+                          _appState.toggleZeroDataOfflineOnly();
                         },
                       ),
                       const SizedBox(width: 4), // ml-space-xs
@@ -496,9 +513,7 @@ class _DundaLibraryScreenState extends State<DundaLibraryScreen> {
                       // Tactile Toggle Switch (#zeroDataToggle)
                       GestureDetector(
                         onTap: () {
-                          setState(() {
-                            _isZeroDataActive = !_isZeroDataActive;
-                          });
+                          _appState.toggleZeroDataOfflineOnly();
                         },
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 300),
@@ -2050,9 +2065,7 @@ class _DundaLibraryScreenState extends State<DundaLibraryScreen> {
           ),
           GestureDetector(
             onTap: () {
-              setState(() {
-                _isAutoCacheEnabled = !_isAutoCacheEnabled;
-              });
+              _appState.toggleAutoCacheOnWifi();
             },
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 250),
@@ -2194,7 +2207,8 @@ class _DundaLibraryScreenState extends State<DundaLibraryScreen> {
                                             children: [
                                               Flexible(
                                                 child: Text(
-                                                  'Yo Maps - Aweah',
+                                                  _appState.currentTrack
+                                                      .shortMiniPlayerTitle,
                                                   maxLines: 1,
                                                   overflow:
                                                       TextOverflow.ellipsis,
@@ -2231,7 +2245,8 @@ class _DundaLibraryScreenState extends State<DundaLibraryScreen> {
                                             ],
                                           ),
                                           Text(
-                                            'Afro-Pop • Copperbelt Radio FM',
+                                            _appState.currentTrack
+                                                .genreStationSubtitle,
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                             style: DundaTypography.bodySm(
@@ -2264,20 +2279,14 @@ class _DundaLibraryScreenState extends State<DundaLibraryScreen> {
                                         : DundaColors.onSurfaceVariant,
                                     hoverColor: DundaColors.secondary,
                                     onTap: () {
-                                      setState(() {
-                                        _isMiniPlayerFavorited =
-                                            !_isMiniPlayerFavorited;
-                                      });
+                                      _appState.toggleLikeCurrentTrack();
                                     },
                                   ),
                                   const SizedBox(width: 4),
                                   PressableScaleButton(
                                     pressedScale: 0.95,
                                     onTap: () {
-                                      setState(() {
-                                        _isMiniPlayerPlaying =
-                                            !_isMiniPlayerPlaying;
-                                      });
+                                      _appState.togglePlayPause();
                                     },
                                     child: Container(
                                       width: 44, // w-11

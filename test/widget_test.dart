@@ -11,8 +11,13 @@ import 'package:muxic_app/screens/privacy_policy_screen.dart';
 import 'package:muxic_app/screens/profile_screen.dart';
 import 'package:muxic_app/screens/settings_screen.dart';
 import 'package:muxic_app/screens/share_lyric_card_screen.dart';
+import 'package:muxic_app/state/dunda_state_controller.dart';
 
 void main() {
+  setUp(() {
+    DundaStateController.instance.resetToDefaults();
+  });
+
   testWidgets('Dunda Vibe Picker renders and toggles vibes accurately',
       (WidgetTester tester) async {
     await tester.pumpWidget(const DundaApp());
@@ -256,5 +261,29 @@ void main() {
       find.textContaining('Dunda NEVER prompts for, transmits, captures'),
       findsOneWidget,
     );
+  });
+
+  testWidgets(
+      'Shared DundaStateController syncs tracks, quality, likes & artist follows across screens',
+      (WidgetTester tester) async {
+    final state = DundaStateController.instance;
+
+    // 1. Skip to next track ('Fwedede') and verify Home Mini-Player reflects it
+    state.nextTrack();
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: DundaHomeScreen(),
+      ),
+    );
+    expect(find.text('Dizmo ft. Jae Cash - Fwedede'), findsOneWidget);
+
+    // 2. Follow Yo Maps via state controller and verify Artist Profile shows Following
+    state.toggleFollowArtist('Yo Maps');
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: DundaArtistProfileScreen(),
+      ),
+    );
+    expect(find.text('Following (1.2M)'), findsOneWidget);
   });
 }

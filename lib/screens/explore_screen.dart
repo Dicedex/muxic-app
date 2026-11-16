@@ -1,8 +1,8 @@
 import 'dart:async';
-import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import '../main.dart';
+import '../state/dunda_state_controller.dart';
 
 class DundaExploreScreen extends StatefulWidget {
   const DundaExploreScreen({super.key});
@@ -330,15 +330,21 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
     ),
   ];
 
+  final DundaStateController _appState = DundaStateController.instance;
   final FocusNode _searchFocusNode = FocusNode();
   bool _isSearchFocused = false;
   bool _isAudioIdSpinning = false;
   Timer? _audioIdTimer;
   late final AnimationController _spinController;
 
+  void _onGlobalStateChanged() {
+    if (mounted) setState(() {});
+  }
+
   @override
   void initState() {
     super.initState();
+    _appState.addListener(_onGlobalStateChanged);
     _searchFocusNode.addListener(() {
       if (mounted) {
         setState(() {
@@ -354,6 +360,7 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
 
   @override
   void dispose() {
+    _appState.removeListener(_onGlobalStateChanged);
     _audioIdTimer?.cancel();
     _searchFocusNode.dispose();
     _spinController.dispose();
@@ -1564,7 +1571,8 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
                                             children: [
                                               Flexible(
                                                 child: Text(
-                                                  'Yo Maps - Aweah',
+                                                  _appState.currentTrack
+                                                      .shortMiniPlayerTitle,
                                                   maxLines: 1,
                                                   overflow:
                                                       TextOverflow.ellipsis,
@@ -1601,7 +1609,8 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
                                             ],
                                           ),
                                           Text(
-                                            'Afro-Pop • Copperbelt Radio FM',
+                                            _appState.currentTrack
+                                                .genreStationSubtitle,
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                             style: DundaTypography.bodySm(
@@ -1626,16 +1635,24 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 _ExploreHoverIconButton(
-                                  icon: Icons.favorite_border_rounded,
+                                  icon: _appState.isCurrentTrackLiked
+                                      ? Icons.favorite_rounded
+                                      : Icons.favorite_border_rounded,
                                   size: 22,
-                                  defaultColor: DundaColors.onSurfaceVariant,
+                                  defaultColor: _appState.isCurrentTrackLiked
+                                      ? DundaColors.secondary
+                                      : DundaColors.onSurfaceVariant,
                                   hoverColor: DundaColors.secondary,
-                                  onTap: () {},
+                                  onTap: () {
+                                    _appState.toggleLikeCurrentTrack();
+                                  },
                                 ),
                                 const SizedBox(width: 4),
                                 PressableScaleButton(
                                   pressedScale: 0.95,
-                                  onTap: () {},
+                                  onTap: () {
+                                    _appState.togglePlayPause();
+                                  },
                                   child: Container(
                                     width: 44,
                                     height: 44,
@@ -1651,8 +1668,10 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
                                       ],
                                     ),
                                     alignment: Alignment.center,
-                                    child: const Icon(
-                                      Icons.pause_rounded,
+                                    child: Icon(
+                                      _appState.isPlaying
+                                          ? Icons.pause_rounded
+                                          : Icons.play_arrow_rounded,
                                       size: 26,
                                       color: DundaColors.onPrimaryContainer,
                                     ),

@@ -1366,16 +1366,16 @@ class _DundaNowPlayingStudioScreenState
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
+                const Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const _EmojiReactionButton(emoji: '🔥'),
-                    const SizedBox(width: 8), // gap-2
-                    const _EmojiReactionButton(emoji: '❤️'),
-                    const SizedBox(width: 8),
-                    const _EmojiReactionButton(emoji: '🇿🇲'),
-                    const SizedBox(width: 8),
-                    const _EmojiReactionButton(emoji: '👏'),
+                    _EmojiReactionButton(emoji: '🔥'),
+                    SizedBox(width: 8), // gap-2
+                    _EmojiReactionButton(emoji: '❤️'),
+                    SizedBox(width: 8),
+                    _EmojiReactionButton(emoji: '🇿🇲'),
+                    SizedBox(width: 8),
+                    _EmojiReactionButton(emoji: '👏'),
                   ],
                 ),
                 const SizedBox(width: 8),

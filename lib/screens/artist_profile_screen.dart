@@ -1,6 +1,7 @@
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import '../main.dart';
+import '../state/dunda_state_controller.dart';
 
 /// Screen 8: Dunda — Artist Hub & Producer Profile (Yo Maps)
 /// Exact 1:1 conversion of the shared HTML/Tailwind/JS mobile_stack code.
@@ -13,11 +14,29 @@ class DundaArtistProfileScreen extends StatefulWidget {
 }
 
 class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
+  final DundaStateController _appState = DundaStateController.instance;
+
   // Interactive state matching toggleFollow() JS
-  bool _isFollowing = false;
+  bool get _isFollowing => _appState.isArtistFollowed('Yo Maps');
 
   // Interactive state matching toggleMiniPlay() JS
-  bool _isMiniPlayerPlaying = true;
+  bool get _isMiniPlayerPlaying => _appState.isPlaying;
+
+  @override
+  void initState() {
+    super.initState();
+    _appState.addListener(_onGlobalStateChanged);
+  }
+
+  @override
+  void dispose() {
+    _appState.removeListener(_onGlobalStateChanged);
+    super.dispose();
+  }
+
+  void _onGlobalStateChanged() {
+    if (mounted) setState(() {});
+  }
 
   static const String _brandLogoUrl =
       'https://lh3.googleusercontent.com/aida/ALJJyrDLff_A9eCZrCVifmM0GmNZ-VIIYY6p5EMnL-D4CvmskUf1c2HW_GCgUrTKFKI0PZS3Cjki_Sk3kLSvxHYSazhF7u6MpepGGYTcaHZvQ6yszGaS-JMlJrVUQmx3dVVWIUegmwMATSJ1XWdk7GffZd7qf4UrGQ-OiDdzFMbQZRdvZEpfrKVQUQJe8SeycE3ZHCRPZIiHJgSktzrwkWg8MvocC-uWKw7mk_Gym08chUbe';
@@ -138,12 +157,11 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
   ];
 
   void _toggleFollow() {
-    setState(() {
-      _isFollowing = !_isFollowing;
-    });
+    _appState.toggleFollowArtist('Yo Maps');
   }
 
   void _triggerMoMoTip() {
+    _appState.sendArtistMoMoTip(10);
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -200,9 +218,7 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
   }
 
   void _toggleMiniPlay() {
-    setState(() {
-      _isMiniPlayerPlaying = !_isMiniPlayerPlaying;
-    });
+    _appState.togglePlayPause();
   }
 
   @override
@@ -1636,7 +1652,7 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       Text(
-                                        'Aweah (Acoustic VIP)',
+                                        _appState.currentTrack.title,
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: DundaTypography.titleSm(
@@ -1652,7 +1668,7 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
                                           const SizedBox(width: 4), // gap-1
                                           Flexible(
                                             child: Text(
-                                              'Yo Maps • Now Playing',
+                                              '${_appState.currentTrack.artist} • Now Playing',
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
                                               style: DundaTypography.bodySm(
@@ -1679,11 +1695,15 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
                                 height: 36, // h-9
                                 child: IconButton(
                                   padding: EdgeInsets.zero,
-                                  onPressed: () {},
-                                  icon: const Icon(
+                                  onPressed: () {
+                                    _appState.toggleLikeCurrentTrack();
+                                  },
+                                  icon: Icon(
                                     Icons.favorite_rounded,
                                     size: 20,
-                                    color: DundaColors.onSurfaceVariant,
+                                    color: _appState.isCurrentTrackLiked
+                                        ? DundaColors.secondary
+                                        : DundaColors.onSurfaceVariant,
                                   ),
                                 ),
                               ),

@@ -2,6 +2,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../main.dart';
+import '../state/dunda_state_controller.dart';
 
 /// Screen 10: Dunda — Settings, Audio Engine, Storage & Legal Compliance Screen
 /// Exact 1:1 conversion of the shared HTML/Tailwind/JS mobile_stack code.
@@ -13,8 +14,26 @@ class DundaSettingsScreen extends StatefulWidget {
 }
 
 class _DundaSettingsScreenState extends State<DundaSettingsScreen> {
+  final DundaStateController _appState = DundaStateController.instance;
+
   // Interactive Audio Streaming states
-  String _cellularQuality = 'balanced'; // 'saver' | 'balanced' | 'studio'
+  String get _cellularQuality => _appState.cellularStreamingQuality;
+
+  @override
+  void initState() {
+    super.initState();
+    _appState.addListener(_onGlobalStateChanged);
+  }
+
+  @override
+  void dispose() {
+    _appState.removeListener(_onGlobalStateChanged);
+    super.dispose();
+  }
+
+  void _onGlobalStateChanged() {
+    if (mounted) setState(() {});
+  }
   bool _extremeLowBandwidth = true;
   bool _minibusBassBoost = true;
   bool _liveFmVolumeMatch = true;
@@ -800,9 +819,7 @@ class _DundaSettingsScreenState extends State<DundaSettingsScreen> {
     final isSelected = _cellularQuality == id;
     return GestureDetector(
       onTap: () {
-        setState(() {
-          _cellularQuality = id;
-        });
+        _appState.setCellularStreamingQuality(id);
       },
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
