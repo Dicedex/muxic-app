@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'main.dart';
 import 'screens/artist_profile_screen.dart';
 import 'screens/explore_screen.dart';
@@ -10,6 +11,28 @@ import 'screens/privacy_policy_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/share_lyric_card_screen.dart';
+
+void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  SystemChrome.setSystemUIOverlayStyle(
+    const SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: Brightness.light,
+      systemNavigationBarColor: DundaColors.surface,
+      systemNavigationBarIconBrightness: Brightness.light,
+    ),
+  );
+  runApp(
+    MaterialApp(
+      title: 'Dunda — All 11 Screens Gallery Preview',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData.dark(useMaterial3: true).copyWith(
+        scaffoldBackgroundColor: DundaColors.surfaceContainerLowest,
+      ),
+      home: const DundaAllScreensGalleryPreview(),
+    ),
+  );
+}
 
 /// Wraps a screen in a standard 390x844 mobile viewport with Dunda dark theme
 /// and route table for isolated IDE / Widget previewing.

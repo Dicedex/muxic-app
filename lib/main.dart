@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'preview_main.dart';
 import 'screens/artist_profile_screen.dart';
 import 'screens/explore_screen.dart';
 import 'screens/home_screen.dart';
@@ -12,7 +13,6 @@ import 'screens/now_playing_studio_screen.dart';
 import 'screens/privacy_policy_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/settings_screen.dart';
-import 'screens/share_lyric_card_screen.dart';
 import 'screens/share_lyric_card_screen.dart';
 
 void main() {
@@ -25,7 +25,7 @@ void main() {
       systemNavigationBarIconBrightness: Brightness.light,
     ),
   );
-  runApp(const DundaApp());
+  runApp(const DundaPreviewApp());
 }
 
 /// Exact color palette mapped from the Tailwind configuration.
@@ -201,8 +201,6 @@ class DundaApp extends StatelessWidget {
         '/library': (context) => const DundaLibraryScreen(),
         '/profile': (context) => const DundaProfileScreen(),
         '/artist': (context) => const DundaArtistProfileScreen(),
-        '/share-lyric': (context) => const DundaShareLyricCardScreen(),
-        '/settings': (context) => const DundaSettingsScreen(),
         '/share-lyric': (context) => const DundaShareLyricCardScreen(),
         '/settings': (context) => const DundaSettingsScreen(),
         '/privacy-policy': (context) => const DundaPrivacyPolicyScreen(),

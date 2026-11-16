@@ -2,23 +2,29 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Dunda (All Screens Interactive Preview)",
+      "name": "Dunda (All 11 Screens Interactive Preview)",
       "request": "launch",
       "type": "dart",
       "program": "lib/preview_main.dart"
+    },
+    {
+      "name": "Dunda (Web Chrome Interactive Preview)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/preview_main.dart",
+      "deviceId": "chrome"
+    },
+    {
+      "name": "Dunda (All 11 Screens Side-by-Side Gallery)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/previews.dart"
     },
     {
       "name": "Dunda (Default App Entry)",
       "request": "launch",
       "type": "dart",
       "program": "lib/main.dart"
-    },
-    {
-      "name": "Dunda (Web Chrome Preview)",
-      "request": "launch",
-      "type": "dart",
-      "program": "lib/preview_main.dart",
-      "deviceId": "chrome"
     }
   ]
 }

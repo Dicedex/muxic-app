@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'main.dart';
+import 'previews.dart';
 import 'screens/artist_profile_screen.dart';
 import 'screens/explore_screen.dart';
 import 'screens/home_screen.dart';
@@ -28,12 +29,14 @@ void main() {
 class _PreviewScreenConfig {
   final String id;
   final String label;
+  final String route;
   final IconData icon;
   final WidgetBuilder builder;
 
   const _PreviewScreenConfig({
     required this.id,
     required this.label,
+    required this.route,
     required this.icon,
     required this.builder,
   });
@@ -49,81 +52,108 @@ class DundaPreviewApp extends StatefulWidget {
 class _DundaPreviewAppState extends State<DundaPreviewApp> {
   int _selectedIndex = 0;
   bool _useMobileFrame = true;
+  bool _showGalleryMode = false;
   bool _showPreviewToolbar = true;
 
   static final List<_PreviewScreenConfig> _screens = [
     _PreviewScreenConfig(
       id: 'onboarding',
       label: '1. Vibe Picker',
+      route: '/onboarding',
       icon: Icons.auto_awesome_rounded,
       builder: (_) => const DundaVibePickerScreen(),
     ),
     _PreviewScreenConfig(
       id: 'home',
       label: '2. Home',
+      route: '/home',
       icon: Icons.radio_outlined,
       builder: (_) => const DundaHomeScreen(),
     ),
     _PreviewScreenConfig(
       id: 'studio',
       label: '3. FM Studio',
+      route: '/studio',
       icon: Icons.cell_tower_rounded,
       builder: (_) => const DundaNowPlayingStudioScreen(),
     ),
     _PreviewScreenConfig(
       id: 'player',
       label: '4. Music Player',
+      route: '/player',
       icon: Icons.album_rounded,
       builder: (_) => const DundaMusicPlayerScreen(),
     ),
     _PreviewScreenConfig(
       id: 'explore',
       label: '5. Explore',
+      route: '/explore',
       icon: Icons.travel_explore_rounded,
       builder: (_) => const DundaExploreScreen(),
     ),
     _PreviewScreenConfig(
       id: 'library',
       label: '6. Library (Vault)',
+      route: '/library',
       icon: Icons.waves_rounded,
       builder: (_) => const DundaLibraryScreen(),
     ),
     _PreviewScreenConfig(
       id: 'profile',
       label: '7. Profile & Passes',
+      route: '/profile',
       icon: Icons.account_balance_wallet_outlined,
       builder: (_) => const DundaProfileScreen(),
     ),
     _PreviewScreenConfig(
       id: 'artist',
       label: '8. Artist Hub (Yo Maps)',
+      route: '/artist',
       icon: Icons.verified_rounded,
       builder: (_) => const DundaArtistProfileScreen(),
     ),
     _PreviewScreenConfig(
       id: 'share_lyric',
       label: '9. Share Lyric Card',
+      route: '/share-lyric',
       icon: Icons.format_quote_rounded,
       builder: (_) => const DundaShareLyricCardScreen(),
     ),
     _PreviewScreenConfig(
       id: 'settings',
       label: '10. Settings & Legal',
+      route: '/settings',
       icon: Icons.tune_rounded,
       builder: (_) => const DundaSettingsScreen(),
     ),
     _PreviewScreenConfig(
       id: 'privacy_policy',
       label: '11. Privacy & Data Protection',
+      route: '/privacy-policy',
       icon: Icons.verified_user_rounded,
       builder: (_) => const DundaPrivacyPolicyScreen(),
     ),
   ];
 
+  void _selectPrevScreen() {
+    setState(() {
+      _showGalleryMode = false;
+      _selectedIndex =
+          (_selectedIndex - 1 + _screens.length) % _screens.length;
+    });
+  }
+
+  void _selectNextScreen() {
+    setState(() {
+      _showGalleryMode = false;
+      _selectedIndex = (_selectedIndex + 1) % _screens.length;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Dunda Preview Workbench',
+      title: 'Dunda Preview Workbench (11 Screens)',
       debugShowCheckedModeBanner: false,
       theme: ThemeData.dark(useMaterial3: true).copyWith(
         scaffoldBackgroundColor: DundaColors.surfaceContainerLowest,
@@ -134,65 +164,74 @@ class _DundaPreviewAppState extends State<DundaPreviewApp> {
           children: [
             if (_showPreviewToolbar) _buildPreviewToolbar(),
             Expanded(
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final isWide = constraints.maxWidth > 500;
-                  final activeScreen = MaterialApp(
-                    key: ValueKey<String>(_screens[_selectedIndex].id),
-                    debugShowCheckedModeBanner: false,
-                    theme: ThemeData.dark(useMaterial3: true).copyWith(
-                      scaffoldBackgroundColor: DundaColors.surface,
-                    ),
-                    home: Builder(builder: _screens[_selectedIndex].builder),
-                    routes: {
-                      '/onboarding': (_) => const DundaVibePickerScreen(),
-                      '/home': (_) => const DundaHomeScreen(),
-                      '/explore': (_) => const DundaExploreScreen(),
-                      '/library': (_) => const DundaLibraryScreen(),
-                      '/profile': (_) => const DundaProfileScreen(),
-                      '/artist': (_) => const DundaArtistProfileScreen(),
-                      '/share-lyric': (_) => const DundaShareLyricCardScreen(),
-                      '/settings': (_) => const DundaSettingsScreen(),
-                      '/privacy-policy': (_) =>
-                          const DundaPrivacyPolicyScreen(),
-                      '/studio': (_) => const DundaNowPlayingStudioScreen(),
-                      '/player': (_) => const DundaMusicPlayerScreen(),
-                    },
-                  );
-
-                  if (!_useMobileFrame || !isWide) {
-                    return activeScreen;
-                  }
-
-                  // Mobile Device Frame Preview (390x844) on wider screens
-                  return Center(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      child: Container(
-                        width: 390,
-                        height: 844,
-                        decoration: BoxDecoration(
-                          color: DundaColors.surface,
-                          borderRadius: BorderRadius.circular(36),
-                          border: Border.all(
-                            color: DundaColors.surfaceContainerHighest,
-                            width: 8,
+              child: _showGalleryMode
+                  ? const DundaAllScreensGalleryPreview()
+                  : LayoutBuilder(
+                      builder: (context, constraints) {
+                        final isWide = constraints.maxWidth > 500;
+                        final activeScreen = MaterialApp(
+                          key: ValueKey<String>(_screens[_selectedIndex].id),
+                          debugShowCheckedModeBanner: false,
+                          theme: ThemeData.dark(useMaterial3: true).copyWith(
+                            scaffoldBackgroundColor: DundaColors.surface,
                           ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.65),
-                              blurRadius: 40,
-                              offset: const Offset(0, 16),
+                          home: Builder(
+                            builder: _screens[_selectedIndex].builder,
+                          ),
+                          routes: {
+                            '/onboarding': (_) =>
+                                const DundaVibePickerScreen(),
+                            '/home': (_) => const DundaHomeScreen(),
+                            '/explore': (_) => const DundaExploreScreen(),
+                            '/library': (_) => const DundaLibraryScreen(),
+                            '/profile': (_) => const DundaProfileScreen(),
+                            '/artist': (_) =>
+                                const DundaArtistProfileScreen(),
+                            '/share-lyric': (_) =>
+                                const DundaShareLyricCardScreen(),
+                            '/settings': (_) => const DundaSettingsScreen(),
+                            '/privacy-policy': (_) =>
+                                const DundaPrivacyPolicyScreen(),
+                            '/studio': (_) =>
+                                const DundaNowPlayingStudioScreen(),
+                            '/player': (_) => const DundaMusicPlayerScreen(),
+                          },
+                        );
+
+                        if (!_useMobileFrame || !isWide) {
+                          return activeScreen;
+                        }
+
+                        // Mobile Device Frame Preview (390x844) on wider screens
+                        return Center(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            child: Container(
+                              width: 390,
+                              height: 844,
+                              decoration: BoxDecoration(
+                                color: DundaColors.surface,
+                                borderRadius: BorderRadius.circular(36),
+                                border: Border.all(
+                                  color: DundaColors.surfaceContainerHighest,
+                                  width: 8,
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color:
+                                        Colors.black.withValues(alpha: 0.65),
+                                    blurRadius: 40,
+                                    offset: const Offset(0, 16),
+                                  ),
+                                ],
+                              ),
+                              clipBehavior: Clip.antiAlias,
+                              child: activeScreen,
                             ),
-                          ],
-                        ),
-                        clipBehavior: Clip.antiAlias,
-                        child: activeScreen,
-                      ),
+                          ),
+                        );
+                      },
                     ),
-                  );
-                },
-              ),
             ),
           ],
         ),
@@ -200,6 +239,7 @@ class _DundaPreviewAppState extends State<DundaPreviewApp> {
             ? FloatingActionButton.small(
                 backgroundColor: DundaColors.primaryContainer,
                 foregroundColor: DundaColors.onPrimaryContainer,
+                tooltip: 'Show Dunda Preview Bar',
                 onPressed: () => setState(() => _showPreviewToolbar = true),
                 child: const Icon(Icons.visibility_rounded, size: 18),
               )
@@ -210,7 +250,7 @@ class _DundaPreviewAppState extends State<DundaPreviewApp> {
 
   Widget _buildPreviewToolbar() {
     return Container(
-      height: 48,
+      height: 52,
       padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
         color: DundaColors.surfaceContainerLow,
@@ -223,6 +263,7 @@ class _DundaPreviewAppState extends State<DundaPreviewApp> {
       ),
       child: Row(
         children: [
+          // Brand & Screen Counter
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -242,9 +283,54 @@ class _DundaPreviewAppState extends State<DundaPreviewApp> {
                   fontWeight: FontWeight.w700,
                 ),
               ),
+              const SizedBox(width: 6),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 6,
+                  vertical: 2,
+                ),
+                decoration: BoxDecoration(
+                  color: DundaColors.surfaceContainerHigh,
+                  borderRadius: BorderRadius.circular(9999),
+                ),
+                child: Text(
+                  _showGalleryMode
+                      ? 'ALL 11'
+                      : '${_selectedIndex + 1}/${_screens.length}',
+                  style: DundaTypography.labelSm(
+                    color: DundaColors.onSurfaceVariant,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
             ],
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 8),
+
+          // Prev / Next Arrows
+          IconButton(
+            tooltip: 'Previous Screen',
+            visualDensity: VisualDensity.compact,
+            icon: const Icon(
+              Icons.chevron_left_rounded,
+              size: 20,
+              color: DundaColors.onSurfaceVariant,
+            ),
+            onPressed: _selectPrevScreen,
+          ),
+          IconButton(
+            tooltip: 'Next Screen',
+            visualDensity: VisualDensity.compact,
+            icon: const Icon(
+              Icons.chevron_right_rounded,
+              size: 20,
+              color: DundaColors.onSurfaceVariant,
+            ),
+            onPressed: _selectNextScreen,
+          ),
+          const SizedBox(width: 4),
+
+          // Horizontal Screen Selector Pills
           Expanded(
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
@@ -253,7 +339,10 @@ class _DundaPreviewAppState extends State<DundaPreviewApp> {
                   for (int i = 0; i < _screens.length; i++) ...[
                     if (i > 0) const SizedBox(width: 6),
                     GestureDetector(
-                      onTap: () => setState(() => _selectedIndex = i),
+                      onTap: () => setState(() {
+                        _showGalleryMode = false;
+                        _selectedIndex = i;
+                      }),
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 150),
                         padding: const EdgeInsets.symmetric(
@@ -261,7 +350,7 @@ class _DundaPreviewAppState extends State<DundaPreviewApp> {
                           vertical: 5,
                         ),
                         decoration: BoxDecoration(
-                          color: _selectedIndex == i
+                          color: (!_showGalleryMode && _selectedIndex == i)
                               ? DundaColors.primaryContainer
                               : DundaColors.surfaceContainerHigh,
                           borderRadius: BorderRadius.circular(9999),
@@ -272,7 +361,7 @@ class _DundaPreviewAppState extends State<DundaPreviewApp> {
                             Icon(
                               _screens[i].icon,
                               size: 14,
-                              color: _selectedIndex == i
+                              color: (!_showGalleryMode && _selectedIndex == i)
                                   ? DundaColors.onPrimaryContainer
                                   : DundaColors.onSurfaceVariant,
                             ),
@@ -280,12 +369,14 @@ class _DundaPreviewAppState extends State<DundaPreviewApp> {
                             Text(
                               _screens[i].label,
                               style: DundaTypography.labelSm(
-                                color: _selectedIndex == i
-                                    ? DundaColors.onPrimaryContainer
-                                    : DundaColors.onSurface,
-                                fontWeight: _selectedIndex == i
-                                    ? FontWeight.w700
-                                    : FontWeight.w600,
+                                color:
+                                    (!_showGalleryMode && _selectedIndex == i)
+                                        ? DundaColors.onPrimaryContainer
+                                        : DundaColors.onSurface,
+                                fontWeight:
+                                    (!_showGalleryMode && _selectedIndex == i)
+                                        ? FontWeight.w700
+                                        : FontWeight.w600,
                               ),
                             ),
                           ],
@@ -298,18 +389,43 @@ class _DundaPreviewAppState extends State<DundaPreviewApp> {
             ),
           ),
           const SizedBox(width: 8),
+
+          // Gallery Mode Toggle (Single vs All 11 Side-by-Side)
           IconButton(
-            tooltip: _useMobileFrame ? 'Full Viewport' : 'Mobile Frame (390×844)',
+            tooltip: _showGalleryMode
+                ? 'Single Screen View'
+                : 'All 11 Screens Gallery View',
             icon: Icon(
-              _useMobileFrame
-                  ? Icons.smartphone_rounded
-                  : Icons.fullscreen_rounded,
+              _showGalleryMode
+                  ? Icons.view_carousel_rounded
+                  : Icons.grid_view_rounded,
               size: 18,
-              color: DundaColors.primary,
+              color: _showGalleryMode
+                  ? DundaColors.secondary
+                  : DundaColors.onSurfaceVariant,
             ),
             onPressed: () =>
-                setState(() => _useMobileFrame = !_useMobileFrame),
+                setState(() => _showGalleryMode = !_showGalleryMode),
           ),
+
+          // Mobile Frame Toggle
+          if (!_showGalleryMode)
+            IconButton(
+              tooltip: _useMobileFrame
+                  ? 'Full Viewport'
+                  : 'Mobile Frame (390×844)',
+              icon: Icon(
+                _useMobileFrame
+                    ? Icons.smartphone_rounded
+                    : Icons.fullscreen_rounded,
+                size: 18,
+                color: DundaColors.primary,
+              ),
+              onPressed: () =>
+                  setState(() => _useMobileFrame = !_useMobileFrame),
+            ),
+
+          // Hide Toolbar Button
           IconButton(
             tooltip: 'Hide Preview Bar',
             icon: const Icon(
