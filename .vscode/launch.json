@@ -1,0 +1,24 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Dunda (All Screens Interactive Preview)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/preview_main.dart"
+    },
+    {
+      "name": "Dunda (Default App Entry)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart"
+    },
+    {
+      "name": "Dunda (Web Chrome Preview)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/preview_main.dart",
+      "deviceId": "chrome"
+    }
+  ]
+}
