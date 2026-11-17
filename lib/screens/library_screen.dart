@@ -206,14 +206,15 @@ class _DundaLibraryScreenState extends State<DundaLibraryScreen> {
                   ),
 
                   // Center: Explore
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 140),
-                    child: Text(
-                      'Explore',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: DundaTypography.headlineMd(
-                        color: DundaColors.onSurface,
+                  Expanded(
+                    child: Center(
+                      child: Text(
+                        'Explore',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: DundaTypography.headlineMd(
+                          color: DundaColors.onSurface,
+                        ),
                       ),
                     ),
                   ),
@@ -282,67 +283,76 @@ class _DundaLibraryScreenState extends State<DundaLibraryScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               // Left: Lock Clock Icon + Title & Subtitle
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 40, // w-10
-                    height: 40, // h-10
-                    decoration: BoxDecoration(
-                      color: DundaColors.surfaceContainerHigh,
-                      borderRadius: BorderRadius.circular(12), // rounded-xl
-                      border: Border(
-                        top: BorderSide(
-                          color: Colors.white.withValues(alpha: 0.08),
-                          width: 1,
+              Expanded(
+                child: Row(
+                  children: [
+                    Container(
+                      width: 40, // w-10
+                      height: 40, // h-10
+                      decoration: BoxDecoration(
+                        color: DundaColors.surfaceContainerHigh,
+                        borderRadius: BorderRadius.circular(12), // rounded-xl
+                        border: Border(
+                          top: BorderSide(
+                            color: Colors.white.withValues(alpha: 0.08),
+                            width: 1,
+                          ),
                         ),
                       ),
-                    ),
-                    alignment: Alignment.center,
-                    child: const Icon(
-                      Icons.lock_clock_outlined,
-                      size: 24,
-                      color: DundaColors.primary,
-                    ),
-                  ),
-                  const SizedBox(width: 8), // gap-space-sm
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Saved Music',
-                        style: DundaTypography.headlineLg(
-                          color: DundaColors.onSurface,
-                        ).copyWith(letterSpacing: -0.4),
+                      alignment: Alignment.center,
+                      child: const Icon(
+                        Icons.lock_clock_outlined,
+                        size: 24,
+                        color: DundaColors.primary,
                       ),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
+                    ),
+                    const SizedBox(width: 8), // gap-space-sm
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const _LibraryPulseWidget(
-                            child: SizedBox(
-                              width: 8, // w-2
-                              height: 8, // h-2
-                              child: DecoratedBox(
-                                decoration: BoxDecoration(
-                                  color: DundaColors.primaryContainer,
-                                  shape: BoxShape.circle,
+                          Text(
+                            'Saved Music',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: DundaTypography.headlineLg(
+                              color: DundaColors.onSurface,
+                            ).copyWith(letterSpacing: -0.4),
+                          ),
+                          Row(
+                            children: [
+                              const _LibraryPulseWidget(
+                                child: SizedBox(
+                                  width: 8, // w-2
+                                  height: 8, // h-2
+                                  child: DecoratedBox(
+                                    decoration: BoxDecoration(
+                                      color: DundaColors.primaryContainer,
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
                                 ),
                               ),
-                            ),
-                          ),
-                          const SizedBox(width: 4), // gap-1
-                          Text(
-                            'Saved on your phone or SD card',
-                            style: DundaTypography.bodySm(
-                              color: DundaColors.onSurfaceVariant,
-                            ),
+                              const SizedBox(width: 4), // gap-1
+                              Flexible(
+                                child: Text(
+                                  'Saved on your phone or SD card',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: DundaTypography.bodySm(
+                                    color: DundaColors.onSurfaceVariant,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
-                    ],
-                  ),
-                ],
+                    ),
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
 
               // Right: Search Vault + Create New Vault Playlist Buttons
               Row(
@@ -378,8 +388,8 @@ class _DundaLibraryScreenState extends State<DundaLibraryScreen> {
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFF00E676)
-                                .withValues(alpha: 0.30),
+                            color:
+                                const Color(0xFF00E676).withValues(alpha: 0.30),
                             blurRadius: 12,
                           ),
                         ],
@@ -582,25 +592,33 @@ class _DundaLibraryScreenState extends State<DundaLibraryScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(
-                                Icons.sd_card_outlined,
-                                size: 14,
-                                color: DundaColors.primary,
-                              ),
-                              const SizedBox(width: 4), // gap-1
-                              Text(
-                                '1.4 GB / 8.0 GB Used (84 tracks)',
-                                style: DundaTypography.labelSm(
-                                  color: DundaColors.onSurfaceVariant,
+                          Expanded(
+                            child: Row(
+                              children: [
+                                const Icon(
+                                  Icons.sd_card_outlined,
+                                  size: 14,
+                                  color: DundaColors.primary,
                                 ),
-                              ),
-                            ],
+                                const SizedBox(width: 4), // gap-1
+                                Flexible(
+                                  child: Text(
+                                    '1.4 GB / 8.0 GB Used (84 tracks)',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: DundaTypography.labelSm(
+                                      color: DundaColors.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
+                          const SizedBox(width: 8),
                           GestureDetector(
-                            onTap: () {},
+                            onTap: () {
+                              Navigator.of(context).pushNamed('/settings');
+                            },
                             child: Text(
                               'MANAGE SD',
                               style: DundaTypography.labelSm(
@@ -840,7 +858,9 @@ class _DundaLibraryScreenState extends State<DundaLibraryScreen> {
                   onExit: (_) => setState(() => _isTopUpHovered = false),
                   cursor: SystemMouseCursors.click,
                   child: GestureDetector(
-                    onTap: () {},
+                    onTap: () {
+                      Navigator.of(context).pushReplacementNamed('/profile');
+                    },
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 150),
                       height: 32, // h-8
@@ -901,23 +921,29 @@ class _DundaLibraryScreenState extends State<DundaLibraryScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  Icons.pin_drop_outlined,
-                  size: 20,
-                  color: DundaColors.primary,
-                ),
-                const SizedBox(width: 6), // gap-1.5
-                Text(
-                  'Pinned Offline',
-                  style: DundaTypography.headlineMd(
-                    color: DundaColors.onSurface,
-                  ).copyWith(letterSpacing: -0.3),
-                ),
-              ],
+            Expanded(
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.pin_drop_outlined,
+                    size: 20,
+                    color: DundaColors.primary,
+                  ),
+                  const SizedBox(width: 6), // gap-1.5
+                  Flexible(
+                    child: Text(
+                      'Pinned Offline',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: DundaTypography.headlineMd(
+                        color: DundaColors.onSurface,
+                      ).copyWith(letterSpacing: -0.3),
+                    ),
+                  ),
+                ],
+              ),
             ),
+            const SizedBox(width: 8),
             Text(
               'Auto-Saved',
               style: DundaTypography.labelSm(
@@ -1034,11 +1060,11 @@ class _DundaLibraryScreenState extends State<DundaLibraryScreen> {
 
                       // Right details (h-20 py-0.5 justify-between)
                       Expanded(
-                        child: SizedBox(
-                          height: 80, // h-20
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(minHeight: 80),
                           child: Padding(
-                            padding:
-                                const EdgeInsets.symmetric(vertical: 2), // py-0.5
+                            padding: const EdgeInsets.symmetric(
+                                vertical: 2), // py-0.5
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1081,7 +1107,10 @@ class _DundaLibraryScreenState extends State<DundaLibraryScreen> {
                                 ),
 
                                 // Metadata chips row
-                                Row(
+                                Wrap(
+                                  spacing: 4,
+                                  runSpacing: 2,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
                                   children: [
                                     Text(
                                       '128 MB',
@@ -1090,28 +1119,24 @@ class _DundaLibraryScreenState extends State<DundaLibraryScreen> {
                                         fontWeight: FontWeight.w700,
                                       ),
                                     ),
-                                    const SizedBox(width: 4), // gap-space-xs
                                     Text(
                                       '•',
                                       style: DundaTypography.labelSm(
                                         color: DundaColors.outline,
                                       ),
                                     ),
-                                    const SizedBox(width: 4),
                                     Text(
                                       'Saved on Wi-Fi',
                                       style: DundaTypography.labelSm(
                                         color: DundaColors.onSurfaceVariant,
                                       ),
                                     ),
-                                    const SizedBox(width: 4),
                                     Text(
                                       '•',
                                       style: DundaTypography.labelSm(
                                         color: DundaColors.outline,
                                       ),
                                     ),
-                                    const SizedBox(width: 4),
                                     Container(
                                       padding: const EdgeInsets.symmetric(
                                         horizontal: 6, // px-1.5
@@ -1153,23 +1178,29 @@ class _DundaLibraryScreenState extends State<DundaLibraryScreen> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.sync_rounded,
-                            size: 16,
-                            color: DundaColors.primary,
-                          ),
-                          const SizedBox(width: 4), // gap-space-xs
-                          Text(
-                            'Last updated today, 07:15 AM',
-                            style: DundaTypography.bodySm(
-                              color: DundaColors.onSurfaceVariant,
+                      Expanded(
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.sync_rounded,
+                              size: 16,
+                              color: DundaColors.primary,
                             ),
-                          ),
-                        ],
+                            const SizedBox(width: 4), // gap-space-xs
+                            Flexible(
+                              child: Text(
+                                'Last updated today, 07:15 AM',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: DundaTypography.bodySm(
+                                  color: DundaColors.onSurfaceVariant,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
+                      const SizedBox(width: 8),
                       PressableScaleButton(
                         pressedScale: 0.95,
                         onTap: () {
@@ -1347,11 +1378,15 @@ class _DundaLibraryScreenState extends State<DundaLibraryScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'Offline Playlists',
-                style: DundaTypography.headlineMd(
-                  color: DundaColors.onSurface,
-                ).copyWith(letterSpacing: -0.3),
+              Expanded(
+                child: Text(
+                  'Offline Playlists',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: DundaTypography.headlineMd(
+                    color: DundaColors.onSurface,
+                  ).copyWith(letterSpacing: -0.3),
+                ),
               ),
               GestureDetector(
                 onTap: () {},
@@ -1455,7 +1490,10 @@ class _DundaLibraryScreenState extends State<DundaLibraryScreen> {
                                   color: DundaColors.onSurfaceVariant,
                                 ),
                               ),
-                              Row(
+                              Wrap(
+                                spacing: 6,
+                                runSpacing: 2,
+                                crossAxisAlignment: WrapCrossAlignment.center,
                                 children: [
                                   Text(
                                     '18 tracks',
@@ -1464,28 +1502,24 @@ class _DundaLibraryScreenState extends State<DundaLibraryScreen> {
                                       fontWeight: FontWeight.w700,
                                     ),
                                   ),
-                                  const SizedBox(width: 6), // gap-1.5
                                   Text(
                                     '•',
                                     style: DundaTypography.labelSm(
                                       color: DundaColors.onSurfaceVariant,
                                     ),
                                   ),
-                                  const SizedBox(width: 6),
                                   Text(
                                     '64 MB',
                                     style: DundaTypography.labelSm(
                                       color: DundaColors.onSurfaceVariant,
                                     ),
                                   ),
-                                  const SizedBox(width: 6),
                                   Text(
                                     '•',
                                     style: DundaTypography.labelSm(
                                       color: DundaColors.onSurfaceVariant,
                                     ),
                                   ),
-                                  const SizedBox(width: 6),
                                   Text(
                                     'Saved Offline',
                                     style: DundaTypography.labelSm(
@@ -1604,7 +1638,10 @@ class _DundaLibraryScreenState extends State<DundaLibraryScreen> {
                                   color: DundaColors.onSurfaceVariant,
                                 ),
                               ),
-                              Row(
+                              Wrap(
+                                spacing: 6,
+                                runSpacing: 2,
+                                crossAxisAlignment: WrapCrossAlignment.center,
                                 children: [
                                   Text(
                                     '12 tracks',
@@ -1613,28 +1650,24 @@ class _DundaLibraryScreenState extends State<DundaLibraryScreen> {
                                       fontWeight: FontWeight.w700,
                                     ),
                                   ),
-                                  const SizedBox(width: 6), // gap-1.5
                                   Text(
                                     '•',
                                     style: DundaTypography.labelSm(
                                       color: DundaColors.onSurfaceVariant,
                                     ),
                                   ),
-                                  const SizedBox(width: 6),
                                   Text(
                                     '41 MB',
                                     style: DundaTypography.labelSm(
                                       color: DundaColors.onSurfaceVariant,
                                     ),
                                   ),
-                                  const SizedBox(width: 6),
                                   Text(
                                     '•',
                                     style: DundaTypography.labelSm(
                                       color: DundaColors.onSurfaceVariant,
                                     ),
                                   ),
-                                  const SizedBox(width: 6),
                                   Text(
                                     'Offline Ready',
                                     style: DundaTypography.labelSm(
@@ -1934,7 +1967,10 @@ class _DundaLibraryScreenState extends State<DundaLibraryScreen> {
                                     color: DundaColors.onSurfaceVariant,
                                   ),
                                 ),
-                                Row(
+                                Wrap(
+                                  spacing: 6,
+                                  runSpacing: 2,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
                                   children: [
                                     Text(
                                       '34 tracks',
@@ -1942,25 +1978,33 @@ class _DundaLibraryScreenState extends State<DundaLibraryScreen> {
                                         color: DundaColors.onSurfaceVariant,
                                       ),
                                     ),
-                                    const SizedBox(width: 6), // gap-1.5
                                     Text(
                                       '•',
                                       style: DundaTypography.labelSm(
                                         color: DundaColors.onSurfaceVariant,
                                       ),
                                     ),
-                                    const SizedBox(width: 6),
-                                    const Icon(
-                                      Icons.wifi_rounded,
-                                      size: 12,
-                                      color: DundaColors.onSurfaceVariant,
-                                    ),
-                                    const SizedBox(width: 2), // gap-0.5
-                                    Text(
-                                      'Paused for Wi-Fi',
-                                      style: DundaTypography.labelSm(
-                                        color: DundaColors.onSurfaceVariant,
-                                      ),
+                                    Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        const Icon(
+                                          Icons.wifi_rounded,
+                                          size: 12,
+                                          color: DundaColors.onSurfaceVariant,
+                                        ),
+                                        const SizedBox(width: 2),
+                                        Flexible(
+                                          child: Text(
+                                            'Paused for Wi-Fi',
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: DundaTypography.labelSm(
+                                              color:
+                                                  DundaColors.onSurfaceVariant,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ],
                                 ),

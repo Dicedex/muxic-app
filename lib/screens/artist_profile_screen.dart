@@ -504,10 +504,14 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
                               color: DundaColors.primary,
                             ),
                             const SizedBox(width: 6), // gap-1.5
-                            Text(
-                              'VERIFIED ARTIST & MASTER PRODUCER',
-                              style: DundaTypography.labelSm(
-                                color: DundaColors.primary,
+                            Flexible(
+                              child: Text(
+                                'VERIFIED ARTIST & MASTER PRODUCER',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: DundaTypography.labelSm(
+                                  color: DundaColors.primary,
+                                ),
                               ),
                             ),
                           ],
@@ -559,19 +563,21 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
                   const SizedBox(height: 16), // gap-space-md + pt-space-xs
 
                   // Hero Actions Row: Follow, Shuffle, MoMo Tip, Share
-                  Row(
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       // Follow Button (#followBtn)
-                      Expanded(
-                        child: PressableScaleButton(
-                          pressedScale: 0.95,
-                          onTap: _toggleFollow,
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 180),
-                            height: 48, // h-12
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 16, // px-space-lg
-                            ),
+                      PressableScaleButton(
+                        pressedScale: 0.95,
+                        onTap: _toggleFollow,
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 180),
+                          height: 48, // h-12
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                          ),
                             decoration: BoxDecoration(
                               color: _isFollowing
                                   ? DundaColors.surfaceContainerHigh
@@ -624,8 +630,6 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
                             ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 8), // gap-space-sm
 
                       // Shuffle Play Button
                       PressableScaleButton(
@@ -773,13 +777,18 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'SPOTLIGHT RELEASE',
-                style: DundaTypography.labelSm(
-                  color: DundaColors.onSurfaceVariant,
-                  letterSpacing: 1.0, // tracking-widest
+              Expanded(
+                child: Text(
+                  'SPOTLIGHT RELEASE',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: DundaTypography.labelSm(
+                    color: DundaColors.onSurfaceVariant,
+                    letterSpacing: 1.0, // tracking-widest
+                  ),
                 ),
               ),
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 8, // px-2
@@ -907,10 +916,14 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
                                         color: DundaColors.primary,
                                       ),
                                       const SizedBox(width: 4), // gap-1
-                                      Text(
-                                        'Saved Offline',
-                                        style: DundaTypography.labelSm(
-                                          color: DundaColors.primary,
+                                      Flexible(
+                                        child: Text(
+                                          'Saved Offline',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: DundaTypography.labelSm(
+                                            color: DundaColors.primary,
+                                          ),
                                         ),
                                       ),
                                     ],
@@ -981,12 +994,17 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'Popular Tracks',
-                style: DundaTypography.headlineLg(
-                  color: DundaColors.onSurface,
+              Expanded(
+                child: Text(
+                  'Popular Tracks',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: DundaTypography.headlineLg(
+                    color: DundaColors.onSurface,
+                  ),
                 ),
               ),
+              const SizedBox(width: 8),
               GestureDetector(
                 onTap: () {},
                 child: Text(
@@ -1079,23 +1097,29 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(
-                    Icons.graphic_eq_rounded,
-                    size: 22,
-                    color: DundaColors.secondary,
-                  ),
-                  const SizedBox(width: 8), // gap-2
-                  Text(
-                    'Beats He Produced',
-                    style: DundaTypography.headlineLg(
-                      color: DundaColors.onSurface,
+              Expanded(
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.graphic_eq_rounded,
+                      size: 22,
+                      color: DundaColors.secondary,
                     ),
-                  ),
-                ],
+                    const SizedBox(width: 8), // gap-2
+                    Flexible(
+                      child: Text(
+                        'Beats He Produced',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: DundaTypography.headlineLg(
+                          color: DundaColors.onSurface,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               Text(
                 'YO MAPS SIGNATURE',
                 style: DundaTypography.labelSm(
@@ -1234,12 +1258,17 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'Upcoming Tour & Live',
-                style: DundaTypography.headlineLg(
-                  color: DundaColors.onSurface,
+              Expanded(
+                child: Text(
+                  'Upcoming Tour & Live',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: DundaTypography.headlineLg(
+                    color: DundaColors.onSurface,
+                  ),
                 ),
               ),
+              const SizedBox(width: 8),
               Text(
                 'STADIUM TOUR',
                 style: DundaTypography.labelSm(
@@ -1296,10 +1325,14 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
                                   color: DundaColors.secondary,
                                 ),
                                 const SizedBox(width: 4), // gap-1
-                                Text(
-                                  'Zambia Unite Festival',
-                                  style: DundaTypography.labelSm(
-                                    color: DundaColors.secondary,
+                                Flexible(
+                                  child: Text(
+                                    'Zambia Unite Festival',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: DundaTypography.labelSm(
+                                      color: DundaColors.secondary,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -1345,10 +1378,12 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
                       color: DundaColors.primary,
                     ),
                     const SizedBox(width: 8), // gap-2
-                    Text(
-                      'Saturday, 12 April 2025 • 18:00 CAT',
-                      style: DundaTypography.bodySm(
-                        color: DundaColors.onSurfaceVariant,
+                    Expanded(
+                      child: Text(
+                        'Saturday, 12 April 2025 • 18:00 CAT',
+                        style: DundaTypography.bodySm(
+                          color: DundaColors.onSurfaceVariant,
+                        ),
                       ),
                     ),
                   ],
@@ -1362,10 +1397,12 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
                       color: DundaColors.secondary,
                     ),
                     const SizedBox(width: 8), // gap-2
-                    Text(
-                      'National Heroes Stadium, Lusaka',
-                      style: DundaTypography.bodySm(
-                        color: DundaColors.onSurfaceVariant,
+                    Expanded(
+                      child: Text(
+                        'National Heroes Stadium, Lusaka',
+                        style: DundaTypography.bodySm(
+                          color: DundaColors.onSurfaceVariant,
+                        ),
                       ),
                     ),
                   ],
@@ -1382,34 +1419,42 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.payments_outlined,
-                            size: 20,
-                            color: DundaColors.secondaryContainer,
-                          ),
-                          const SizedBox(width: 8), // gap-2
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Pay Fast with MoMo',
-                                style: DundaTypography.labelSm(
-                                  color: DundaColors.onSurface,
-                                ),
+                      Expanded(
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.payments_outlined,
+                              size: 20,
+                              color: DundaColors.secondaryContainer,
+                            ),
+                            const SizedBox(width: 8), // gap-2
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Pay Fast with MoMo',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: DundaTypography.labelSm(
+                                      color: DundaColors.onSurface,
+                                    ),
+                                  ),
+                                  Text(
+                                    'MTN & Airtel Zambia Zero-Fee',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: DundaTypography.bodySm(
+                                      color: DundaColors.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ],
                               ),
-                              Text(
-                                'MTN & Airtel Zambia Zero-Fee',
-                                style: DundaTypography.bodySm(
-                                  color: DundaColors.onSurfaceVariant,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
+                            ),
+                          ],
+                        ),
                       ),
+                      const SizedBox(width: 8),
                       Text(
                         'VIP K250',
                         style: DundaTypography.labelSm(
@@ -1447,10 +1492,14 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
                           color: DundaColors.onSecondaryContainer,
                         ),
                         const SizedBox(width: 8), // gap-2
-                        Text(
-                          'Get Tickets via MoMo',
-                          style: DundaTypography.labelMd(
-                            color: DundaColors.onSecondaryContainer,
+                        Flexible(
+                          child: Text(
+                            'Get Tickets via MoMo',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: DundaTypography.labelMd(
+                              color: DundaColors.onSecondaryContainer,
+                            ),
                           ),
                         ),
                       ],

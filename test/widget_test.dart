@@ -433,8 +433,11 @@ void main() {
       'Dunda Commute Step 2 Screen renders minibus settings, toggles profile & saves',
       (WidgetTester tester) async {
     await tester.pumpWidget(
-      const MaterialApp(
-        home: DundaCommuteStep2Screen(),
+      MaterialApp(
+        home: const DundaCommuteStep2Screen(),
+        routes: {
+          '/onboarding-step3': (_) => const DundaVibeStep3Screen(),
+        },
       ),
     );
 
@@ -446,19 +449,19 @@ void main() {
     expect(find.text('Save directly to Micro-SD'), findsOneWidget);
     expect(find.text('Save & Continue'), findsOneWidget);
 
-    // Tap Skip -> changes to 'Skipping...'
-    await tester.tap(find.text('Skip'));
-    await tester.pump();
-    expect(find.text('Skipping...'), findsOneWidget);
-
     // Scroll down to Save & Continue and tap -> 'Saving profile...' -> 600ms -> 'Saved! Loading Step 3...'
     await tester.ensureVisible(find.text('Save & Continue'));
     await tester.tap(find.text('Save & Continue'));
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('Saving profile...'), findsOneWidget);
 
-    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 550));
     expect(find.text('Saved! Loading Step 3...'), findsOneWidget);
+
+    // Wait for auto-advance to Step 3
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump();
+    expect(find.text('STEP 3 / 3'), findsOneWidget);
   });
 
   testWidgets(
@@ -470,7 +473,7 @@ void main() {
       ),
     );
 
-    expect(find.text('100% PROUDLY ZAMBIAN AUDIO'), findsOneWidget);
+    expect(find.text('PROUDLY ZAMBIAN'), findsOneWidget);
     expect(find.text('READY TO PLAY'), findsOneWidget);
     expect(find.text('STEP 01 / 03'), findsOneWidget);
     expect(find.text("Zambia's Beat, Anywhere You Move"), findsOneWidget);

@@ -960,7 +960,7 @@ class _DundaVibePickerScreenState extends State<DundaVibePickerScreen> {
   }
 
   void _openHomeScreen() {
-    Navigator.of(context).pushNamed('/home');
+    Navigator.of(context).pushNamedAndRemoveUntil('/home', (route) => false);
   }
 
   Widget _buildPrimaryActionContainer() {

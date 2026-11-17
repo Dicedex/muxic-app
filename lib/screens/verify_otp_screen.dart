@@ -19,7 +19,8 @@ class _DundaVerifyOtpScreenState extends State<DundaVerifyOtpScreen> {
 
   bool _isAutofilled = false; // Box 4 filled with '4' when #autofill-btn tapped
   bool _isHandleFocused = false;
-  int _selectedDialectIndex = 0; // 0: Cibemba, 1: Chinyanja, 2: English (ZED), 3: Chitonga
+  int _selectedDialectIndex =
+      0; // 0: Cibemba, 1: Chinyanja, 2: English (ZED), 3: Chitonga
 
   int _secondsRemaining = 28;
   Timer? _resendTimer;
@@ -452,8 +453,7 @@ class _DundaVerifyOtpScreenState extends State<DundaVerifyOtpScreen> {
                 child: GestureDetector(
                   onTapDown: (_) => setState(() => _isAutofillPressed = true),
                   onTapUp: (_) => setState(() => _isAutofillPressed = false),
-                  onTapCancel: () =>
-                      setState(() => _isAutofillPressed = false),
+                  onTapCancel: () => setState(() => _isAutofillPressed = false),
                   onTap: _handleAutofill,
                   child: AnimatedScale(
                     scale: _isAutofillPressed ? 0.99 : 1.0,
@@ -855,9 +855,8 @@ class _DundaVerifyOtpScreenState extends State<DundaVerifyOtpScreen> {
         child: Text(
           label,
           style: DundaTypography.labelSm(
-            color: isActive
-                ? DundaColors.primary
-                : DundaColors.onSurfaceVariant,
+            color:
+                isActive ? DundaColors.primary : DundaColors.onSurfaceVariant,
           ),
         ),
       ),
@@ -884,7 +883,7 @@ class _DundaVerifyOtpScreenState extends State<DundaVerifyOtpScreen> {
               onTapUp: (_) => setState(() => _isVerifyPressed = false),
               onTapCancel: () => setState(() => _isVerifyPressed = false),
               onTap: () {
-                Navigator.of(context).pushNamed('/onboarding-step2');
+                Navigator.of(context).pushNamed('/onboarding-step1');
               },
               child: AnimatedScale(
                 scale: _isVerifyPressed ? 0.98 : 1.0,

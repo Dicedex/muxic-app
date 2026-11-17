@@ -540,14 +540,15 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
                   ),
 
                   // Center Title: Explore
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 140),
-                    child: Text(
-                      'Explore',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: DundaTypography.headlineMd(
-                        color: DundaColors.onSurface,
+                  Expanded(
+                    child: Center(
+                      child: Text(
+                        'Explore',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: DundaTypography.headlineMd(
+                          color: DundaColors.onSurface,
+                        ),
                       ),
                     ),
                   ),
@@ -561,32 +562,41 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
                         size: 20,
                         defaultColor: DundaColors.onSurfaceVariant,
                         hoverColor: DundaColors.primary,
-                        onTap: () {},
+                        onTap: () {
+                          Navigator.of(context)
+                              .pushReplacementNamed('/library');
+                        },
                       ),
                       const SizedBox(width: 8),
-                      Container(
-                        width: 32, // w-8
-                        height: 32, // h-8
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: const Color(0xFF00E676)
-                                  .withValues(alpha: 0.20),
-                              blurRadius: 12,
-                            ),
-                          ],
-                        ),
-                        child: ClipOval(
-                          child: Image.network(
-                            _profileAvatarUrl,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => Container(
-                              color: DundaColors.surfaceContainerHigh,
-                              child: const Icon(
-                                Icons.person,
-                                size: 18,
-                                color: DundaColors.primary,
+                      GestureDetector(
+                        onTap: () {
+                          Navigator.of(context)
+                              .pushReplacementNamed('/profile');
+                        },
+                        child: Container(
+                          width: 32, // w-8
+                          height: 32, // h-8
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color: const Color(0xFF00E676)
+                                    .withValues(alpha: 0.20),
+                                blurRadius: 12,
+                              ),
+                            ],
+                          ),
+                          child: ClipOval(
+                            child: Image.network(
+                              _profileAvatarUrl,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) => Container(
+                                color: DundaColors.surfaceContainerHigh,
+                                child: const Icon(
+                                  Icons.person,
+                                  size: 18,
+                                  color: DundaColors.primary,
+                                ),
                               ),
                             ),
                           ),
@@ -849,19 +859,23 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      'Top Charts',
-                      style: DundaTypography.headlineMd(
-                        color: DundaColors.onSurface,
-                      ).copyWith(
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: -0.4,
+                Expanded(
+                  child: Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          'Top Charts',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: DundaTypography.headlineMd(
+                            color: DundaColors.onSurface,
+                          ).copyWith(
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.4,
+                          ),
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 4), // gap-space-xs
+                      const SizedBox(width: 4), // gap-space-xs
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 8, // px-2
@@ -893,8 +907,10 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
                         ],
                       ),
                     ),
-                  ],
+                    ],
+                  ),
                 ),
+                const SizedBox(width: 8),
                 Text(
                   'See all',
                   style: DundaTypography.labelMd(

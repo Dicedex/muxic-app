@@ -333,8 +333,11 @@ class _DundaShareLyricCardScreenState extends State<DundaShareLyricCardScreen>
   Widget _buildRatioControlHub() {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4), // px-space-xs
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 8,
+        runSpacing: 6,
         children: [
           // Left: Ping Dot + STUDIO EXPORT
           Row(
@@ -361,20 +364,23 @@ class _DundaShareLyricCardScreenState extends State<DundaShareLyricCardScreen>
               color: DundaColors.surfaceContainerHigh,
               borderRadius: BorderRadius.circular(9999),
             ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _buildRatioPillButton(
-                  id: 'story',
-                  icon: Icons.crop_portrait_rounded,
-                  label: '9:16 Story',
-                ),
-                _buildRatioPillButton(
-                  id: 'square',
-                  icon: Icons.crop_square_rounded,
-                  label: '1:1 Square',
-                ),
-              ],
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _buildRatioPillButton(
+                    id: 'story',
+                    icon: Icons.crop_portrait_rounded,
+                    label: '9:16 Story',
+                  ),
+                  _buildRatioPillButton(
+                    id: 'square',
+                    icon: Icons.crop_square_rounded,
+                    label: '1:1 Square',
+                  ),
+                ],
+              ),
             ),
           ),
         ],
@@ -1065,9 +1071,9 @@ class _DundaShareLyricCardScreenState extends State<DundaShareLyricCardScreen>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
+              Expanded(
+                child: Row(
+                  children: [
                   // Play Button with Halo Ripple (#previewPlayBtn)
                   SizedBox(
                     width: 36,
@@ -1152,38 +1158,44 @@ class _DundaShareLyricCardScreenState extends State<DundaShareLyricCardScreen>
                     ),
                   ),
                   const SizedBox(width: 8), // gap-2
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Pick Song Clip',
-                        style: DundaTypography.headlineMd(
-                          color: DundaColors.onSurface,
-                        ).copyWith(fontSize: 13),
-                      ),
-                      RichText(
-                        text: TextSpan(
-                          style: DundaTypography.bodySm(
-                            color: DundaColors.onSurfaceVariant,
-                          ).copyWith(fontSize: 11),
-                          children: [
-                            const TextSpan(text: 'WhatsApp Status length: '),
-                            TextSpan(
-                              text: '15 seconds',
-                              style: DundaTypography.bodySm(
-                                color: DundaColors.primary,
-                              ).copyWith(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Pick Song Clip',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: DundaTypography.headlineMd(
+                            color: DundaColors.onSurface,
+                          ).copyWith(fontSize: 13),
                         ),
-                      ),
-                    ],
+                        RichText(
+                          text: TextSpan(
+                            style: DundaTypography.bodySm(
+                              color: DundaColors.onSurfaceVariant,
+                            ).copyWith(fontSize: 11),
+                            children: [
+                              const TextSpan(text: 'WhatsApp Status length: '),
+                              TextSpan(
+                                text: '15 seconds',
+                                style: DundaTypography.bodySm(
+                                  color: DundaColors.primary,
+                                ).copyWith(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
+              ),
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 8, // px-2
@@ -1338,23 +1350,29 @@ class _DundaShareLyricCardScreenState extends State<DundaShareLyricCardScreen>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
+              Expanded(
+                child: Row(
+                  children: [
                   const Icon(
                     Icons.equalizer_rounded,
                     size: 13,
                     color: DundaColors.primary,
                   ),
                   const SizedBox(width: 4), // gap-1
-                  Text(
-                    'Clear, crisp sound',
-                    style: DundaTypography.bodySm(
-                      color: DundaColors.onSurfaceVariant,
-                    ).copyWith(fontSize: 11),
+                  Flexible(
+                    child: Text(
+                      'Clear, crisp sound',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: DundaTypography.bodySm(
+                        color: DundaColors.onSurfaceVariant,
+                      ).copyWith(fontSize: 11),
+                    ),
                   ),
                 ],
               ),
+              ),
+              const SizedBox(width: 8),
               Text(
                 'Chorus Hook Selected',
                 style: DundaTypography.bodySm(
@@ -1390,23 +1408,29 @@ class _DundaShareLyricCardScreenState extends State<DundaShareLyricCardScreen>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
+              Expanded(
+                child: Row(
+                  children: [
                   const Icon(
                     Icons.palette_outlined,
                     size: 18,
                     color: DundaColors.primary,
                   ),
                   const SizedBox(width: 6), // gap-1.5
-                  Text(
-                    'Card Visual Theme',
-                    style: DundaTypography.headlineMd(
-                      color: DundaColors.onSurface,
+                  Flexible(
+                    child: Text(
+                      'Card Visual Theme',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: DundaTypography.headlineMd(
+                        color: DundaColors.onSurface,
+                      ),
                     ),
                   ),
                 ],
               ),
+              ),
+              const SizedBox(width: 8),
               Text(
                 '4 PRESETS',
                 style: DundaTypography.labelSm(

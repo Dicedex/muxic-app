@@ -437,9 +437,13 @@ class _DundaNowPlayingStudioScreenState
           ),
 
           // Indicators: Low Data + Pulsing ON AIR
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
+          Flexible(
+            child: Wrap(
+              spacing: 4,
+              runSpacing: 4,
+              alignment: WrapAlignment.end,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
               // 48 kbps AAC+ pill
               Container(
                 padding: const EdgeInsets.symmetric(
@@ -459,10 +463,14 @@ class _DundaNowPlayingStudioScreenState
                       color: DundaColors.secondary,
                     ),
                     const SizedBox(width: 4), // gap-1
-                    Text(
-                      'Data Saver',
-                      style: DundaTypography.labelSm(
-                        color: DundaColors.secondary,
+                    Flexible(
+                      child: Text(
+                        'Data Saver',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: DundaTypography.labelSm(
+                          color: DundaColors.secondary,
+                        ),
                       ),
                     ),
                   ],
@@ -523,6 +531,7 @@ class _DundaNowPlayingStudioScreenState
                 ),
               ),
             ],
+          ),
           ),
         ],
       ),
@@ -604,10 +613,14 @@ class _DundaNowPlayingStudioScreenState
                                 ),
                               ),
                               const SizedBox(width: 4), // gap-space-xs
-                              Text(
-                                'MHZ FM',
-                                style: DundaTypography.labelFreq(
-                                  color: DundaColors.secondaryContainer,
+                              Flexible(
+                                child: Text(
+                                  'MHZ FM',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: DundaTypography.labelFreq(
+                                    color: DundaColors.secondaryContainer,
+                                  ),
                                 ),
                               ),
                             ],
@@ -758,47 +771,56 @@ class _DundaNowPlayingStudioScreenState
                     // Top Frequency Scale Labels
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 4), // px-1
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            '88.0',
-                            style: DundaTypography.labelSm(
-                              color: DundaColors.onSurfaceVariant,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.center,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              '88.0',
+                              style: DundaTypography.labelSm(
+                                color: DundaColors.onSurfaceVariant,
+                              ),
                             ),
-                          ),
-                          Text(
-                            '92.5',
-                            style: DundaTypography.labelSm(
-                              color: DundaColors.onSurfaceVariant,
+                            const SizedBox(width: 14),
+                            Text(
+                              '92.5',
+                              style: DundaTypography.labelSm(
+                                color: DundaColors.onSurfaceVariant,
+                              ),
                             ),
-                          ),
-                          Text(
-                            '96.0',
-                            style: DundaTypography.labelSm(
-                              color: DundaColors.onSurfaceVariant,
+                            const SizedBox(width: 14),
+                            Text(
+                              '96.0',
+                              style: DundaTypography.labelSm(
+                                color: DundaColors.onSurfaceVariant,
+                              ),
                             ),
-                          ),
-                          Text(
-                            '98.9',
-                            style: DundaTypography.labelSm(
-                              color: DundaColors.secondary,
-                              fontWeight: FontWeight.w700,
+                            const SizedBox(width: 14),
+                            Text(
+                              '98.9',
+                              style: DundaTypography.labelSm(
+                                color: DundaColors.secondary,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
-                          ),
-                          Text(
-                            '102.4',
-                            style: DundaTypography.labelSm(
-                              color: DundaColors.onSurfaceVariant,
+                            const SizedBox(width: 14),
+                            Text(
+                              '102.4',
+                              style: DundaTypography.labelSm(
+                                color: DundaColors.onSurfaceVariant,
+                              ),
                             ),
-                          ),
-                          Text(
-                            '107.8',
-                            style: DundaTypography.labelSm(
-                              color: DundaColors.onSurfaceVariant,
+                            const SizedBox(width: 14),
+                            Text(
+                              '107.8',
+                              style: DundaTypography.labelSm(
+                                color: DundaColors.onSurfaceVariant,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                     const SizedBox(height: 6), // gap-1.5
@@ -923,10 +945,16 @@ class _DundaNowPlayingStudioScreenState
                               ),
                             ],
                           ),
-                          Text(
-                            'Drag tuner ribbon to switch channels',
-                            style: DundaTypography.labelSm(
-                              color: DundaColors.secondaryFixedDim,
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              'Drag tuner ribbon to switch channels',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.right,
+                              style: DundaTypography.labelSm(
+                                color: DundaColors.secondaryFixedDim,
+                              ),
                             ),
                           ),
                         ],
@@ -1126,11 +1154,15 @@ class _DundaNowPlayingStudioScreenState
                     children: [
                       Row(
                         children: [
-                          Text(
-                            'NOW PLAYING',
-                            style: DundaTypography.labelSm(
-                              color: DundaColors.primary,
-                              fontWeight: FontWeight.w600,
+                          Flexible(
+                            child: Text(
+                              'NOW PLAYING',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: DundaTypography.labelSm(
+                                color: DundaColors.primary,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
                           const SizedBox(width: 6), // gap-1.5
@@ -1211,23 +1243,29 @@ class _DundaNowPlayingStudioScreenState
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(
-                      Icons.radio_outlined,
-                      size: 18,
-                      color: DundaColors.secondaryContainer,
-                    ),
-                    const SizedBox(width: 6), // gap-1.5
-                    Text(
-                      'Broadcasting Live',
-                      style: DundaTypography.headlineMd(
-                        color: DundaColors.onSurface,
-                      ).copyWith(fontWeight: FontWeight.w600),
-                    ),
-                  ],
+                Expanded(
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.radio_outlined,
+                        size: 18,
+                        color: DundaColors.secondaryContainer,
+                      ),
+                      const SizedBox(width: 6), // gap-1.5
+                      Flexible(
+                        child: Text(
+                          'Broadcasting Live',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: DundaTypography.headlineMd(
+                            color: DundaColors.onSurface,
+                          ).copyWith(fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
+                const SizedBox(width: 8),
                 Text(
                   '6 Tuned In',
                   style: DundaTypography.labelMd(
@@ -1288,40 +1326,50 @@ class _DundaNowPlayingStudioScreenState
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(
-                    Icons.forum_outlined,
-                    size: 20,
-                    color: DundaColors.secondaryContainer,
-                  ),
-                  const SizedBox(width: 4), // gap-space-xs
-                  Text(
-                    'Studio Wire',
-                    style: DundaTypography.headlineMd(
-                      color: DundaColors.onSurface,
-                    ).copyWith(fontWeight: FontWeight.w600),
-                  ),
-                  const SizedBox(width: 4), // gap-space-xs
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8, // px-2
-                      vertical: 2, // py-0.5
+              Expanded(
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.forum_outlined,
+                      size: 20,
+                      color: DundaColors.secondaryContainer,
                     ),
-                    decoration: BoxDecoration(
-                      color: DundaColors.surfaceContainerHigh,
-                      borderRadius: BorderRadius.circular(9999),
-                    ),
-                    child: Text(
-                      '4.2k Active',
-                      style: DundaTypography.labelSm(
-                        color: DundaColors.secondary,
+                    const SizedBox(width: 4), // gap-space-xs
+                    Flexible(
+                      child: Text(
+                        'Studio Wire',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: DundaTypography.headlineMd(
+                          color: DundaColors.onSurface,
+                        ).copyWith(fontWeight: FontWeight.w600),
                       ),
                     ),
-                  ),
+                    const SizedBox(width: 4), // gap-space-xs
+                    Flexible(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8, // px-2
+                          vertical: 2, // py-0.5
+                        ),
+                        decoration: BoxDecoration(
+                          color: DundaColors.surfaceContainerHigh,
+                          borderRadius: BorderRadius.circular(9999),
+                        ),
+                        child: Text(
+                          '4.2k Active',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: DundaTypography.labelSm(
+                            color: DundaColors.secondary,
+                          ),
+                        ),
+                      ),
+                    ),
                 ],
               ),
+              ),
+              const SizedBox(width: 8),
               Text(
                 'Lusaka & Kitwe Live',
                 style: DundaTypography.labelSm(
@@ -1481,11 +1529,15 @@ class _DundaNowPlayingStudioScreenState
               children: [
                 Row(
                   children: [
-                    Text(
-                      author,
-                      style: DundaTypography.labelMd(
-                        color: DundaColors.onSurface,
-                        fontWeight: FontWeight.w600,
+                    Flexible(
+                      child: Text(
+                        author,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: DundaTypography.labelMd(
+                          color: DundaColors.onSurface,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 6), // gap-1.5

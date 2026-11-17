@@ -202,14 +202,15 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
                   ),
 
                   // Center: Explore (exact match to HTML header)
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 140),
-                    child: Text(
-                      'Explore',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: DundaTypography.headlineMd(
-                        color: DundaColors.onSurface,
+                  Expanded(
+                    child: Center(
+                      child: Text(
+                        'Explore',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: DundaTypography.headlineMd(
+                          color: DundaColors.onSurface,
+                        ),
                       ),
                     ),
                   ),
@@ -663,24 +664,27 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              RichText(
-                text: TextSpan(
-                  style: DundaTypography.labelSm(
-                    color: DundaColors.onSurfaceVariant,
-                    fontWeight: FontWeight.w500,
-                  ),
-                  children: [
-                    const TextSpan(text: 'Expires in '),
-                    TextSpan(
-                      text: _appState.activePassExpiry,
-                      style: DundaTypography.labelSm(
-                        color: DundaColors.onSurface,
-                        fontWeight: FontWeight.w600,
-                      ),
+              Expanded(
+                child: RichText(
+                  text: TextSpan(
+                    style: DundaTypography.labelSm(
+                      color: DundaColors.onSurfaceVariant,
+                      fontWeight: FontWeight.w500,
                     ),
-                  ],
+                    children: [
+                      const TextSpan(text: 'Expires in '),
+                      TextSpan(
+                        text: _appState.activePassExpiry,
+                        style: DundaTypography.labelSm(
+                          color: DundaColors.onSurface,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
+              const SizedBox(width: 8),
               Text(
                 '${(_appState.activePassRemainingFraction * 100).round()}% Remaining',
                 style: DundaTypography.labelSm(
@@ -754,11 +758,15 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
                           color: DundaColors.onPrimaryContainer,
                         ),
                         const SizedBox(width: 6), // gap-1.5
-                        Text(
-                          'Renew Early (K25)',
-                          style: DundaTypography.labelMd(
-                            color: DundaColors.onPrimaryContainer,
-                            fontWeight: FontWeight.w700,
+                        Flexible(
+                          child: Text(
+                            'Renew Early (K25)',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: DundaTypography.labelMd(
+                              color: DundaColors.onPrimaryContainer,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                       ],
@@ -879,11 +887,15 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
                       children: [
                         Row(
                           children: [
-                            Text(
-                              '24-Hour Party Pass',
-                              style: DundaTypography.headlineMd(
-                                color: DundaColors.onSurface,
-                              ).copyWith(fontWeight: FontWeight.w700),
+                            Flexible(
+                              child: Text(
+                                '24-Hour Party Pass',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: DundaTypography.headlineMd(
+                                  color: DundaColors.onSurface,
+                                ).copyWith(fontWeight: FontWeight.w700),
+                              ),
                             ),
                             const SizedBox(width: 4), // gap-space-xs
                             Container(
@@ -1090,11 +1102,15 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
                               color: DundaColors.onPrimaryContainer,
                             ),
                             const SizedBox(width: 6), // gap-1.5
-                            Text(
-                              'Current Active Plan (Extend K25)',
-                              style: DundaTypography.labelMd(
-                                color: DundaColors.onPrimaryContainer,
-                                fontWeight: FontWeight.w700,
+                            Flexible(
+                              child: Text(
+                                'Current Active Plan (Extend K25)',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: DundaTypography.labelMd(
+                                  color: DundaColors.onPrimaryContainer,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                             ),
                           ],
@@ -1440,13 +1456,18 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
                   crossAxisAlignment: CrossAxisAlignment.baseline,
                   textBaseline: TextBaseline.alphabetic,
                   children: [
-                    Text(
-                      'Mobile Data Saved This Month',
-                      style: DundaTypography.labelMd(
-                        color: DundaColors.onSurface,
-                        fontWeight: FontWeight.w600,
+                    Expanded(
+                      child: Text(
+                        'Mobile Data Saved This Month',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: DundaTypography.labelMd(
+                          color: DundaColors.onSurface,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
+                    const SizedBox(width: 8),
                     Text(
                       '1,864 MB',
                       style: DundaTypography.headlineMd(
@@ -1478,8 +1499,10 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
                   ),
                 ),
                 const SizedBox(height: 10), // mt-2.5
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  spacing: 8,
+                  runSpacing: 4,
                   children: [
                     Row(
                       mainAxisSize: MainAxisSize.min,
@@ -1493,10 +1516,14 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
                           ),
                         ),
                         const SizedBox(width: 6), // gap-1.5
-                        Text(
-                          'Data Saver Mode (1.1 GB)',
-                          style: DundaTypography.labelSm(
-                            color: DundaColors.onSurfaceVariant,
+                        Flexible(
+                          child: Text(
+                            'Data Saver Mode (1.1 GB)',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: DundaTypography.labelSm(
+                              color: DundaColors.onSurfaceVariant,
+                            ),
                           ),
                         ),
                       ],
@@ -1747,44 +1774,52 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 40, // w-10
-                    height: 40, // h-10
-                    decoration: BoxDecoration(
-                      color: DundaColors.secondaryContainer
-                          .withValues(alpha: 0.20),
-                      shape: BoxShape.circle,
-                    ),
-                    alignment: Alignment.center,
-                    child: const Icon(
-                      Icons.volunteer_activism_outlined,
-                      size: 22,
-                      color: DundaColors.secondary,
-                    ),
-                  ),
-                  const SizedBox(width: 8), // gap-space-sm
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Artist Boost Impact',
-                        style: DundaTypography.headlineMd(
-                          color: DundaColors.onSurface,
-                        ).copyWith(fontWeight: FontWeight.w700),
+              Expanded(
+                child: Row(
+                  children: [
+                    Container(
+                      width: 40, // w-10
+                      height: 40, // h-10
+                      decoration: BoxDecoration(
+                        color: DundaColors.secondaryContainer
+                            .withValues(alpha: 0.20),
+                        shape: BoxShape.circle,
                       ),
-                      Text(
-                        '100% direct artist mobile money payout',
-                        style: DundaTypography.bodySm(
-                          color: DundaColors.onSurfaceVariant,
-                        ),
+                      alignment: Alignment.center,
+                      child: const Icon(
+                        Icons.volunteer_activism_outlined,
+                        size: 22,
+                        color: DundaColors.secondary,
                       ),
-                    ],
-                  ),
-                ],
+                    ),
+                    const SizedBox(width: 8), // gap-space-sm
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Artist Boost Impact',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: DundaTypography.headlineMd(
+                              color: DundaColors.onSurface,
+                            ).copyWith(fontWeight: FontWeight.w700),
+                          ),
+                          Text(
+                            '100% direct artist mobile money payout',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: DundaTypography.bodySm(
+                              color: DundaColors.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               const Icon(
                 Icons.favorite_border_rounded,
                 size: 24,
@@ -1877,22 +1912,25 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              RichText(
-                text: TextSpan(
-                  style: DundaTypography.bodySm(
-                    color: DundaColors.onSurfaceVariant,
-                  ),
-                  children: [
-                    const TextSpan(text: 'Platform commission: '),
-                    TextSpan(
-                      text: '0% (Waived)',
-                      style: DundaTypography.bodySm(
-                        color: DundaColors.primaryContainer,
-                      ).copyWith(fontWeight: FontWeight.w600),
+              Expanded(
+                child: RichText(
+                  text: TextSpan(
+                    style: DundaTypography.bodySm(
+                      color: DundaColors.onSurfaceVariant,
                     ),
-                  ],
+                    children: [
+                      const TextSpan(text: 'Platform commission: '),
+                      TextSpan(
+                        text: '0% (Waived)',
+                        style: DundaTypography.bodySm(
+                          color: DundaColors.primaryContainer,
+                        ).copyWith(fontWeight: FontWeight.w600),
+                      ),
+                    ],
+                  ),
                 ),
               ),
+              const SizedBox(width: 8),
               GestureDetector(
                 onTap: () {},
                 child: Row(
@@ -1994,7 +2032,8 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
             child: PressableScaleButton(
               pressedScale: 0.95,
               onTap: () {
-                Navigator.of(context).pushReplacementNamed('/onboarding');
+                Navigator.of(context)
+                    .pushNamedAndRemoveUntil('/login', (route) => false);
               },
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 150),
@@ -2017,11 +2056,15 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
                       color: DundaColors.error,
                     ),
                     const SizedBox(width: 8), // gap-2
-                    Text(
-                      'Log Out of @chileshe_zed',
-                      style: DundaTypography.labelMd(
-                        color: DundaColors.error,
-                        fontWeight: FontWeight.w600,
+                    Flexible(
+                      child: Text(
+                        'Log Out of @chileshe_zed',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: DundaTypography.labelMd(
+                          color: DundaColors.error,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ],

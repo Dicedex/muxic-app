@@ -339,11 +339,15 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
                           color: DundaColors.primary,
                         ),
                         const SizedBox(width: 4), // gap-space-xs
-                        Text(
-                          'LUSAKA LIVE',
-                          style: DundaTypography.labelSm(
-                            color: DundaColors.onSurfaceVariant,
-                            fontWeight: FontWeight.w700,
+                        Flexible(
+                          child: Text(
+                            'LUSAKA LIVE',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: DundaTypography.labelSm(
+                              color: DundaColors.onSurfaceVariant,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                       ],
@@ -530,12 +534,16 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
                                         ),
                                       ),
                                       const SizedBox(width: 4), // gap-space-xs
-                                      Text(
-                                        '98.9 FM',
-                                        style: DundaTypography.labelMd(
-                                          color: DundaColors.secondary,
-                                          fontWeight: FontWeight.w700,
-                                        ).copyWith(letterSpacing: 0.6),
+                                      Flexible(
+                                        child: Text(
+                                          '98.9 FM',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: DundaTypography.labelMd(
+                                            color: DundaColors.secondary,
+                                            fontWeight: FontWeight.w700,
+                                          ).copyWith(letterSpacing: 0.6),
+                                        ),
                                       ),
                                     ],
                                   ),
@@ -619,13 +627,18 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'RHYTHM & HUSTLE VIBE',
-                style: DundaTypography.labelSm(
-                  color: DundaColors.onSurfaceVariant,
-                  fontWeight: FontWeight.w700,
+              Expanded(
+                child: Text(
+                  'RHYTHM & HUSTLE VIBE',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: DundaTypography.labelSm(
+                    color: DundaColors.onSurfaceVariant,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
+              const SizedBox(width: 8),
               Text(
                 'Sound Boost',
                 style: DundaTypography.labelSm(
@@ -735,12 +748,17 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'Spotlight Release',
-                style: DundaTypography.headlineMd(
-                  color: DundaColors.onSurface,
-                ).copyWith(fontWeight: FontWeight.w700),
+              Expanded(
+                child: Text(
+                  'Spotlight Release',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: DundaTypography.headlineMd(
+                    color: DundaColors.onSurface,
+                  ).copyWith(fontWeight: FontWeight.w700),
+                ),
               ),
+              const SizedBox(width: 8),
               Text(
                 'SWIPE FOR DROPS',
                 style: DundaTypography.labelSm(
@@ -1055,23 +1073,29 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(
-                    Icons.history_rounded,
-                    size: 20,
-                    color: DundaColors.primary,
-                  ),
-                  const SizedBox(width: 4), // gap-space-xs
-                  Text(
-                    'Jump Back In',
-                    style: DundaTypography.headlineMd(
-                      color: DundaColors.onSurface,
-                    ).copyWith(fontWeight: FontWeight.w700),
-                  ),
-                ],
+              Expanded(
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.history_rounded,
+                      size: 20,
+                      color: DundaColors.primary,
+                    ),
+                    const SizedBox(width: 4), // gap-space-xs
+                    Flexible(
+                      child: Text(
+                        'Jump Back In',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: DundaTypography.headlineMd(
+                          color: DundaColors.onSurface,
+                        ).copyWith(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               GestureDetector(
                 onTap: () {},
                 child: Text(
@@ -1128,23 +1152,29 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(
-                    Icons.equalizer_rounded,
-                    size: 20,
-                    color: DundaColors.secondary,
-                  ),
-                  const SizedBox(width: 4), // gap-space-xs
-                  Text(
-                    'Producers & Beatmakers',
-                    style: DundaTypography.headlineMd(
-                      color: DundaColors.onSurface,
-                    ).copyWith(fontWeight: FontWeight.w700),
-                  ),
-                ],
+              Expanded(
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.equalizer_rounded,
+                      size: 20,
+                      color: DundaColors.secondary,
+                    ),
+                    const SizedBox(width: 4), // gap-space-xs
+                    Flexible(
+                      child: Text(
+                        'Producers & Beatmakers',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: DundaTypography.headlineMd(
+                          color: DundaColors.onSurface,
+                        ).copyWith(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               GestureDetector(
                 onTap: () {},
                 child: Text(
@@ -1360,7 +1390,9 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
             const SizedBox(width: 8),
             PressableScaleButton(
               pressedScale: 0.95,
-              onTap: () {},
+              onTap: () {
+                Navigator.of(context).pushReplacementNamed('/library');
+              },
               child: Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 12, // px-3

@@ -146,8 +146,7 @@ class _DundaSignupScreenState extends State<DundaSignupScreen> {
   }
 
   void _handleCreateAccount() {
-    Navigator.of(context).pushNamed('/onboarding-step3');
-    Navigator.of(context).pushNamed('/onboarding-step2');
+    Navigator.of(context).pushNamed('/verify-otp');
   }
 
   @override

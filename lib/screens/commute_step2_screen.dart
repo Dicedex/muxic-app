@@ -81,6 +81,10 @@ class _DundaCommuteStep2ScreenState extends State<DundaCommuteStep2Screen>
       setState(() {
         _saveState = _Step2SaveState.saved;
       });
+      _saveTimer = Timer(const Duration(milliseconds: 450), () {
+        if (!mounted) return;
+        Navigator.of(context).pushNamed('/onboarding-step3');
+      });
     });
   }
 
@@ -88,6 +92,7 @@ class _DundaCommuteStep2ScreenState extends State<DundaCommuteStep2Screen>
     setState(() {
       _isSkipping = true;
     });
+    Navigator.of(context).pushNamed('/onboarding-step3');
   }
 
   void _handleBack() {
@@ -96,6 +101,8 @@ class _DundaCommuteStep2ScreenState extends State<DundaCommuteStep2Screen>
     });
     if (Navigator.of(context).canPop()) {
       Navigator.of(context).pop();
+    } else {
+      Navigator.of(context).pushReplacementNamed('/onboarding-step1');
     }
   }
 

@@ -188,7 +188,8 @@ class _DundaVibeStep3ScreenState extends State<DundaVibeStep3Screen> {
 
                   // 2. Interactive Content Form Area
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16), // px-margin
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 16), // px-margin
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
@@ -551,9 +552,8 @@ class _DundaVibeStep3ScreenState extends State<DundaVibeStep3Screen> {
                     padding: const EdgeInsets.all(4), // p-1
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: isSelected
-                          ? null
-                          : DundaColors.surfaceContainerHigh,
+                      color:
+                          isSelected ? null : DundaColors.surfaceContainerHigh,
                       gradient: isSelected
                           ? const LinearGradient(
                               begin: Alignment.bottomLeft,
@@ -830,9 +830,8 @@ class _DundaVibeStep3ScreenState extends State<DundaVibeStep3Screen> {
               child: Icon(
                 Icons.check_rounded,
                 size: 16, // text-title-sm
-                color: isSelected
-                    ? DundaColors.onSecondary
-                    : Colors.transparent,
+                color:
+                    isSelected ? DundaColors.onSecondary : Colors.transparent,
               ),
             ),
           ],
@@ -875,7 +874,8 @@ class _DundaVibeStep3ScreenState extends State<DundaVibeStep3Screen> {
             children: [
               // Floating Counter & Delight Pill
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4), // px-space-xs
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 4), // px-space-xs
                 child: Wrap(
                   alignment: WrapAlignment.spaceBetween,
                   crossAxisAlignment: WrapCrossAlignment.center,
@@ -952,6 +952,8 @@ class _DundaVibeStep3ScreenState extends State<DundaVibeStep3Screen> {
                     pressedScale: 0.95,
                     onTap: () {
                       Navigator.of(context).pushReplacementNamed('/home');
+                      Navigator.of(context)
+                          .pushNamedAndRemoveUntil('/home', (route) => false);
                     },
                     child: Container(
                       padding: const EdgeInsets.symmetric(

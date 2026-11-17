@@ -295,8 +295,11 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 6,
             children: [
               // Act No. 3 of 2021 Compliant Pill
               Container(
@@ -497,29 +500,35 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          _PrivacyPulseDot(
-                            child: Container(
-                              width: 8, // w-2
-                              height: 8, // h-2
-                              decoration: const BoxDecoration(
-                                color: DundaColors.primary,
-                                shape: BoxShape.circle,
+                      Expanded(
+                        child: Row(
+                          children: [
+                            _PrivacyPulseDot(
+                              child: Container(
+                                width: 8, // w-2
+                                height: 8, // h-2
+                                decoration: const BoxDecoration(
+                                  color: DundaColors.primary,
+                                  shape: BoxShape.circle,
+                                ),
                               ),
                             ),
-                          ),
-                          const SizedBox(width: 4), // gap-space-xs
-                          Text(
-                            'QUICK SUMMARY',
-                            style: DundaTypography.labelSm(
-                              color: DundaColors.primary,
-                              letterSpacing: 0.05 * 10,
+                            const SizedBox(width: 4), // gap-space-xs
+                            Flexible(
+                              child: Text(
+                                'QUICK SUMMARY',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: DundaTypography.labelSm(
+                                  color: DundaColors.primary,
+                                  letterSpacing: 0.05 * 10,
+                                ),
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
+                      const SizedBox(width: 8),
                       Text(
                         '60-Sec Summary',
                         style: DundaTypography.labelMd(
@@ -655,12 +664,17 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            'Privacy Details & Rules',
-            style: DundaTypography.headlineMd(
-              color: DundaColors.onSurface,
+          Expanded(
+            child: Text(
+              'Privacy Details & Rules',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: DundaTypography.headlineMd(
+                color: DundaColors.onSurface,
+              ),
             ),
           ),
+          const SizedBox(width: 8),
           Text(
             '6 Topics',
             style: DundaTypography.labelMd(
@@ -1214,10 +1228,14 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
                   color: DundaColors.primary,
                 ),
                 const SizedBox(width: 4), // gap-space-xs
-                Text(
-                  'Privacy Help Desk',
-                  style: DundaTypography.headlineMd(
-                    color: DundaColors.onSurface,
+                Expanded(
+                  child: Text(
+                    'Privacy Help Desk',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: DundaTypography.headlineMd(
+                      color: DundaColors.onSurface,
+                    ),
                   ),
                 ),
               ],
@@ -1321,11 +1339,15 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
                       color: DundaColors.primary,
                     ),
                     const SizedBox(width: 4), // gap-space-xs
-                    Text(
-                      'WhatsApp DPO Desk (+260 96 000 DUNDA)',
-                      style: DundaTypography.labelMd(
-                        color: DundaColors.onSurface,
-                        fontWeight: FontWeight.w600,
+                    Flexible(
+                      child: Text(
+                        'WhatsApp Help Desk (+260 96 000 DUNDA)',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: DundaTypography.labelMd(
+                          color: DundaColors.onSurface,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ],
@@ -1362,11 +1384,15 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
                       color: DundaColors.primary,
                     ),
                     const SizedBox(width: 4), // gap-space-xs
-                    Text(
-                      'Download Official ODPC Certificate (PDF)',
-                      style: DundaTypography.labelMd(
-                        color: DundaColors.primary,
-                        fontWeight: FontWeight.w600,
+                    Flexible(
+                      child: Text(
+                        'Download Registration Certificate (PDF)',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: DundaTypography.labelMd(
+                          color: DundaColors.primary,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ],
@@ -1391,12 +1417,17 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  'Manage Your Info',
-                  style: DundaTypography.headlineMd(
-                    color: DundaColors.onSurface,
+                Expanded(
+                  child: Text(
+                    'Manage Your Info',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: DundaTypography.headlineMd(
+                      color: DundaColors.onSurface,
+                    ),
                   ),
                 ),
+                const SizedBox(width: 8),
                 Text(
                   'QUICK ACTIONS',
                   style: DundaTypography.labelSm(
@@ -1439,22 +1470,29 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.file_download_outlined,
-                        size: 20,
-                        color: DundaColors.primary,
-                      ),
-                      const SizedBox(width: 8), // gap-space-sm
-                      Text(
-                        'Download My Info',
-                        style: DundaTypography.titleSm(
-                          color: DundaColors.onSurface,
+                  Expanded(
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.file_download_outlined,
+                          size: 20,
+                          color: DundaColors.primary,
                         ),
-                      ),
-                    ],
+                        const SizedBox(width: 8), // gap-space-sm
+                        Flexible(
+                          child: Text(
+                            'Download My Info',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: DundaTypography.titleSm(
+                              color: DundaColors.onSurface,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
+                  const SizedBox(width: 8),
                   const Icon(
                     Icons.arrow_forward_rounded,
                     size: 18,
@@ -1490,22 +1528,29 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.delete_forever_outlined,
-                        size: 20,
-                        color: DundaColors.error,
-                      ),
-                      const SizedBox(width: 8), // gap-space-sm
-                      Text(
-                        'Delete My Account & Saved Songs',
-                        style: DundaTypography.titleSm(
+                  Expanded(
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.delete_forever_outlined,
+                          size: 20,
                           color: DundaColors.error,
                         ),
-                      ),
-                    ],
+                        const SizedBox(width: 8), // gap-space-sm
+                        Flexible(
+                          child: Text(
+                            'Delete My Account & Saved Songs',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: DundaTypography.titleSm(
+                              color: DundaColors.error,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
+                  const SizedBox(width: 8),
                   const Icon(
                     Icons.warning_amber_rounded,
                     size: 18,
@@ -1535,10 +1580,14 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
                 color: DundaColors.primary,
               ),
               const SizedBox(width: 6), // gap-1.5
-              Text(
-                'Private & Safe • Saved Songs Stay on Your Phone',
-                style: DundaTypography.labelMd(
-                  color: DundaColors.onSurfaceVariant,
+              Flexible(
+                child: Text(
+                  'Private & Safe • Saved Songs Stay on Your Phone',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: DundaTypography.labelMd(
+                    color: DundaColors.onSurfaceVariant,
+                  ),
                 ),
               ),
             ],

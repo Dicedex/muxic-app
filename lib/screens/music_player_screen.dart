@@ -355,9 +355,10 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen>
             ),
           ),
 
+          const SizedBox(width: 6),
+
           // Center Context Title
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 200),
+          Expanded(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -373,10 +374,14 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen>
                       ),
                     ),
                     const SizedBox(width: 4), // gap-space-xs
-                    Text(
-                      'NOW PLAYING',
-                      style: DundaTypography.labelSm(
-                        color: DundaColors.primary,
+                    Flexible(
+                      child: Text(
+                        'NOW PLAYING',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: DundaTypography.labelSm(
+                          color: DundaColors.primary,
+                        ),
                       ),
                     ),
                   ],
@@ -393,6 +398,8 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen>
               ],
             ),
           ),
+
+          const SizedBox(width: 6),
 
           // Audio Output / Quality Badges
           Row(
@@ -680,13 +687,17 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen>
                     color: DundaColors.secondary,
                   ),
                   const SizedBox(width: 4), // gap-space-xs
-                  Text(
-                    _appState.currentTrack.producerCredit,
-                    style: DundaTypography.bodySm(
-                      color: DundaColors.onSurfaceVariant,
-                    ).copyWith(
-                      fontWeight: FontWeight.w500,
-                      letterSpacing: -0.2,
+                  Flexible(
+                    child: Text(
+                      _appState.currentTrack.producerCredit,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: DundaTypography.bodySm(
+                        color: DundaColors.onSurfaceVariant,
+                      ).copyWith(
+                        fontWeight: FontWeight.w500,
+                        letterSpacing: -0.2,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 4), // gap-space-xs
@@ -1116,11 +1127,15 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen>
                   ],
                 ),
                 const SizedBox(width: 12), // gap-space-md
-                Text(
-                  'Up Next (Queue · 14)',
-                  style: DundaTypography.headlineMd(
-                    color: DundaColors.onSurfaceVariant,
-                  ).copyWith(fontWeight: FontWeight.w600),
+                Expanded(
+                  child: Text(
+                    'Up Next (Queue · 14)',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: DundaTypography.headlineMd(
+                      color: DundaColors.onSurfaceVariant,
+                    ).copyWith(fontWeight: FontWeight.w600),
+                  ),
                 ),
               ],
             ),
@@ -1226,24 +1241,30 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen>
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.payments_outlined,
-                          size: 20,
-                          color: DundaColors.secondary,
-                        ),
-                        const SizedBox(width: 4), // gap-space-xs
-                        Text(
-                          'Tip Yo Maps Directly',
-                          style: DundaTypography.titleSm(
-                            color: DundaColors.onSurface,
-                            fontWeight: FontWeight.w600,
+                    Expanded(
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.payments_outlined,
+                            size: 20,
+                            color: DundaColors.secondary,
                           ),
-                        ),
-                      ],
+                          const SizedBox(width: 4), // gap-space-xs
+                          Flexible(
+                            child: Text(
+                              'Tip Yo Maps Directly',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: DundaTypography.titleSm(
+                                color: DundaColors.onSurface,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
+                    const SizedBox(width: 8),
                     Text(
                       'MTN / Airtel MoMo',
                       style: DundaTypography.labelSm(
@@ -1295,23 +1316,29 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen>
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.verified_user_outlined,
-                            size: 13,
-                            color: DundaColors.primary,
-                          ),
-                          const SizedBox(width: 4), // gap-1
-                          Text(
-                            '100% Goes to Artist',
-                            style: DundaTypography.bodySm(
-                              color: DundaColors.onSurfaceVariant,
-                            ).copyWith(fontSize: 11),
-                          ),
-                        ],
+                      Expanded(
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.verified_user_outlined,
+                              size: 13,
+                              color: DundaColors.primary,
+                            ),
+                            const SizedBox(width: 4), // gap-1
+                            Flexible(
+                              child: Text(
+                                '100% Goes to Artist',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: DundaTypography.bodySm(
+                                  color: DundaColors.onSurfaceVariant,
+                                ).copyWith(fontSize: 11),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
+                      const SizedBox(width: 8),
                       Text(
                         'No Extra Fees',
                         style: DundaTypography.bodySm(

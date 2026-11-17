@@ -343,9 +343,9 @@ class _DundaSettingsScreenState extends State<DundaSettingsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
+                    Expanded(
+                      child: Row(
+                        children: [
                         SizedBox(
                           width: 48, // w-12
                           height: 48, // h-12
@@ -389,25 +389,33 @@ class _DundaSettingsScreenState extends State<DundaSettingsScreen> {
                           ),
                         ),
                         const SizedBox(width: 12), // gap-space-md
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Chileshe Mwewa',
-                              style: DundaTypography.headlineMd(
-                                color: DundaColors.onSurface,
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Chileshe Mwewa',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: DundaTypography.headlineMd(
+                                  color: DundaColors.onSurface,
+                                ),
                               ),
-                            ),
-                            Text(
-                              '@chileshe_zed',
-                              style: DundaTypography.bodySm(
-                                color: DundaColors.onSurfaceVariant,
+                              Text(
+                                '@chileshe_zed',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: DundaTypography.bodySm(
+                                  color: DundaColors.onSurfaceVariant,
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ],
                     ),
+                    ),
+                    const SizedBox(width: 8),
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 10, // px-2.5
@@ -542,11 +550,15 @@ class _DundaSettingsScreenState extends State<DundaSettingsScreen> {
                           color: DundaColors.primary,
                         ),
                         const SizedBox(width: 8), // gap-space-sm
-                        Text(
-                          'Manage Subscription & Billing',
-                          style: DundaTypography.headlineMd(
-                            color: DundaColors.onSurface,
-                          ).copyWith(fontSize: 14),
+                        Flexible(
+                          child: Text(
+                            'Manage Subscription & Billing',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: DundaTypography.headlineMd(
+                              color: DundaColors.onSurface,
+                            ).copyWith(fontSize: 14),
+                          ),
                         ),
                       ],
                     ),
@@ -583,23 +595,26 @@ class _DundaSettingsScreenState extends State<DundaSettingsScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Mobile Data Sound Quality',
-                        style: DundaTypography.headlineMd(
-                          color: DundaColors.onSurface,
-                        ).copyWith(fontSize: 16),
-                      ),
-                      Text(
-                        'Adjusts sound to save data when moving',
-                        style: DundaTypography.bodySm(
-                          color: DundaColors.onSurfaceVariant,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Mobile Data Sound Quality',
+                          style: DundaTypography.headlineMd(
+                            color: DundaColors.onSurface,
+                          ).copyWith(fontSize: 16),
                         ),
-                      ),
-                    ],
+                        Text(
+                          'Adjusts sound to save data when moving',
+                          style: DundaTypography.bodySm(
+                            color: DundaColors.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
+                  const SizedBox(width: 8),
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 8, // px-2
@@ -742,12 +757,17 @@ class _DundaSettingsScreenState extends State<DundaSettingsScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    'Smooth Song Mixing',
-                    style: DundaTypography.headlineMd(
-                      color: DundaColors.onSurface,
-                    ).copyWith(fontSize: 16),
+                  Expanded(
+                    child: Text(
+                      'Smooth Song Mixing',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: DundaTypography.headlineMd(
+                        color: DundaColors.onSurface,
+                      ).copyWith(fontSize: 16),
+                    ),
                   ),
+                  const SizedBox(width: 8),
                   Text(
                     '${_crossfadeSeconds.round()} seconds',
                     style: DundaTypography.labelMd(
@@ -784,22 +804,34 @@ class _DundaSettingsScreenState extends State<DundaSettingsScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    'Off (0s)',
-                    style: DundaTypography.labelSm(
-                      color: DundaColors.onSurfaceVariant,
+                  Flexible(
+                    child: Text(
+                      'Off (0s)',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: DundaTypography.labelSm(
+                        color: DundaColors.onSurfaceVariant,
+                      ),
                     ),
                   ),
-                  Text(
-                    'Club Blend (6s)',
-                    style: DundaTypography.labelSm(
-                      color: DundaColors.onSurfaceVariant,
+                  Flexible(
+                    child: Text(
+                      'Club Blend (6s)',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: DundaTypography.labelSm(
+                        color: DundaColors.onSurfaceVariant,
+                      ),
                     ),
                   ),
-                  Text(
-                    'Maximum (12s)',
-                    style: DundaTypography.labelSm(
-                      color: DundaColors.onSurfaceVariant,
+                  Flexible(
+                    child: Text(
+                      'Maximum (12s)',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: DundaTypography.labelSm(
+                        color: DundaColors.onSurfaceVariant,
+                      ),
                     ),
                   ),
                 ],
@@ -888,12 +920,17 @@ class _DundaSettingsScreenState extends State<DundaSettingsScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    'App Storage: 2.4 GB',
-                    style: DundaTypography.bodyMd(
-                      color: DundaColors.onSurface,
-                    ).copyWith(fontWeight: FontWeight.w700),
+                  Expanded(
+                    child: Text(
+                      'App Storage: 2.4 GB',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: DundaTypography.bodyMd(
+                        color: DundaColors.onSurface,
+                      ).copyWith(fontWeight: FontWeight.w700),
+                    ),
                   ),
+                  const SizedBox(width: 8),
                   Text(
                     '14.6 GB Available',
                     style: DundaTypography.bodySm(
@@ -944,8 +981,10 @@ class _DundaSettingsScreenState extends State<DundaSettingsScreen> {
                 ),
               ),
               const SizedBox(height: 8), // mt-2
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                spacing: 8,
+                runSpacing: 4,
                 children: [
                   _buildStorageLegendDot(
                     color: DundaColors.primary,
@@ -1511,10 +1550,14 @@ class _DundaSettingsScreenState extends State<DundaSettingsScreen> {
                 color: DundaColors.primary,
               )
             else if (trailingNote != null)
-              Text(
-                trailingNote,
-                style: DundaTypography.labelSm(
-                  color: DundaColors.onSurfaceVariant,
+              Flexible(
+                child: Text(
+                  trailingNote,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: DundaTypography.labelSm(
+                    color: DundaColors.onSurfaceVariant,
+                  ),
                 ),
               ),
           ],
@@ -1727,7 +1770,8 @@ class _DundaSettingsScreenState extends State<DundaSettingsScreen> {
         // Sign Out & Danger Actions
         GestureDetector(
           onTap: () {
-            Navigator.of(context).pushReplacementNamed('/onboarding');
+            Navigator.of(context)
+                .pushNamedAndRemoveUntil('/login', (route) => false);
           },
           child: Container(
             padding: const EdgeInsets.symmetric(vertical: 12), // py-3
@@ -1774,10 +1818,14 @@ class _DundaSettingsScreenState extends State<DundaSettingsScreen> {
           color: DundaColors.primary,
         ),
         const SizedBox(width: 4), // gap-space-xs
-        Text(
-          title,
-          style: DundaTypography.headlineLg(
-            color: DundaColors.onSurface,
+        Expanded(
+          child: Text(
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: DundaTypography.headlineLg(
+              color: DundaColors.onSurface,
+            ),
           ),
         ),
       ],

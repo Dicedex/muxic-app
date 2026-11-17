@@ -63,7 +63,7 @@ class _DundaLoginScreenState extends State<DundaLoginScreen> {
   }
 
   void _handleSignIn() {
-    Navigator.of(context).pushReplacementNamed('/home');
+    Navigator.of(context).pushNamedAndRemoveUntil('/home', (route) => false);
   }
 
   @override
