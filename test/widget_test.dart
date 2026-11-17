@@ -130,17 +130,18 @@ void main() {
         home: DundaProfileScreen(),
       ),
     );
+    await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.text('Chileshe Mwewa'), findsOneWidget);
     expect(find.text('@chileshe_beats'), findsOneWidget);
     expect(find.text('7-Day Unlimited Commuter'), findsOneWidget);
-    expect(find.text('Micro-Pass Store'), findsOneWidget);
-    expect(find.text('24-Hour Party Pass'), findsOneWidget);
-    expect(find.text('30-Day VIP Studio Pass'), findsOneWidget);
-    expect(find.text('Data Guard & Saver'), findsOneWidget);
-    expect(find.text('Artist Boost Impact'), findsOneWidget);
-    expect(find.text('Device & Preferences'), findsOneWidget);
-    expect(find.text('Log Out of @chileshe_beats'), findsOneWidget);
+    expect(find.text('Extend Plan'), findsOneWidget);
+    expect(find.text('Explore Passes & Add-ons'), findsOneWidget);
+    expect(find.text('Preferences & Account'), findsOneWidget);
+    expect(find.text('Data Saver Mode'), findsOneWidget);
+    expect(find.text('Audio Quality'), findsOneWidget);
+    expect(find.text('Storage & SD Stash'), findsOneWidget);
+    expect(find.text('Log Out'), findsOneWidget);
   });
 
   testWidgets('Dunda Artist Profile Screen renders Yo Maps hub and toggles Follow',

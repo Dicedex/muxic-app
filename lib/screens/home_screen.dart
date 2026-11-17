@@ -271,7 +271,6 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
                     subtitle: 'Fresh drops this week',
                     icon: Icons.new_releases_rounded,
                     items: _newArrivalItems,
-                    badgeLabel: 'NEW',
                   ),
                   const SizedBox(height: 24),
 
@@ -281,7 +280,6 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
                     subtitle: 'Rising on the charts',
                     icon: Icons.trending_up_rounded,
                     items: _trendingItems,
-                    badgeLabel: 'HOT',
                   ),
                   const SizedBox(height: 24),
 
@@ -394,8 +392,30 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
                     ),
                   ),
 
-                  // Right Actions spacer
-                  const SizedBox(width: 32),
+                  // Right Profile Icon Button
+                  PressableScaleButton(
+                    pressedScale: 0.94,
+                    onTap: () {
+                      Navigator.of(context).pushNamed('/profile');
+                    },
+                    child: Container(
+                      width: 36,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        color: DundaColors.surfaceContainerHigh,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: DundaColors.outlineVariant
+                              .withValues(alpha: 0.45),
+                        ),
+                      ),
+                      child: const Icon(
+                        Icons.person_outline_rounded,
+                        size: 20,
+                        color: DundaColors.primary,
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -1107,7 +1127,6 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
     required String subtitle,
     required IconData icon,
     required List<_MusicCategoryItem> items,
-    String? badgeLabel,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1181,45 +1200,19 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Stack(
-                        children: [
-                          Container(
-                            width: 138,
-                            height: 138,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(12),
-                              color: DundaColors.surfaceContainer,
-                              boxShadow: DundaElevation.cardLow,
-                            ),
-                            clipBehavior: Clip.antiAlias,
-                            child: DundaNetworkImage(
-                              url: item.imageUrl,
-                              fit: BoxFit.cover,
-                            ),
-                          ),
-                          if (badgeLabel != null)
-                            Positioned(
-                              top: 8,
-                              left: 8,
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 7,
-                                  vertical: 3,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: DundaColors.primary,
-                                  borderRadius: BorderRadius.circular(9999),
-                                ),
-                                child: Text(
-                                  badgeLabel,
-                                  style: DundaTypography.labelSm(
-                                    color: DundaColors.onPrimary,
-                                    fontWeight: FontWeight.w800,
-                                  ).copyWith(fontSize: 9),
-                                ),
-                              ),
-                            ),
-                        ],
+                      Container(
+                        width: 138,
+                        height: 138,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(12),
+                          color: DundaColors.surfaceContainer,
+                          boxShadow: DundaElevation.cardLow,
+                        ),
+                        clipBehavior: Clip.antiAlias,
+                        child: DundaNetworkImage(
+                          url: item.imageUrl,
+                          fit: BoxFit.cover,
+                        ),
                       ),
                       const SizedBox(height: 8),
                       Text(
@@ -1922,14 +1915,6 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
                     isActive: false,
                     onTap: () {
                       Navigator.of(context).pushReplacementNamed('/library');
-                    },
-                  ),
-                  _BottomNavTab(
-                    icon: Icons.account_balance_wallet_outlined,
-                    label: 'Profile',
-                    isActive: false,
-                    onTap: () {
-                      Navigator.of(context).pushReplacementNamed('/profile');
                     },
                   ),
                 ],

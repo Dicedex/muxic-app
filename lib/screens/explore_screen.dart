@@ -550,8 +550,30 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
                     ),
                   ),
 
-                  // Right Actions spacer
-                  const SizedBox(width: 32),
+                  // Right Profile Icon Button
+                  PressableScaleButton(
+                    pressedScale: 0.94,
+                    onTap: () {
+                      Navigator.of(context).pushNamed('/profile');
+                    },
+                    child: Container(
+                      width: 36,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        color: DundaColors.surfaceContainerHigh,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: DundaColors.outlineVariant
+                              .withValues(alpha: 0.45),
+                        ),
+                      ),
+                      child: const Icon(
+                        Icons.person_outline_rounded,
+                        size: 20,
+                        color: DundaColors.primary,
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -1701,14 +1723,6 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
                     isActive: false,
                     onTap: () {
                       Navigator.of(context).pushReplacementNamed('/library');
-                    },
-                  ),
-                  _ExploreBottomNavTab(
-                    icon: Icons.account_balance_wallet_outlined,
-                    label: 'Profile',
-                    isActive: false,
-                    onTap: () {
-                      Navigator.of(context).pushReplacementNamed('/profile');
                     },
                   ),
                 ],

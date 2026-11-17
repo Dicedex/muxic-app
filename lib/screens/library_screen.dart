@@ -310,7 +310,7 @@ class _DundaLibraryScreenState extends State<DundaLibraryScreen> {
               ),
               const SizedBox(width: 8),
 
-              // Right: Search Vault + Create New Vault Playlist Buttons
+              // Right: Search Vault + Create New Vault Playlist + Profile Buttons
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -318,8 +318,8 @@ class _DundaLibraryScreenState extends State<DundaLibraryScreen> {
                     pressedScale: 0.95,
                     onTap: () {},
                     child: Container(
-                      width: 40, // w-10
-                      height: 40, // h-10
+                      width: 34,
+                      height: 34,
                       decoration: const BoxDecoration(
                         color: DundaColors.surfaceContainerHigh,
                         shape: BoxShape.circle,
@@ -327,7 +327,7 @@ class _DundaLibraryScreenState extends State<DundaLibraryScreen> {
                       alignment: Alignment.center,
                       child: const Icon(
                         Icons.search_rounded,
-                        size: 20,
+                        size: 18,
                         color: DundaColors.onSurfaceVariant,
                       ),
                     ),
@@ -337,8 +337,8 @@ class _DundaLibraryScreenState extends State<DundaLibraryScreen> {
                     pressedScale: 0.95,
                     onTap: () {},
                     child: Container(
-                      width: 40, // w-10
-                      height: 40, // h-10
+                      width: 34,
+                      height: 34,
                       decoration: BoxDecoration(
                         color: DundaColors.primaryContainer,
                         shape: BoxShape.circle,
@@ -353,8 +353,33 @@ class _DundaLibraryScreenState extends State<DundaLibraryScreen> {
                       alignment: Alignment.center,
                       child: const Icon(
                         Icons.add_rounded,
-                        size: 22,
+                        size: 20,
                         color: DundaColors.onPrimaryContainer,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  PressableScaleButton(
+                    pressedScale: 0.94,
+                    onTap: () {
+                      Navigator.of(context).pushNamed('/profile');
+                    },
+                    child: Container(
+                      width: 34,
+                      height: 34,
+                      decoration: BoxDecoration(
+                        color: DundaColors.surfaceContainerHigh,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: DundaColors.outlineVariant
+                              .withValues(alpha: 0.45),
+                        ),
+                      ),
+                      alignment: Alignment.center,
+                      child: const Icon(
+                        Icons.person_outline_rounded,
+                        size: 18,
+                        color: DundaColors.primary,
                       ),
                     ),
                   ),
@@ -2361,14 +2386,6 @@ class _DundaLibraryScreenState extends State<DundaLibraryScreen> {
                     label: 'Library',
                     isActive: true,
                     onTap: () {},
-                  ),
-                  _LibraryBottomNavTab(
-                    icon: Icons.account_balance_wallet_outlined,
-                    label: 'Profile',
-                    isActive: false,
-                    onTap: () {
-                      Navigator.of(context).pushReplacementNamed('/profile');
-                    },
                   ),
                 ],
               ),

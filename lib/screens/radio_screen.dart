@@ -265,43 +265,6 @@ class _DundaRadioScreenState extends State<DundaRadioScreen>
                       ),
                     ),
                   ),
-                  PressableScaleButton(
-                    pressedScale: 0.94,
-                    onTap: () {
-                      Navigator.of(context).pushNamed('/radio-station');
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: DundaColors.surfaceContainerHigh,
-                        borderRadius: BorderRadius.circular(9999),
-                        border: Border.all(
-                          color: DundaColors.primary.withValues(alpha: 0.30),
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.chat_bubble_outline_rounded,
-                            size: 14,
-                            color: DundaColors.primary,
-                          ),
-                          const SizedBox(width: 6),
-                          Text(
-                            'Live Studio',
-                            style: DundaTypography.labelSm(
-                              color: DundaColors.primary,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
                 ],
               ),
             ),
