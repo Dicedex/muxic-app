@@ -310,7 +310,7 @@ class _DundaLibraryScreenState extends State<DundaLibraryScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Offline Vault',
+                        'Saved Music',
                         style: DundaTypography.headlineLg(
                           color: DundaColors.onSurface,
                         ).copyWith(letterSpacing: -0.4),
@@ -332,7 +332,7 @@ class _DundaLibraryScreenState extends State<DundaLibraryScreen> {
                           ),
                           const SizedBox(width: 4), // gap-1
                           Text(
-                            'Hardware Encrypted • Micro-SD Ready',
+                            'Saved on your phone or SD card',
                             style: DundaTypography.bodySm(
                               color: DundaColors.onSurfaceVariant,
                             ),
@@ -495,7 +495,7 @@ class _DundaLibraryScreenState extends State<DundaLibraryScreen> {
                                   ),
                                   const SizedBox(height: 2), // mt-0.5
                                   Text(
-                                    'Play cached local songs with zero airtime or mobile data',
+                                    'Play your saved songs with zero airtime or mobile data',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: DundaTypography.bodySm(
@@ -789,7 +789,7 @@ class _DundaLibraryScreenState extends State<DundaLibraryScreen> {
                               children: [
                                 Flexible(
                                   child: Text(
-                                    '7-Day Unlimited Vault',
+                                    '7-Day Offline Pass',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: DundaTypography.headlineMd(
@@ -911,7 +911,7 @@ class _DundaLibraryScreenState extends State<DundaLibraryScreen> {
                 ),
                 const SizedBox(width: 6), // gap-1.5
                 Text(
-                  'Pinned Vault Stash',
+                  'Pinned Offline',
                   style: DundaTypography.headlineMd(
                     color: DundaColors.onSurface,
                   ).copyWith(letterSpacing: -0.3),
@@ -919,7 +919,7 @@ class _DundaLibraryScreenState extends State<DundaLibraryScreen> {
               ],
             ),
             Text(
-              'Auto-Synced',
+              'Auto-Saved',
               style: DundaTypography.labelSm(
                 color: DundaColors.onSurfaceVariant,
               ),
@@ -1099,7 +1099,7 @@ class _DundaLibraryScreenState extends State<DundaLibraryScreen> {
                                     ),
                                     const SizedBox(width: 4),
                                     Text(
-                                      'Wi-Fi Synced',
+                                      'Saved on Wi-Fi',
                                       style: DundaTypography.labelSm(
                                         color: DundaColors.onSurfaceVariant,
                                       ),
@@ -1123,7 +1123,7 @@ class _DundaLibraryScreenState extends State<DundaLibraryScreen> {
                                         borderRadius: BorderRadius.circular(4),
                                       ),
                                       child: Text(
-                                        'AAC+ LITE',
+                                        'DATA SAVER',
                                         style: DundaTypography.labelSm(
                                           color: DundaColors.onSurfaceVariant,
                                           fontWeight: FontWeight.w700,
@@ -1163,7 +1163,7 @@ class _DundaLibraryScreenState extends State<DundaLibraryScreen> {
                           ),
                           const SizedBox(width: 4), // gap-space-xs
                           Text(
-                            'Last synced today, 07:15 AM',
+                            'Last updated today, 07:15 AM',
                             style: DundaTypography.bodySm(
                               color: DundaColors.onSurfaceVariant,
                             ),
@@ -1262,7 +1262,7 @@ class _DundaLibraryScreenState extends State<DundaLibraryScreen> {
                               children: [
                                 Flexible(
                                   child: Text(
-                                    'Liked Songs Vault',
+                                    'Liked Songs',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: DundaTypography.headlineMd(
@@ -1487,7 +1487,7 @@ class _DundaLibraryScreenState extends State<DundaLibraryScreen> {
                                   ),
                                   const SizedBox(width: 6),
                                   Text(
-                                    '100% Cached',
+                                    'Saved Offline',
                                     style: DundaTypography.labelSm(
                                       color: DundaColors.primaryContainer,
                                       fontWeight: FontWeight.w600,
@@ -1795,7 +1795,7 @@ class _DundaLibraryScreenState extends State<DundaLibraryScreen> {
                                   ),
                                   const SizedBox(width: 6),
                                   Text(
-                                    '22 MB (Opus FM)',
+                                    '22 MB',
                                     style: DundaTypography.labelSm(
                                       color: DundaColors.onSurfaceVariant,
                                     ),
@@ -2046,7 +2046,7 @@ class _DundaLibraryScreenState extends State<DundaLibraryScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Auto-Cache on Wi-Fi',
+                        'Auto-Save on Wi-Fi',
                         style: DundaTypography.headlineMd(
                           color: DundaColors.onSurface,
                         ),

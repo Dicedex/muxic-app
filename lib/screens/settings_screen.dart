@@ -277,7 +277,7 @@ class _DundaSettingsScreenState extends State<DundaSettingsScreen> {
             ),
             const SizedBox(width: 4), // gap-space-xs
             Text(
-              'DUNDA SYSTEM ENGINE',
+              'APP SETTINGS',
               style: DundaTypography.labelMd(
                 color: DundaColors.primary,
               ),
@@ -293,7 +293,7 @@ class _DundaSettingsScreenState extends State<DundaSettingsScreen> {
         ),
         const SizedBox(height: 4), // mt-1
         Text(
-          'Manage audio fidelity, offline cache, carrier billing & legal agreements',
+          'Manage sound quality, saved songs, passes, and app rules',
           style: DundaTypography.bodyMd(
             color: DundaColors.onSurfaceVariant,
           ),
@@ -587,13 +587,13 @@ class _DundaSettingsScreenState extends State<DundaSettingsScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Cellular Streaming Quality',
+                        'Mobile Data Sound Quality',
                         style: DundaTypography.headlineMd(
                           color: DundaColors.onSurface,
                         ).copyWith(fontSize: 16),
                       ),
                       Text(
-                        'Dynamic bitrate for minibus transit',
+                        'Adjusts sound to save data when moving',
                         style: DundaTypography.bodySm(
                           color: DundaColors.onSurfaceVariant,
                         ),
@@ -626,7 +626,7 @@ class _DundaSettingsScreenState extends State<DundaSettingsScreen> {
                     child: _buildCellularQualityOption(
                       id: 'saver',
                       eyebrow: 'DATA SAVER',
-                      bitrate: '48k AAC+',
+                      bitrate: 'Uses Less Data',
                     ),
                   ),
                   const SizedBox(width: 4), // gap-space-xs
@@ -634,7 +634,7 @@ class _DundaSettingsScreenState extends State<DundaSettingsScreen> {
                     child: _buildCellularQualityOption(
                       id: 'balanced',
                       eyebrow: 'BALANCED',
-                      bitrate: '128k MP3',
+                      bitrate: 'Good Sound',
                     ),
                   ),
                   const SizedBox(width: 4),
@@ -642,7 +642,7 @@ class _DundaSettingsScreenState extends State<DundaSettingsScreen> {
                     child: _buildCellularQualityOption(
                       id: 'studio',
                       eyebrow: 'STUDIO',
-                      bitrate: '320k FLAC',
+                      bitrate: 'Best Sound',
                     ),
                   ),
                 ],
@@ -658,13 +658,13 @@ class _DundaSettingsScreenState extends State<DundaSettingsScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Wi-Fi Streaming Quality',
+                          'Wi-Fi Sound Quality',
                           style: DundaTypography.headlineMd(
                             color: DundaColors.onSurface,
                           ).copyWith(fontSize: 16),
                         ),
                         Text(
-                          'Lossless broadcast acoustics',
+                          'Clear, full sound on Wi-Fi',
                           style: DundaTypography.bodySm(
                             color: DundaColors.onSurfaceVariant,
                           ),
@@ -695,12 +695,12 @@ class _DundaSettingsScreenState extends State<DundaSettingsScreen> {
 
               // Extreme Low-Bandwidth Mode
               _buildSettingSwitchRow(
-                title: 'Extreme Low-Bandwidth Mode',
+                title: 'Weak Network Mode',
                 badgeText: 'MINIBUS READY',
                 badgeBg: DundaColors.secondary.withValues(alpha: 0.10),
                 badgeFg: DundaColors.secondary,
                 subtitle:
-                    'Prioritizes audio stream continuity when cell towers congest',
+                    'Keeps music playing smoothly when the network is busy',
                 value: _extremeLowBandwidth,
                 onChanged: () {
                   setState(() {
@@ -712,9 +712,9 @@ class _DundaSettingsScreenState extends State<DundaSettingsScreen> {
 
               // Equalizer & Bass Boost
               _buildSettingSwitchRow(
-                title: 'Minibus & Speaker Bass Boost',
+                title: 'Bus & Speaker Bass Boost',
                 subtitle:
-                    'Tuned for small vehicle cabins and loud street environments',
+                    'Makes music clearer in cars, buses, and noisy places',
                 value: _minibusBassBoost,
                 onChanged: () {
                   setState(() {
@@ -726,9 +726,9 @@ class _DundaSettingsScreenState extends State<DundaSettingsScreen> {
 
               // Audio Normalization
               _buildSettingSwitchRow(
-                title: 'Live FM / Studio Volume Match',
+                title: 'Keep Volume Even',
                 subtitle:
-                    'Prevents volume spikes when switching from FM to music tracks',
+                    'Stops sudden loud jumps between radio and songs',
                 value: _liveFmVolumeMatch,
                 onChanged: () {
                   setState(() {
@@ -743,7 +743,7 @@ class _DundaSettingsScreenState extends State<DundaSettingsScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Gapless Crossfade',
+                    'Smooth Song Mixing',
                     style: DundaTypography.headlineMd(
                       color: DundaColors.onSurface,
                     ).copyWith(fontSize: 16),
@@ -872,7 +872,7 @@ class _DundaSettingsScreenState extends State<DundaSettingsScreen> {
       children: [
         _buildSectionTitleRow(
           icon: Icons.sd_card_outlined,
-          title: 'Offline Vault & Storage',
+          title: 'Saved Music & Storage',
         ),
         const SizedBox(height: 12), // mb-space-md
         Container(
@@ -996,8 +996,8 @@ class _DundaSettingsScreenState extends State<DundaSettingsScreen> {
 
               // Download over Wi-Fi Only
               _buildSettingSwitchRow(
-                title: 'Download over Wi-Fi Only',
-                subtitle: 'Preserves cellular data balance',
+                title: 'Download on Wi-Fi Only',
+                subtitle: 'Saves your mobile data',
                 value: _downloadWifiOnly,
                 onChanged: () {
                   setState(() {
@@ -1009,9 +1009,9 @@ class _DundaSettingsScreenState extends State<DundaSettingsScreen> {
 
               // Smart Overnight Auto-Cache
               _buildSettingSwitchRow(
-                title: 'Smart Overnight Auto-Cache',
+                title: 'Save New Hits Overnight',
                 subtitle:
-                    'Overnight caches morning FM highlights & Zambian Top 10 tracks on unmetered Wi-Fi',
+                    'Saves morning radio highlights and Top 10 songs overnight on Wi-Fi',
                 value: _smartOvernightCache,
                 onChanged: () {
                   setState(() {
@@ -1047,7 +1047,7 @@ class _DundaSettingsScreenState extends State<DundaSettingsScreen> {
                             const SizedBox(width: 6), // gap-1.5
                             Flexible(
                               child: Text(
-                                'Clear Cache (840 MB)',
+                                'Clear Temp Files (840 MB)',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: DundaTypography.headlineMd(
@@ -1229,7 +1229,7 @@ class _DundaSettingsScreenState extends State<DundaSettingsScreen> {
       children: [
         _buildSectionTitleRow(
           icon: Icons.directions_bus_outlined,
-          title: 'Minibus Transit & Hardware',
+          title: 'Car, Bus & Data Saver',
         ),
         const SizedBox(height: 12), // mb-space-md
         Container(
@@ -1243,13 +1243,13 @@ class _DundaSettingsScreenState extends State<DundaSettingsScreen> {
             children: [
               // Minibus FM Modulator Auto-Pairing (amber switch when active!)
               _buildSettingSwitchRow(
-                title: 'FM Modulator Auto-Broadcast',
-                badgeText: 'ANALOG',
+                title: 'Car & Bus Radio Connect',
+                badgeText: 'FM',
                 badgeBg:
                     DundaColors.secondaryContainer.withValues(alpha: 0.20),
                 badgeFg: DundaColors.secondary,
                 subtitle:
-                    'Auto-transmits audio to vehicle radio tuner on 88.5 MHz or 104.1 MHz',
+                    'Plays Dunda through a car or bus radio on 88.5 FM or 104.1 FM',
                 value: _fmModulatorAutoBroadcast,
                 activeTrackColor: DundaColors.secondaryContainer,
                 onChanged: () {
@@ -1294,7 +1294,7 @@ class _DundaSettingsScreenState extends State<DundaSettingsScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Zero-Rated Carrier Tunnel',
+                                  'Free Data Streaming',
                                   style: DundaTypography.headlineMd(
                                     color: DundaColors.onSurface,
                                   ).copyWith(
@@ -1328,9 +1328,9 @@ class _DundaSettingsScreenState extends State<DundaSettingsScreen> {
 
               // Lock Screen Widget
               _buildSettingSwitchRow(
-                title: 'Lock Screen Dynamic Lyrics & Tuner',
+                title: 'Lock Screen Lyrics & Radio',
                 subtitle:
-                    'Displays live station dial and real-time lyric ticker',
+                    'Shows live radio station and lyrics on your lock screen',
                 value: _lockScreenDynamicLyrics,
                 onChanged: () {
                   setState(() {
@@ -1367,7 +1367,7 @@ class _DundaSettingsScreenState extends State<DundaSettingsScreen> {
               _buildSettingSwitchRow(
                 title: 'Studio DJ "ON AIR" Alerts',
                 subtitle:
-                    'Ping when favorite radio presenters start live phone-in sessions',
+                    'Alerts you when favorite radio hosts go live',
                 value: _djOnAirAlerts,
                 onChanged: () {
                   setState(() {
@@ -1377,7 +1377,7 @@ class _DundaSettingsScreenState extends State<DundaSettingsScreen> {
               ),
               _buildDivider(),
               _buildSettingSwitchRow(
-                title: 'Local Release Radar',
+                title: 'New Song Alerts',
                 subtitle:
                     'Exclusive drops from Yo Maps, Chef 187 & Zambian Top 50',
                 value: _localReleaseRadar,
@@ -1389,9 +1389,9 @@ class _DundaSettingsScreenState extends State<DundaSettingsScreen> {
               ),
               _buildDivider(),
               _buildSettingSwitchRow(
-                title: 'Mobile Money Expiry Heads-Up',
+                title: 'Pass Renewal Reminder',
                 subtitle:
-                    'Warns 6 hours before pass renewal to prevent stream dropouts',
+                    'Reminds you 6 hours before your pass ends',
                 value: _momoExpiryHeadsUp,
                 onChanged: () {
                   setState(() {
@@ -1426,7 +1426,7 @@ class _DundaSettingsScreenState extends State<DundaSettingsScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'Select UI language & synthesized radio host commentary prompts:',
+                'Choose your app language and radio greetings:',
                 style: DundaTypography.bodySm(
                   color: DundaColors.onSurfaceVariant,
                 ),
@@ -1530,7 +1530,7 @@ class _DundaSettingsScreenState extends State<DundaSettingsScreen> {
       children: [
         _buildSectionTitleRow(
           icon: Icons.policy_outlined,
-          title: 'Legal & Regulatory Compliance',
+          title: 'Rules & Legal Info',
         ),
         const SizedBox(height: 12), // mb-space-md
         Container(
@@ -1544,7 +1544,7 @@ class _DundaSettingsScreenState extends State<DundaSettingsScreen> {
               const _LegalComplianceRow(
                 title: 'Terms of Service',
                 subtitle:
-                    'Updated March 2025 • End User Licensing Agreement (EULA)',
+                    'Updated March 2025 • Rules for using Dunda',
               ),
               Container(
                 height: 1,
@@ -1556,58 +1556,58 @@ class _DundaSettingsScreenState extends State<DundaSettingsScreen> {
                 badgeBg: DundaColors.primary.withValues(alpha: 0.10),
                 badgeFg: DundaColors.primary,
                 subtitle:
-                    'Compliant with Zambia Data Protection Act No. 3 of 2021',
+                    'How we keep your info safe in Zambia',
               ),
               Container(
                 height: 1,
                 color: DundaColors.surfaceContainerHighest,
               ),
               _LegalComplianceRow(
-                title: 'Music Licensing & Copyright Clearances',
+                title: 'Music Rights & Artist Pay',
                 badgeText: 'ZAMCOPS',
                 badgeBg: DundaColors.secondary.withValues(alpha: 0.10),
                 badgeFg: DundaColors.secondary,
                 subtitle:
-                    'Authorized by ZAMCOPS & NASDEC for royal direct artist splits',
+                    'Licensed in Zambia so artists get paid fairly',
               ),
               Container(
                 height: 1,
                 color: DundaColors.surfaceContainerHighest,
               ),
               const _LegalComplianceRow(
-                title: 'Mobile Money Billing Terms & Refunds',
+                title: 'Mobile Money & Refunds',
                 subtitle:
-                    'MTN MoMo, Airtel Money & Zamtel Kwacha consumer rules',
+                    'How MTN MoMo, Airtel Money & Zamtel payments work',
               ),
               Container(
                 height: 1,
                 color: DundaColors.surfaceContainerHighest,
               ),
               const _LegalComplianceRow(
-                title: 'Live FM Radio Broadcast Syndication Terms',
+                title: 'Radio Station Rules',
                 subtitle:
-                    'Operating under ZICTA & IBA broadcasting framework licenses',
+                    'Licensed radio stations in Zambia',
               ),
               Container(
                 height: 1,
                 color: DundaColors.surfaceContainerHighest,
               ),
               const _LegalComplianceRow(
-                title: 'Open Source Licenses & Software Notices',
+                title: 'App Info & Licenses',
                 subtitle:
-                    'Opus Audio Codec, FFmpeg, Android Low-Latency Engine',
+                    'Software notices for the Dunda app',
               ),
               Container(
                 height: 1,
                 color: DundaColors.surfaceContainerHighest,
               ),
               const _LegalComplianceRow(
-                title: 'Report Copyright Infringement',
+                title: 'Report Copied Music',
                 leadingIcon: Icons.verified_user_outlined,
                 leadingIconColor: DundaColors.secondary,
                 backgroundColor: DundaColors.surfaceContainer,
                 subtitle:
-                    'Dedicated Lusaka artist desk for fast DMCA & local creator takedowns',
+                    'Tell our Lusaka team about copied songs or missing artist credit',
               ),
             ],
           ),
@@ -1646,7 +1646,7 @@ class _DundaSettingsScreenState extends State<DundaSettingsScreen> {
               ),
               const SizedBox(height: 8), // mb-2
               Text(
-                'Dunda Music & Live FM Player',
+                'Dunda Music & Radio',
                 textAlign: TextAlign.center,
                 style: DundaTypography.headlineMd(
                   color: DundaColors.onSurface,
@@ -1657,7 +1657,7 @@ class _DundaSettingsScreenState extends State<DundaSettingsScreen> {
               ),
               const SizedBox(height: 4),
               Text(
-                'Version v2.4.1 (Low-Latency Audio Engine) • Build 24089-ZED',
+                'Version 2.4.1',
                 textAlign: TextAlign.center,
                 style: DundaTypography.bodySm(
                   color: DundaColors.onSurfaceVariant,
@@ -1665,7 +1665,7 @@ class _DundaSettingsScreenState extends State<DundaSettingsScreen> {
               ),
               const SizedBox(height: 4),
               Text(
-                'DEVICE ID: ZED-A54-8841-M',
+                'Made for Zambia',
                 textAlign: TextAlign.center,
                 style: GoogleFonts.spaceMono(
                   fontSize: 10,
@@ -1750,7 +1750,7 @@ class _DundaSettingsScreenState extends State<DundaSettingsScreen> {
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 8), // py-2
             child: Text(
-              'Delete Account & Purge Cached DRM Keys',
+              'Delete Account & Saved Songs',
               textAlign: TextAlign.center,
               style: DundaTypography.headlineMd(
                 color: DundaColors.error,

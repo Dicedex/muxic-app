@@ -632,7 +632,7 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
                     ),
                     const SizedBox(height: 2), // mt-0.5
                     Text(
-                      'Lossless audio • Unlimited offline stash • FM shoutout perk',
+                      'Best sound • Unlimited saved songs • Radio shoutout perk',
                       style: DundaTypography.bodySm(
                         color: DundaColors.onSurfaceVariant,
                       ),
@@ -1016,7 +1016,7 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
                                 ),
                                 const SizedBox(height: 2), // mt-0.5
                                 Text(
-                                  'Zero-data cache & lossless radio playback',
+                                  'Listen offline & clear radio playback',
                                   style: DundaTypography.bodySm(
                                     color: DundaColors.onSurfaceVariant,
                                   ),
@@ -1049,7 +1049,7 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
                       icon: Icons.check_circle_outline_rounded,
                       iconColor: DundaColors.primary,
                       text:
-                          'Unlimited Offline Vault (Save to internal or SD card)',
+                          'Unlimited Saved Songs (Phone or SD card)',
                     ),
                     const SizedBox(height: 6), // gap-1.5
                     _buildPassPerkRow(
@@ -1062,7 +1062,7 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
                       icon: Icons.check_circle_outline_rounded,
                       iconColor: DundaColors.primary,
                       text:
-                          'Auto-cache favorite live morning shows over Wi-Fi',
+                          'Auto-save favorite morning radio shows on Wi-Fi',
                     ),
                     const SizedBox(height: 12), // mt-space-md
                     PressableScaleButton(
@@ -1185,7 +1185,7 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
                                 borderRadius: BorderRadius.circular(4),
                               ),
                               child: Text(
-                                'Lossless FLAC',
+                                'Best Sound',
                                 style: DundaTypography.labelSm(
                                   color: DundaColors.tertiaryFixed,
                                   fontWeight: FontWeight.w600,
@@ -1196,7 +1196,7 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
                         ),
                         const SizedBox(height: 2), // mt-0.5
                         Text(
-                          'Direct artist impact & highest fidelity available',
+                          'Support artists directly with our clearest sound',
                           style: DundaTypography.bodySm(
                             color: DundaColors.onSurfaceVariant,
                           ),
@@ -1394,7 +1394,7 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
                             ).copyWith(fontWeight: FontWeight.w700),
                           ),
                           Text(
-                            'Low-bandwidth optimization engine',
+                            'Helps save your mobile data',
                             style: DundaTypography.bodySm(
                               color: DundaColors.onSurfaceVariant,
                             ),
@@ -1441,7 +1441,7 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
                   textBaseline: TextBaseline.alphabetic,
                   children: [
                     Text(
-                      'Monthly Cellular Bandwidth Saved',
+                      'Mobile Data Saved This Month',
                       style: DundaTypography.labelMd(
                         color: DundaColors.onSurface,
                         fontWeight: FontWeight.w600,
@@ -1494,7 +1494,7 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
                         ),
                         const SizedBox(width: 6), // gap-1.5
                         Text(
-                          'Opus Compression (1.1 GB)',
+                          'Data Saver Mode (1.1 GB)',
                           style: DundaTypography.labelSm(
                             color: DundaColors.onSurfaceVariant,
                           ),
@@ -1514,7 +1514,7 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
                         ),
                         const SizedBox(width: 6), // gap-1.5
                         Text(
-                          'Offline Vault (720 MB)',
+                          'Saved Songs (720 MB)',
                           style: DundaTypography.labelSm(
                             color: DundaColors.onSurfaceVariant,
                           ),
@@ -1530,7 +1530,7 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
 
           // Audio Stream Quality Pill Selector (#quality-selector)
           Text(
-            'STREAM QUALITY TARGET',
+            'SOUND QUALITY',
             style: DundaTypography.labelMd(
               color: DundaColors.onSurfaceVariant,
             ),
@@ -1542,7 +1542,7 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
                 child: _buildQualityTargetButton(
                   id: 'saver',
                   title: 'Data Saver',
-                  subtitle: '48k AAC+',
+                  subtitle: 'Uses Less Data',
                 ),
               ),
               const SizedBox(width: 4), // gap-space-xs
@@ -1550,15 +1550,15 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
                 child: _buildQualityTargetButton(
                   id: 'balanced',
                   title: 'Balanced',
-                  subtitle: '128k MP3',
+                  subtitle: 'Good Sound',
                 ),
               ),
               const SizedBox(width: 4),
               Expanded(
                 child: _buildQualityTargetButton(
                   id: 'studio',
-                  title: 'Hi-Fi Studio',
-                  subtitle: '320k / FLAC',
+                  title: 'Best Sound',
+                  subtitle: 'Clear HD',
                 ),
               ),
             ],
@@ -1567,9 +1567,9 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
 
           // Toggles List
           _buildDataGuardToggleRow(
-            title: 'Extreme Low-Bandwidth Mode',
+            title: 'Weak Network Mode',
             subtitle:
-                'Drops bitrate to 32kbps during congested minibus commutes',
+                'Keeps music playing smoothly when signal is weak',
             value: _extremeLowBandwidthMode,
             onChanged: () {
               setState(() {
@@ -1581,7 +1581,7 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
           _buildDataGuardToggleRow(
             title: 'Download Over Wi-Fi Only',
             subtitle:
-                'Prevents automated track caching over metered cellular data',
+                'Only downloads songs when you are on Wi-Fi',
             value: _downloadOverWifiOnly,
             onChanged: () {
               setState(() {
@@ -1946,13 +1946,13 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
             children: [
               const _ProfileSettingTile(
                 icon: Icons.bluetooth_audio_rounded,
-                title: 'Audio Output & Minibus FM Modulator',
+                title: 'Speaker & Car Radio',
                 subtitle: 'Copperbelt Minibus Transmitter (88.5 MHz) Paired',
               ),
               const _ProfileSettingTile(
                 icon: Icons.sd_card_outlined,
-                title: 'Storage & Micro-SD Stash',
-                subtitle: '1.4 GB / 8.0 GB Stashed on SanDisk SD',
+                title: 'Phone & SD Card Storage',
+                subtitle: '1.4 GB / 8.0 GB Used on SD Card',
               ),
               const _ProfileSettingTile(
                 icon: Icons.notifications_active_outlined,
@@ -1961,7 +1961,7 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
               ),
               const _ProfileSettingTile(
                 icon: Icons.translate_rounded,
-                title: 'Language & Audio Prompts',
+                title: 'Language & Voice',
                 subtitle: 'English & Chinyanja / Cibemba Dialects',
               ),
               _ProfileSettingTile(
@@ -1969,7 +1969,7 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
                 iconBgColor:
                     DundaColors.primaryContainer.withValues(alpha: 0.20),
                 iconColor: DundaColors.primaryContainer,
-                title: 'WhatsApp Support Concierge',
+                title: 'WhatsApp Help',
                 subtitle: '+260 96 000 DUNDA (Instant)',
                 subtitleColor: DundaColors.primaryContainer,
                 trailingIcon: Icons.open_in_new_rounded,
@@ -2031,7 +2031,7 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
           ),
           const SizedBox(height: 8), // mt-2
           Text(
-            'Dunda Zed Audio Engine v2.4.1 (Low-Latency Build)',
+            'Dunda Music App v2.4.1',
             textAlign: TextAlign.center,
             style: DundaTypography.labelSm(
               color: DundaColors.onSurfaceVariant,

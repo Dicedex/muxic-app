@@ -259,7 +259,7 @@ class DundaStateController extends ChangeNotifier {
   // 3. Data Saver (LITE / HQ) & Audio Quality State
   // ---------------------------------------------------------------------------
   bool _isLiteMode = true; // 'LITE' (true) vs 'HQ' (false) on Home
-  String _playerQualityBadge = 'FLAC'; // 'FLAC' -> '320k' -> '96k Lite'
+  String _playerQualityBadge = 'Best'; // 'Best' -> 'Normal' -> 'Lite'
   String _cellularStreamingQuality = 'balanced'; // 'saver' | 'balanced' | 'studio'
 
   bool get isLiteMode => _isLiteMode;
@@ -273,14 +273,14 @@ class DundaStateController extends ChangeNotifier {
   }
 
   void cyclePlayerQualityBadge() {
-    if (_playerQualityBadge == 'FLAC') {
-      _playerQualityBadge = '320k';
+    if (_playerQualityBadge == 'Best') {
+      _playerQualityBadge = 'Normal';
       _isLiteMode = false;
-    } else if (_playerQualityBadge == '320k') {
-      _playerQualityBadge = '96k Lite';
+    } else if (_playerQualityBadge == 'Normal') {
+      _playerQualityBadge = 'Lite';
       _isLiteMode = true;
     } else {
-      _playerQualityBadge = 'FLAC';
+      _playerQualityBadge = 'Best';
       _isLiteMode = false;
     }
     notifyListeners();
@@ -290,13 +290,13 @@ class DundaStateController extends ChangeNotifier {
     _cellularStreamingQuality = mode;
     if (mode == 'saver') {
       _isLiteMode = true;
-      _playerQualityBadge = '96k Lite';
+      _playerQualityBadge = 'Lite';
     } else if (mode == 'studio') {
       _isLiteMode = false;
-      _playerQualityBadge = 'FLAC';
+      _playerQualityBadge = 'Best';
     } else {
       _isLiteMode = true;
-      _playerQualityBadge = '320k';
+      _playerQualityBadge = 'Normal';
     }
     notifyListeners();
   }
@@ -395,7 +395,7 @@ class DundaStateController extends ChangeNotifier {
       ..add('aweah_vip');
     _likedSongsVaultCount = 142;
     _isLiteMode = true;
-    _playerQualityBadge = 'FLAC';
+    _playerQualityBadge = 'Best';
     _cellularStreamingQuality = 'balanced';
     _isFmBroadcasting = true;
     _selectedStationIndex = 0;

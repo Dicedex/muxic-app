@@ -318,7 +318,7 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
                     ),
                     const SizedBox(width: 4), // gap-space-xs
                     Text(
-                      'ACT NO. 3 OF 2021 COMPLIANT',
+                      'ZAMBIA DATA PROTECTION',
                       style: DundaTypography.labelSm(
                         color: DundaColors.primary,
                         letterSpacing: 0.05 * 10,
@@ -359,7 +359,7 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
           ),
           const SizedBox(height: 2), // mt-0.5
           Text(
-            'Statutory consumer privacy and cryptographic offline vault rights for Dunda music & live FM studio broadcast listeners across Zambia.',
+            'How we keep your personal info, saved songs, and Mobile Money details safe when you use Dunda in Zambia.',
             style: DundaTypography.bodySm(
               color: DundaColors.onSurfaceVariant,
             ),
@@ -512,7 +512,7 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
                           ),
                           const SizedBox(width: 4), // gap-space-xs
                           Text(
-                            'EXECUTIVE PRIVACY TL;DR',
+                            'QUICK SUMMARY',
                             style: DundaTypography.labelSm(
                               color: DundaColors.primary,
                               letterSpacing: 0.05 * 10,
@@ -539,9 +539,9 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
                           child: _buildTldrTile(
                             icon: Icons.block_rounded,
                             accentColor: DundaColors.primary,
-                            title: 'Zero Data Sale',
+                            title: 'We Never Sell Your Info',
                             description:
-                                'We never auction, broker, or sell personal identifiers or listening logs to third-party ad networks.',
+                                'We never sell or share your phone number or listening history with advertisers.',
                           ),
                         ),
                         const SizedBox(width: 8), // gap-space-sm
@@ -549,9 +549,9 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
                           child: _buildTldrTile(
                             icon: Icons.sd_card_outlined,
                             accentColor: DundaColors.primary,
-                            title: 'Offline Vault',
+                            title: 'Saved Songs',
                             description:
-                                'Tracks saved on your phone or Micro-SD card are locally encrypted with device-bound keys.',
+                                'Songs saved on your phone or SD card stay private and locked to your device.',
                           ),
                         ),
                       ],
@@ -566,9 +566,9 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
                           child: _buildTldrTile(
                             icon: Icons.lock_reset_rounded,
                             accentColor: DundaColors.secondary,
-                            title: 'Zero PIN Storage',
+                            title: 'We Never Save Your PIN',
                             description:
-                                'MTN MoMo, Airtel Money, and Zamtel PINs or OTPs never touch our internal database.',
+                                'Your MTN MoMo, Airtel Money, and Zamtel PINs or codes are never saved by Dunda.',
                           ),
                         ),
                         const SizedBox(width: 8), // gap-space-sm
@@ -576,9 +576,9 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
                           child: _buildTldrTile(
                             icon: Icons.public_rounded,
                             accentColor: DundaColors.primary,
-                            title: 'SADC Residency',
+                            title: 'Stored in Southern Africa',
                             description:
-                                'Core audio ledgers and user vaults reside in certified Southern African cloud datacenters.',
+                                'Your account details are kept safely in certified Southern African centres.',
                           ),
                         ),
                       ],
@@ -656,13 +656,13 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(
-            'Legal Provisions & Policy',
+            'Privacy Details & Rules',
             style: DundaTypography.headlineMd(
               color: DundaColors.onSurface,
             ),
           ),
           Text(
-            '6 Articles',
+            '6 Topics',
             style: DundaTypography.labelMd(
               color: DundaColors.primary,
             ),
@@ -683,8 +683,8 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
           _buildAccordionCard(
             index: 0,
             number: '01',
-            title: 'Scope & Zambia Statutory Mandate',
-            subtitle: 'Act No. 3 of 2021 • ZICTA Telemetry',
+            title: 'Zambia Privacy Rules',
+            subtitle: 'Zambia Data Protection Act',
             body: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -696,7 +696,7 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
                     children: [
                       const TextSpan(
                         text:
-                            'Dunda Technologies Ltd operates in direct compliance with the ',
+                            'Dunda follows the laws of Zambia, including the ',
                       ),
                       TextSpan(
                         text:
@@ -759,7 +759,7 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
                       const SizedBox(width: 8), // gap-space-sm
                       Expanded(
                         child: Text(
-                          'Lawful basis: Processing is governed by your affirmative consent upon launching audio playback, fulfillment of carrier subscription agreements, and legitimate public safety transmission parameters.',
+                          'Why we use your info: Only when you agree to use Dunda, pay for a pass, or tune into live radio.',
                           style: DundaTypography.bodySm(
                             color: DundaColors.onSurface,
                           ),
@@ -777,34 +777,34 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
           _buildAccordionCard(
             index: 1,
             number: '02',
-            title: 'Data Categories Collected',
-            subtitle: 'MoMo Numbers, Device Hash & Diagnostics',
+            title: 'What Info We Collect',
+            subtitle: 'Phone Number, Device & Network Speed',
             body: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'To deliver seamless music discovery and high-fidelity local FM broadcasts, Dunda processes strictly bounded technical telemetry:',
+                  'To help you find music and listen to live FM radio smoothly, Dunda only collects basic info:',
                   style: DundaTypography.bodyMd(
                     color: DundaColors.onSurfaceVariant,
                   ).copyWith(fontSize: 13, height: 1.625),
                 ),
                 const SizedBox(height: 8), // gap-space-sm
                 _buildBulletItem(
-                  boldPrefix: 'Mobile Identity:',
+                  boldPrefix: 'Phone Number:',
                   text:
-                      ' MSISDN phone number for subscription authentication across MTN MoMo, Airtel Money, and Zamtel Kwacha.',
+                      ' Your mobile number so you can sign in and pay with MTN MoMo, Airtel Money, or Zamtel Kwacha.',
                 ),
                 const SizedBox(height: 8), // gap-2
                 _buildBulletItem(
-                  boldPrefix: 'Hardware Vault Keys:',
+                  boldPrefix: 'Device Lock:',
                   text:
-                      ' Pseudonymized device fingerprints used to securely bind cached audio to your internal phone memory or Micro-SD card slot.',
+                      ' Keeps your offline songs tied safely to your phone or SD card.',
                 ),
                 const SizedBox(height: 8), // gap-2
                 _buildBulletItem(
-                  boldPrefix: 'Network Diagnostics:',
+                  boldPrefix: 'Network Speed:',
                   text:
-                      ' Carrier bandwidth telemetry (2G / 3G / 4G / 5G speeds) to automatically adjust stream compression between 32kbps Ultra-Lite and 320kbps HQ Lossless.',
+                      ' Checks your signal (2G / 3G / 4G / 5G) to keep music playing smoothly without using too much data.',
                 ),
                 const SizedBox(height: 8), // gap-space-sm
                 Container(
@@ -827,7 +827,7 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
                       const SizedBox(width: 8), // gap-space-sm
                       Expanded(
                         child: Text(
-                          'Strict Guarantee: Dunda NEVER prompts for, transmits, captures, or retains your 4-digit or 6-digit Mobile Money PINs or carrier one-time passwords (OTP).',
+                          'Our Promise: Dunda NEVER asks for, sees, or saves your Mobile Money PIN or one-time codes.',
                           style: DundaTypography.bodySm(
                             color: DundaColors.error,
                           ).copyWith(fontWeight: FontWeight.w600),
@@ -845,8 +845,8 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
           _buildAccordionCard(
             index: 2,
             number: '03',
-            title: 'Offline Vault & Micro-SD Privacy',
-            subtitle: 'Zero Cloud Upload • Local Storage Only',
+            title: 'Saved Songs & SD Card Privacy',
+            subtitle: 'Saved on Your Phone Only',
             body: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -858,7 +858,7 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
                     children: [
                       const TextSpan(text: 'Songs downloaded into your '),
                       TextSpan(
-                        text: 'Dunda Stash Vault',
+                        text: 'Dunda Saved Music',
                         style: DundaTypography.bodyMd(
                           color: DundaColors.onSurface,
                         ).copyWith(
@@ -869,14 +869,14 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
                       ),
                       const TextSpan(
                         text:
-                            ' are encapsulated using ChaCha20-Poly1305 hardware encryption. The audio files stay strictly on your local device or mounted Micro-SD card.',
+                            ' are locked safely on your phone or SD card so only Dunda can play them.',
                       ),
                     ],
                   ),
                 ),
                 const SizedBox(height: 8), // gap-space-sm
                 Text(
-                  'Dunda does not scan personal photos, external WhatsApp voice notes, call recordings, or documents stored on your storage volume. When your offline license expires or is revoked, the cached audio cache automatically zeros out without telemetry leakage.',
+                  'Dunda never looks at your personal photos, WhatsApp voice notes, call recordings, or documents. When your offline pass ends, saved songs are cleared safely.',
                   style: DundaTypography.bodyMd(
                     color: DundaColors.onSurfaceVariant,
                   ).copyWith(fontSize: 13, height: 1.625),
@@ -890,13 +890,13 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
           _buildAccordionCard(
             index: 3,
             number: '04',
-            title: 'Mobile Money & Carrier Zero-Rating',
+            title: 'Mobile Money & Data-Free Rules',
             subtitle: 'MTN, Airtel & Bank of Zambia Rules',
             body: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'When you activate daily or weekly streaming bundles via MTN Mobile Money, Airtel Money, or Zamtel, your transaction is processed through Bank of Zambia certified payment gateways using single-use cryptographic tokens.',
+                  'When you buy a daily or weekly pass using MTN Mobile Money, Airtel Money, or Zamtel, your payment goes safely through approved Bank of Zambia payment partners.',
                   style: DundaTypography.bodyMd(
                     color: DundaColors.onSurfaceVariant,
                   ).copyWith(fontSize: 13, height: 1.625),
@@ -922,7 +922,7 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
                       ),
                       const TextSpan(
                         text:
-                            ', payment ledger hashes are kept in secure immutable cold storage for exactly 7 years, after which they are irreversibly purged.',
+                            ', payment records are kept safely for 7 years as required by law, and then permanently removed.',
                       ),
                     ],
                   ),
@@ -936,20 +936,20 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
           _buildAccordionCard(
             index: 4,
             number: '05',
-            title: 'Live Studio FM & Call-In Logs',
-            subtitle: 'WhatsApp Studio Desk • 30-Day TTL',
+            title: 'Live Radio & Shoutout Messages',
+            subtitle: 'WhatsApp Radio Desk • Kept 30 Days',
             body: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'Interactions sent to live radio presenters (WhatsApp song requests, voice shoutouts, and studio live chat) are visible only to the active broadcast deck engineer and on-air host.',
+                  'Messages you send to live radio shows (WhatsApp song requests, shoutouts, and studio chat) are only seen by the radio presenter and studio team.',
                   style: DundaTypography.bodyMd(
                     color: DundaColors.onSurfaceVariant,
                   ).copyWith(fontSize: 13, height: 1.625),
                 ),
                 const SizedBox(height: 8), // gap-space-sm
                 Text(
-                  'Broadcast call logs and moderation queues carry a strict 30-day ephemeral Time-To-Live (TTL). After 30 calendar days, studio logs are permanently deleted from active console servers.',
+                  'Radio chat and call-in messages are automatically deleted after 30 days.',
                   style: DundaTypography.bodyMd(
                     color: DundaColors.onSurfaceVariant,
                   ).copyWith(fontSize: 13, height: 1.625),
@@ -963,35 +963,35 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
           _buildAccordionCard(
             index: 5,
             number: '06',
-            title: 'Your Statutory Consumer Rights',
-            subtitle: 'Right of Access, Erasure & Portability',
+            title: 'Your Rights',
+            subtitle: 'See, Download, or Delete Your Info',
             body: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'Under Section 48 through 55 of the Zambia Data Protection Act No. 3 of 2021, you retain unconditional control over your personal data:',
+                  'Under Zambia\'s Data Protection Act, you are always in control of your personal info:',
                   style: DundaTypography.bodyMd(
                     color: DundaColors.onSurfaceVariant,
                   ).copyWith(fontSize: 13, height: 1.625),
                 ),
                 const SizedBox(height: 12), // gap-space-sm + pt-1
                 _buildConsumerRightRow(
-                  label: 'Right of Access & Portability',
-                  actionLabel: 'Export JSON',
+                  label: 'Download My Info',
+                  actionLabel: 'Get Copy',
                   actionColor: DundaColors.primary,
                   onTap: () => _showStatutoryDialog(
-                    'Export JSON Archive',
-                    'Preparing your encrypted JSON data portability archive under Section 51 of Act No. 3 of 2021...',
+                    'Download Your Info',
+                    'Getting a copy of your personal info ready...',
                   ),
                 ),
                 const SizedBox(height: 8), // gap-2
                 _buildConsumerRightRow(
-                  label: "Right to Erasure ('Be Forgotten')",
-                  actionLabel: 'Zero Vault',
+                  label: "Right to Erasure ('Delete My Info')",
+                  actionLabel: 'Clear All',
                   actionColor: DundaColors.error,
                   onTap: () => _showStatutoryDialog(
-                    'Right to Erasure (Zero Vault)',
-                    'Initiating cryptographic zero-out of local offline vault keys and personal listening records...',
+                    'Delete Saved Songs & History',
+                    'Clearing your saved songs and listening history...',
                   ),
                 ),
                 const SizedBox(height: 8), // gap-2
@@ -1215,7 +1215,7 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
                 ),
                 const SizedBox(width: 4), // gap-space-xs
                 Text(
-                  'Data Protection Officer (DPO)',
+                  'Privacy Help Desk',
                   style: DundaTypography.headlineMd(
                     color: DundaColors.onSurface,
                   ),
@@ -1224,7 +1224,7 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
             ),
             const SizedBox(height: 8), // mb-space-sm
             Text(
-              'For statutory inquiries, data portability requests, or to challenge processing under Act No. 3 of 2021:',
+              'For any questions about your privacy or to ask for a copy of your info:',
               style: DundaTypography.bodySm(
                 color: DundaColors.onSurfaceVariant,
               ),
@@ -1392,13 +1392,13 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Data Subject Controls',
+                  'Manage Your Info',
                   style: DundaTypography.headlineMd(
                     color: DundaColors.onSurface,
                   ),
                 ),
                 Text(
-                  'INSTANT EXECUTION',
+                  'QUICK ACTIONS',
                   style: DundaTypography.labelSm(
                     color: DundaColors.onSurfaceVariant,
                   ),
@@ -1414,8 +1414,8 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
             onTapUp: (_) => setState(() => _isExportJsonPressed = false),
             onTapCancel: () => setState(() => _isExportJsonPressed = false),
             onTap: () => _showStatutoryDialog(
-              'Export My Data Archive (JSON)',
-              'Generating your machine-readable JSON data archive under Act No. 3 of 2021...',
+              'Download My Info',
+              'Getting a copy of your personal info ready...',
             ),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 150),
@@ -1448,7 +1448,7 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
                       ),
                       const SizedBox(width: 8), // gap-space-sm
                       Text(
-                        'Export My Data Archive (JSON)',
+                        'Download My Info',
                         style: DundaTypography.titleSm(
                           color: DundaColors.onSurface,
                         ),
@@ -1472,8 +1472,8 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
             onTapUp: (_) => setState(() => _isRequestPurgePressed = false),
             onTapCancel: () => setState(() => _isRequestPurgePressed = false),
             onTap: () => _showStatutoryDialog(
-              'Request Purge & Account Deletion',
-              'This action schedules permanent erasure of your @chileshe_zed profile and zeroes all local Dunda Stash Vault keys.',
+              'Delete My Account & Saved Songs',
+              'This will permanently delete your @chileshe_zed account and remove all saved offline songs.',
             ),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 150),
@@ -1499,7 +1499,7 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
                       ),
                       const SizedBox(width: 8), // gap-space-sm
                       Text(
-                        'Request Purge & Account Deletion',
+                        'Delete My Account & Saved Songs',
                         style: DundaTypography.titleSm(
                           color: DundaColors.error,
                         ),
@@ -1536,7 +1536,7 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
               ),
               const SizedBox(width: 6), // gap-1.5
               Text(
-                '256-Bit TLS • Zero-Knowledge Offline Vault',
+                'Private & Safe • Saved Songs Stay on Your Phone',
                 style: DundaTypography.labelMd(
                   color: DundaColors.onSurfaceVariant,
                 ),

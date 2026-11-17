@@ -198,7 +198,7 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
           borderRadius: BorderRadius.circular(12),
         ),
         content: Text(
-          'Opening Dunda MoMo Gateway: Zambia Unite Festival (VIP & General Entry).',
+          'Opening MoMo Checkout: Zambia Unite Festival (VIP & General Entry).',
           style: DundaTypography.bodyMd(color: DundaColors.onSurface),
         ),
         actions: [
@@ -877,7 +877,7 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
                             ),
                             const SizedBox(height: 4), // gap-1
                             Text(
-                              '14 Master Tracks • 48kHz / 24-bit FLAC',
+                              '14 Songs • Best Sound',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: DundaTypography.bodySm(
@@ -908,7 +908,7 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
                                       ),
                                       const SizedBox(width: 4), // gap-1
                                       Text(
-                                        'Offline Cached',
+                                        'Saved Offline',
                                         style: DundaTypography.labelSm(
                                           color: DundaColors.primary,
                                         ),
@@ -1089,7 +1089,7 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
                   ),
                   const SizedBox(width: 8), // gap-2
                   Text(
-                    'Produced Beats Lab',
+                    'Beats He Produced',
                     style: DundaTypography.headlineLg(
                       color: DundaColors.onSurface,
                     ),
@@ -1395,7 +1395,7 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Instant MoMo Checkout',
+                                'Pay Fast with MoMo',
                                 style: DundaTypography.labelSm(
                                   color: DundaColors.onSurface,
                                 ),
@@ -1489,7 +1489,7 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Born Elton Mulenga in Kasama, Yo Maps is a multi-award winning Zambian singer-songwriter, master music producer, and recording engineer. With historic hits crossing Afro-pop, Kalindula, and contemporary Zambian rhythm, he has solidified his place as the definitive soundtrack of modern Lusaka and the wider African continent.',
+                  'Born Elton Mulenga in Kasama, Yo Maps is a popular Zambian singer, songwriter, and producer. Known for hit songs across Afro-pop and Kalindula, his music is loved across Lusaka and all of Africa.',
                   style: DundaTypography.bodyMd(
                     color: DundaColors.onSurfaceVariant,
                   ).copyWith(height: 1.625), // leading-relaxed
@@ -1504,17 +1504,17 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
                     _buildGearTagBadge(
                       icon: Icons.settings_voice_rounded,
                       iconColor: DundaColors.primary,
-                      label: 'Logic Pro X',
+                      label: 'Beat Making',
                     ),
                     _buildGearTagBadge(
                       icon: Icons.piano_rounded,
                       iconColor: DundaColors.secondary,
-                      label: 'Yamaha Motif XF8',
+                      label: 'Studio Keys',
                     ),
                     _buildGearTagBadge(
                       icon: Icons.apartment_rounded,
                       iconColor: DundaColors.primary,
-                      label: 'Lusaka Sound Lab',
+                      label: 'Lusaka Studio',
                     ),
                   ],
                 ),

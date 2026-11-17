@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import '../main.dart';
 import '../state/dunda_state_controller.dart';
+import '../widgets/dunda_motion.dart';
 
 class DundaHomeScreen extends StatefulWidget {
   const DundaHomeScreen({super.key});
@@ -339,7 +340,7 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
                         ),
                         const SizedBox(width: 4), // gap-space-xs
                         Text(
-                          'LUSAKA URBAN GRID',
+                          'LUSAKA LIVE',
                           style: DundaTypography.labelSm(
                             color: DundaColors.onSurfaceVariant,
                             fontWeight: FontWeight.w700,
@@ -437,20 +438,17 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
           const SizedBox(height: 12), // gap-space-md (0.75rem = 12px)
 
           // Live FM Studio Portal Banner / Tuning Switch
-          Container(
-            width: double.infinity,
-            decoration: BoxDecoration(
-              color: DundaColors.surfaceContainer,
-              borderRadius: BorderRadius.circular(12), // rounded-xl
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.25),
-                  blurRadius: 6,
-                  offset: const Offset(0, 3),
-                ),
-              ],
-            ),
-            clipBehavior: Clip.antiAlias,
+          DundaShimmerSweep(
+            borderRadius: BorderRadius.circular(12),
+            shimmerColor: DundaColors.secondary,
+            child: Container(
+              width: double.infinity,
+              decoration: BoxDecoration(
+                color: DundaColors.surfaceContainer,
+                borderRadius: BorderRadius.circular(12), // rounded-xl
+                boxShadow: DundaElevation.cardHigh,
+              ),
+              clipBehavior: Clip.antiAlias,
             child: Stack(
               children: [
                 // Ambient glow orb (-right-6 -bottom-6 w-24 h-24 bg-secondary-container/10 blur-xl)
@@ -606,6 +604,7 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
               ],
             ),
           ),
+          ),
         ],
       ),
     );
@@ -628,7 +627,7 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
                 ),
               ),
               Text(
-                'Dynamic EQ',
+                'Sound Boost',
                 style: DundaTypography.labelSm(
                   color: DundaColors.primary,
                 ),
@@ -793,12 +792,12 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
                 topLeftBadgeBg: DundaColors.secondaryContainer,
                 topLeftBadgeFg: DundaColors.onSecondary,
                 topLeftBadgeIcon: Icons.graphic_eq_rounded,
-                topLeftBadgeText: 'CURATED MIX',
+                topLeftBadgeText: 'DJ MIX',
                 showOfflineReadyBadge: false,
                 overlineText: 'CLUB HEAT',
                 overlineColor: DundaColors.secondaryFixed,
                 title: 'Lusaka Night Heat',
-                subtitle: 'Curated by DJ Black • 48 mins non-stop',
+                subtitle: 'Mixed by DJ Black • 48 mins non-stop',
                 playButtonBg: DundaColors.surfaceContainerHighest,
                 playButtonFg: DundaColors.onSurface,
                 hasPlayButtonGlow: false,
@@ -1149,7 +1148,7 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
               GestureDetector(
                 onTap: () {},
                 child: Text(
-                  'ALL HUBS',
+                  'SEE ALL',
                   style: DundaTypography.labelSm(
                     color: DundaColors.secondary,
                     fontWeight: FontWeight.w700,
@@ -1224,10 +1223,10 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
                     ],
                   ),
                   child: ClipOval(
-                    child: Image.network(
-                      creator.imageUrl,
+                    child: DundaNetworkImage(
+                      url: creator.imageUrl,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => Container(
+                      errorWidget: Container(
                         color: DundaColors.surfaceContainerLowest,
                         child: const Icon(
                           Icons.person,
@@ -1340,7 +1339,7 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Offline Sync Active',
+                          'Ready Offline',
                           style: DundaTypography.titleSm(
                             color: DundaColors.onSurface,
                             fontWeight: FontWeight.w600,
@@ -1797,10 +1796,10 @@ class _JumpBackGridCardState extends State<_JumpBackGridCard> {
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      Image.network(
-                        widget.item.imageUrl,
+                      DundaNetworkImage(
+                        url: widget.item.imageUrl,
                         fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => const Icon(
+                        errorWidget: const Icon(
                           Icons.music_note_rounded,
                           color: DundaColors.primary,
                           size: 20,

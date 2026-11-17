@@ -543,9 +543,11 @@ class _DundaShareLyricCardScreenState extends State<DundaShareLyricCardScreen>
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               // Card Top: Metadata & Track Capsule
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
+                              FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                 children: [
                                   // Dunda On-Air Pill
                                   Container(
@@ -715,6 +717,7 @@ class _DundaShareLyricCardScreenState extends State<DundaShareLyricCardScreen>
                                   ),
                                 ],
                               ),
+                              ),
 
                               // Card Middle: Animated Lyric Display with Subtitles (#lyricTypography)
                               Expanded(
@@ -855,9 +858,11 @@ class _DundaShareLyricCardScreenState extends State<DundaShareLyricCardScreen>
                                 child: Column(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
+                                    FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
                                       children: [
                                         // Audio Wave SoundCode Bar
                                         Container(
@@ -942,6 +947,7 @@ class _DundaShareLyricCardScreenState extends State<DundaShareLyricCardScreen>
                                           ),
                                         ),
                                       ],
+                                    ),
                                     ),
                                     const SizedBox(height: 10), // gap-2.5
                                     Text(
@@ -1150,7 +1156,7 @@ class _DundaShareLyricCardScreenState extends State<DundaShareLyricCardScreen>
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Audio Snippet Sync',
+                        'Pick Song Clip',
                         style: DundaTypography.headlineMd(
                           color: DundaColors.onSurface,
                         ).copyWith(fontSize: 13),
@@ -1342,7 +1348,7 @@ class _DundaShareLyricCardScreenState extends State<DundaShareLyricCardScreen>
                   ),
                   const SizedBox(width: 4), // gap-1
                   Text(
-                    'High-fidelity 320kbps punch',
+                    'Clear, crisp sound',
                     style: DundaTypography.bodySm(
                       color: DundaColors.onSurfaceVariant,
                     ).copyWith(fontSize: 11),
@@ -1479,7 +1485,7 @@ class _DundaShareLyricCardScreenState extends State<DundaShareLyricCardScreen>
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Typography Vibe',
+                'Text Style',
                 style: DundaTypography.titleSm(
                   color: DundaColors.onSurfaceVariant,
                 ).copyWith(fontSize: 12),
@@ -1887,7 +1893,7 @@ class _DundaShareLyricCardScreenState extends State<DundaShareLyricCardScreen>
                               ),
                             ),
                             Text(
-                              '1-Tap Video & SoundCode Story',
+                              'Share Video & Song Link',
                               style: DundaTypography.bodySm(
                                 color: Colors.white.withValues(alpha: 0.90),
                               ).copyWith(fontSize: 12),
@@ -2015,7 +2021,7 @@ class _DundaShareLyricCardScreenState extends State<DundaShareLyricCardScreen>
                     children: [
                       const TextSpan(text: 'Export: '),
                       TextSpan(
-                        text: '1080p Crystal HD',
+                        text: 'Clear HD Video',
                         style: DundaTypography.bodySm(
                           color: DundaColors.onSurface,
                         ).copyWith(
@@ -2023,7 +2029,7 @@ class _DundaShareLyricCardScreenState extends State<DundaShareLyricCardScreen>
                           fontWeight: FontWeight.w600,
                         ),
                       ),
-                      const TextSpan(text: ' • Ultra-light '),
+                      const TextSpan(text: ' • Small '),
                       TextSpan(
                         text: '1.2 MB',
                         style: DundaTypography.bodySm(
@@ -2033,7 +2039,7 @@ class _DundaShareLyricCardScreenState extends State<DundaShareLyricCardScreen>
                           fontWeight: FontWeight.w600,
                         ),
                       ),
-                      const TextSpan(text: ' (Zero-rating active)'),
+                      const TextSpan(text: ' (Free to share)'),
                     ],
                   ),
                 ),

@@ -3,17 +3,24 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'preview_main.dart';
 import 'screens/artist_profile_screen.dart';
+import 'screens/commute_step2_screen.dart';
 import 'screens/explore_screen.dart';
+import 'screens/forgot_password_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/library_screen.dart';
+import 'screens/login_screen.dart';
 import 'screens/music_player_screen.dart';
 import 'screens/now_playing_studio_screen.dart';
 import 'screens/privacy_policy_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/share_lyric_card_screen.dart';
+import 'screens/signup_screen.dart';
+import 'screens/soundscape_step1_screen.dart';
+import 'screens/verify_otp_screen.dart';
+import 'screens/vibe_step3_screen.dart';
+import 'widgets/dunda_motion.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -25,7 +32,7 @@ void main() {
       systemNavigationBarIconBrightness: Brightness.light,
     ),
   );
-  runApp(const DundaPreviewApp());
+  runApp(const DundaApp());
 }
 
 /// Exact color palette mapped from the Tailwind configuration.
@@ -190,9 +197,7 @@ class DundaApp extends StatelessWidget {
     return MaterialApp(
       title: 'Dunda',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData.dark(useMaterial3: true).copyWith(
-        scaffoldBackgroundColor: DundaColors.surface,
-      ),
+      theme: buildDundaTheme(),
       home: const DundaVibePickerScreen(),
       routes: {
         '/onboarding': (context) => const DundaVibePickerScreen(),
@@ -204,6 +209,13 @@ class DundaApp extends StatelessWidget {
         '/share-lyric': (context) => const DundaShareLyricCardScreen(),
         '/settings': (context) => const DundaSettingsScreen(),
         '/privacy-policy': (context) => const DundaPrivacyPolicyScreen(),
+        '/forgot-password': (context) => const DundaForgotPasswordScreen(),
+        '/login': (context) => const DundaLoginScreen(),
+        '/signup': (context) => const DundaSignupScreen(),
+        '/verify-otp': (context) => const DundaVerifyOtpScreen(),
+        '/onboarding-step1': (context) => const DundaSoundscapeStep1Screen(),
+        '/onboarding-step2': (context) => const DundaCommuteStep2Screen(),
+        '/onboarding-step3': (context) => const DundaVibeStep3Screen(),
         '/studio': (context) => const DundaNowPlayingStudioScreen(),
         '/player': (context) => const DundaMusicPlayerScreen(),
       },
@@ -380,7 +392,8 @@ class _DundaVibePickerScreenState extends State<DundaVibePickerScreen> {
         id: 'rnb_smooth',
         title: 'R&B Smooth',
         layoutType: _BubbleLayoutType.pill,
-        pillPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), // px-3 py-2
+        pillPadding: const EdgeInsets.symmetric(
+            horizontal: 12, vertical: 8), // px-3 py-2
         defaultUnselectedBg: DundaColors.surfaceContainer,
         titleColor: DundaColors.onSurfaceVariant,
         titleWeight: FontWeight.w500,
@@ -392,7 +405,8 @@ class _DundaVibePickerScreenState extends State<DundaVibePickerScreen> {
         id: 'global_50',
         title: 'Global 50',
         layoutType: _BubbleLayoutType.pill,
-        pillPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6), // px-3 py-1.5
+        pillPadding: const EdgeInsets.symmetric(
+            horizontal: 12, vertical: 6), // px-3 py-1.5
         defaultUnselectedBg: DundaColors.surfaceContainer,
         titleColor: DundaColors.onSurfaceVariant,
         titleWeight: FontWeight.w500,
@@ -415,9 +429,8 @@ class _DundaVibePickerScreenState extends State<DundaVibePickerScreen> {
       }
 
       if (_selectedCount > 0) {
-        _primaryBtnText = _selectedCount >= 3
-            ? 'Feed Ready • Launch Dunda'
-            : 'Build My Feed';
+        _primaryBtnText =
+            _selectedCount >= 3 ? 'Feed Ready • Launch Dunda' : 'Build My Feed';
       } else {
         _primaryBtnText = 'Select 1 or More Vibes';
       }
@@ -447,7 +460,8 @@ class _DundaVibePickerScreenState extends State<DundaVibePickerScreen> {
                           child: AmbientGlowOrb(
                             width: 288,
                             height: 288,
-                            color: DundaColors.primaryFixedDim.withValues(alpha: 0.15),
+                            color: DundaColors.primaryFixedDim
+                                .withValues(alpha: 0.15),
                             blurSigma: 48,
                           ),
                         ),
@@ -460,7 +474,8 @@ class _DundaVibePickerScreenState extends State<DundaVibePickerScreen> {
                           child: AmbientGlowOrb(
                             width: 320,
                             height: 320,
-                            color: DundaColors.secondaryContainer.withValues(alpha: 0.15),
+                            color: DundaColors.secondaryContainer
+                                .withValues(alpha: 0.15),
                             blurSigma: 48,
                           ),
                         ),
@@ -649,7 +664,8 @@ class _DundaVibePickerScreenState extends State<DundaVibePickerScreen> {
 
   Widget _buildDataSaverBadge() {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6), // px-3 py-1.5
+      padding: const EdgeInsets.symmetric(
+          horizontal: 12, vertical: 6), // px-3 py-1.5
       decoration: BoxDecoration(
         color: DundaColors.surfaceContainerHigh,
         borderRadius: BorderRadius.circular(9999),
@@ -669,27 +685,15 @@ class _DundaVibePickerScreenState extends State<DundaVibePickerScreen> {
             size: 16,
             color: DundaColors.primaryFixedDim,
           ),
-          const SizedBox(width: 8), // gap-2
-          Text(
-            'ULTRA-LITE 48KBPS READY',
-            style: DundaTypography.labelSm(
-              color: DundaColors.primary,
-            ),
-          ),
-          const SizedBox(width: 8),
-          Container(
-            width: 4,
-            height: 4,
-            decoration: const BoxDecoration(
-              color: DundaColors.outline,
-              shape: BoxShape.circle,
-            ),
-          ),
-          const SizedBox(width: 8),
-          Text(
-            'Save up to 70% data',
-            style: DundaTypography.labelSm(
-              color: DundaColors.onSurfaceVariant,
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              'DATA SAVER • Save up to 70% data',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: DundaTypography.labelSm(
+                color: DundaColors.primary,
+              ),
             ),
           ),
         ],
@@ -704,25 +708,29 @@ class _DundaVibePickerScreenState extends State<DundaVibePickerScreen> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                '3-Tap Vibe Picker',
-                style: DundaTypography.headlineMd(
-                  color: DundaColors.onSurface,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '3-Tap Vibe Picker',
+                  style: DundaTypography.headlineMd(
+                    color: DundaColors.onSurface,
+                  ),
                 ),
-              ),
-              Text(
-                'Personalize your feed in seconds',
-                style: DundaTypography.bodySm(
-                  color: DundaColors.onSurfaceVariant,
+                Text(
+                  'Personalize your feed in seconds',
+                  style: DundaTypography.bodySm(
+                    color: DundaColors.onSurfaceVariant,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
+          const SizedBox(width: 8),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4), // px-2.5 py-1
+            padding: const EdgeInsets.symmetric(
+                horizontal: 10, vertical: 4), // px-2.5 py-1
             decoration: BoxDecoration(
               color: DundaColors.surfaceContainerLow,
               borderRadius: BorderRadius.circular(9999),
@@ -912,7 +920,8 @@ class _DundaVibePickerScreenState extends State<DundaVibePickerScreen> {
 
   Widget _buildAudioFlavorSnapshotStrip() {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12), // px-2 py-3
+      padding:
+          const EdgeInsets.symmetric(horizontal: 8, vertical: 12), // px-2 py-3
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -928,7 +937,7 @@ class _DundaVibePickerScreenState extends State<DundaVibePickerScreen> {
                 const SizedBox(width: 8), // gap-2
                 Flexible(
                   child: Text(
-                    'Curating live streams & offline mixtapes',
+                    'Picking live radio & saved mixes',
                     style: DundaTypography.bodySm(
                       color: DundaColors.onSurfaceVariant,
                     ),
@@ -939,7 +948,7 @@ class _DundaVibePickerScreenState extends State<DundaVibePickerScreen> {
           ),
           const SizedBox(width: 8),
           Text(
-            'FAST-SYNC',
+            'FAST',
             style: DundaTypography.labelSm(
               color: DundaColors.primary,
               fontWeight: FontWeight.w700,
@@ -967,7 +976,8 @@ class _DundaVibePickerScreenState extends State<DundaVibePickerScreen> {
           },
           child: Container(
             width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14), // py-3.5 px-6
+            padding: const EdgeInsets.symmetric(
+                horizontal: 24, vertical: 14), // py-3.5 px-6
             decoration: BoxDecoration(
               color: DundaColors.primaryContainer,
               borderRadius: BorderRadius.circular(9999),
@@ -988,10 +998,14 @@ class _DundaVibePickerScreenState extends State<DundaVibePickerScreen> {
                   color: DundaColors.onPrimary,
                 ),
                 const SizedBox(width: 10), // gap-2.5
-                Text(
-                  _primaryBtnText,
-                  style: DundaTypography.headlineMd(
-                    color: DundaColors.onPrimary,
+                Flexible(
+                  child: Text(
+                    _primaryBtnText,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: DundaTypography.headlineMd(
+                      color: DundaColors.onPrimary,
+                    ),
                   ),
                 ),
               ],
@@ -1003,7 +1017,9 @@ class _DundaVibePickerScreenState extends State<DundaVibePickerScreen> {
 
         // Phone Number & Google Fast 1-Tap Auth
         _PhoneGoogleAuthButton(
-          onTap: _openHomeScreen,
+          onTap: () {
+            Navigator.of(context).pushNamed('/login');
+          },
         ),
 
         const SizedBox(height: 14), // gap-2.5 + mt-1
@@ -1019,20 +1035,25 @@ class _DundaVibePickerScreenState extends State<DundaVibePickerScreen> {
                 onTap: _openHomeScreen,
                 behavior: HitTestBehavior.opaque,
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8), // py-2 px-4
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 16, vertical: 8), // py-2 px-4
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
-                        'Explore as Guest (Instant Play)',
-                        style: DundaTypography.titleSm(
-                          color: DundaColors.secondary,
-                          fontWeight: FontWeight.w600,
-                        ).copyWith(
-                          decoration: _isGuestHovered
-                              ? TextDecoration.underline
-                              : TextDecoration.none,
-                          decorationColor: DundaColors.secondary,
+                      Flexible(
+                        child: Text(
+                          'Listen as Guest',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: DundaTypography.titleSm(
+                            color: DundaColors.secondary,
+                            fontWeight: FontWeight.w600,
+                          ).copyWith(
+                            decoration: _isGuestHovered
+                                ? TextDecoration.underline
+                                : TextDecoration.none,
+                            decorationColor: DundaColors.secondary,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 6), // gap-1.5
@@ -1077,8 +1098,11 @@ class _DundaVibePickerScreenState extends State<DundaVibePickerScreen> {
             ),
           ),
         ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+        child: Wrap(
+          alignment: WrapAlignment.center,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 12,
+          runSpacing: 6,
           children: [
             Opacity(
               opacity: 0.70,
@@ -1100,7 +1124,6 @@ class _DundaVibePickerScreenState extends State<DundaVibePickerScreen> {
                 ],
               ),
             ),
-            const SizedBox(width: 16), // gap-4
             Container(
               width: 4,
               height: 4,
@@ -1109,7 +1132,6 @@ class _DundaVibePickerScreenState extends State<DundaVibePickerScreen> {
                 shape: BoxShape.circle,
               ),
             ),
-            const SizedBox(width: 16),
             Opacity(
               opacity: 0.70,
               child: Row(
@@ -1130,7 +1152,6 @@ class _DundaVibePickerScreenState extends State<DundaVibePickerScreen> {
                 ],
               ),
             ),
-            const SizedBox(width: 16),
             Container(
               width: 4,
               height: 4,
@@ -1139,7 +1160,6 @@ class _DundaVibePickerScreenState extends State<DundaVibePickerScreen> {
                 shape: BoxShape.circle,
               ),
             ),
-            const SizedBox(width: 16),
             Opacity(
               opacity: 0.70,
               child: Row(
@@ -1340,7 +1360,10 @@ class _VibeBubbleWidgetState extends State<_VibeBubbleWidget> {
               boxShadow: boxShadows,
             ),
             alignment: Alignment.center,
-            child: content,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: content,
+            ),
           ),
         ),
       ),
@@ -1375,7 +1398,8 @@ class _PhoneGoogleAuthButtonState extends State<_PhoneGoogleAuthButton> {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 150),
           width: double.infinity,
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12), // py-3 px-5
+          padding: const EdgeInsets.symmetric(
+              horizontal: 20, vertical: 12), // py-3 px-5
           decoration: BoxDecoration(
             color: _isPressed
                 ? DundaColors.surfaceVariant
@@ -1408,10 +1432,14 @@ class _PhoneGoogleAuthButtonState extends State<_PhoneGoogleAuthButton> {
                 ),
               ),
               const SizedBox(width: 10), // gap-2.5
-              Text(
-                'Continue with Phone / Google',
-                style: DundaTypography.titleSm(
-                  color: DundaColors.onSurface,
+              Flexible(
+                child: Text(
+                  'Continue with Phone / Google',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: DundaTypography.titleSm(
+                    color: DundaColors.onSurface,
+                  ),
                 ),
               ),
             ],
@@ -1510,8 +1538,7 @@ class PingDot extends StatefulWidget {
   State<PingDot> createState() => _PingDotState();
 }
 
-class _PingDotState extends State<PingDot>
-    with SingleTickerProviderStateMixin {
+class _PingDotState extends State<PingDot> with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
 
   @override

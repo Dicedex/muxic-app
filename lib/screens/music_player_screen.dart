@@ -1,9 +1,9 @@
 import 'dart:async';
-import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import '../main.dart';
 import '../state/dunda_state_controller.dart';
+import '../widgets/dunda_motion.dart';
 
 class DundaMusicPlayerScreen extends StatefulWidget {
   const DundaMusicPlayerScreen({super.key});
@@ -12,8 +12,10 @@ class DundaMusicPlayerScreen extends StatefulWidget {
   State<DundaMusicPlayerScreen> createState() => _DundaMusicPlayerScreenState();
 }
 
-class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen> {
+class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen>
+    with SingleTickerProviderStateMixin {
   final DundaStateController _appState = DundaStateController.instance;
+  late final AnimationController _vinylController;
 
   bool get _isPlaying => _appState.isPlaying;
   static const String _dundaLogoUrl =
@@ -61,17 +63,30 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen> {
   @override
   void initState() {
     super.initState();
+    _vinylController = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 14),
+    );
+    if (_appState.isPlaying) {
+      _vinylController.repeat();
+    }
     _appState.addListener(_onGlobalStateChanged);
   }
 
   @override
   void dispose() {
     _appState.removeListener(_onGlobalStateChanged);
+    _vinylController.dispose();
     _tipScaleTimer?.cancel();
     super.dispose();
   }
 
   void _onGlobalStateChanged() {
+    if (_appState.isPlaying) {
+      if (!_vinylController.isAnimating) _vinylController.repeat();
+    } else {
+      _vinylController.stop();
+    }
     if (mounted) setState(() {});
   }
 
@@ -398,7 +413,7 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen> {
                     ),
                     const SizedBox(width: 4), // gap-space-xs
                     Text(
-                      'BT / FM',
+                      'Speaker',
                       style: DundaTypography.labelSm(
                         color: DundaColors.onSurfaceVariant,
                       ),
@@ -459,8 +474,8 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen> {
               Positioned(
                 right: -12,
                 top: 8,
-                child: Transform.rotate(
-                  angle: 12 * math.pi / 180,
+                child: RotationTransition(
+                  turns: _vinylController,
                   child: Opacity(
                     opacity: 0.85,
                     child: Container(
@@ -520,10 +535,10 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen> {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    Image.network(
-                      _albumCoverUrl,
+                    const DundaNetworkImage(
+                      url: _albumCoverUrl,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => const Center(
+                      errorWidget: Center(
                         child: Icon(
                           Icons.album_rounded,
                           size: 64,
@@ -1290,7 +1305,7 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen> {
                           ),
                           const SizedBox(width: 4), // gap-1
                           Text(
-                            'Instant 100% Artist Payout',
+                            '100% Goes to Artist',
                             style: DundaTypography.bodySm(
                               color: DundaColors.onSurfaceVariant,
                             ).copyWith(fontSize: 11),
@@ -1298,7 +1313,7 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen> {
                         ],
                       ),
                       Text(
-                        'Zero Telecel Surcharge',
+                        'No Extra Fees',
                         style: DundaTypography.bodySm(
                           color: DundaColors.secondary,
                         ).copyWith(

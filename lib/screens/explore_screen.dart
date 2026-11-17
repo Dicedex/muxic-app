@@ -382,11 +382,11 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
         builder: (context) => AlertDialog(
           backgroundColor: DundaColors.surfaceContainerHigh,
           title: Text(
-            'Dunda Audio ID',
+            'Find That Song',
             style: DundaTypography.headlineMd(color: DundaColors.primary),
           ),
           content: Text(
-            'Listening to ambient audio in Lusaka...',
+            'Listening to music nearby...',
             style: DundaTypography.bodyMd(color: DundaColors.onSurface),
           ),
           actions: [
@@ -853,7 +853,7 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      'Live Regional Charts',
+                      'Top Charts',
                       style: DundaTypography.headlineMd(
                         color: DundaColors.onSurface,
                       ).copyWith(
@@ -1399,7 +1399,7 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
                         ),
                         const SizedBox(width: 4), // gap-space-xs
                         Text(
-                          'LOCAL FREQUENCY RADAR',
+                          'NEARBY RADIO & HANGOUTS',
                           style: DundaTypography.labelSm(
                             color: DundaColors.primary,
                             fontWeight: FontWeight.w700,
@@ -1418,7 +1418,7 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
                       ),
                     ),
                     Text(
-                      'Tune into live neighborhood listening hubs',
+                      'See what people are listening to near you',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: DundaTypography.bodySm(

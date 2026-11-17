@@ -3,15 +3,23 @@ import 'package:flutter/services.dart';
 import 'main.dart';
 import 'previews.dart';
 import 'screens/artist_profile_screen.dart';
+import 'screens/commute_step2_screen.dart';
 import 'screens/explore_screen.dart';
+import 'screens/forgot_password_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/library_screen.dart';
+import 'screens/login_screen.dart';
 import 'screens/music_player_screen.dart';
 import 'screens/now_playing_studio_screen.dart';
 import 'screens/privacy_policy_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/share_lyric_card_screen.dart';
+import 'screens/signup_screen.dart';
+import 'screens/soundscape_step1_screen.dart';
+import 'screens/verify_otp_screen.dart';
+import 'screens/vibe_step3_screen.dart';
+import 'widgets/dunda_motion.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -51,7 +59,7 @@ class DundaPreviewApp extends StatefulWidget {
 
 class _DundaPreviewAppState extends State<DundaPreviewApp> {
   int _selectedIndex = 0;
-  bool _useMobileFrame = true;
+  bool _useMobileFrame = false;
   bool _showGalleryMode = false;
   bool _showPreviewToolbar = true;
 
@@ -133,6 +141,55 @@ class _DundaPreviewAppState extends State<DundaPreviewApp> {
       icon: Icons.verified_user_rounded,
       builder: (_) => const DundaPrivacyPolicyScreen(),
     ),
+    _PreviewScreenConfig(
+      id: 'forgot_password',
+      label: '12. Forgot Password',
+      route: '/forgot-password',
+      icon: Icons.lock_reset_rounded,
+      builder: (_) => const DundaForgotPasswordScreen(),
+    ),
+    _PreviewScreenConfig(
+      id: 'login',
+      label: '13. Welcome Back (Sign In)',
+      route: '/login',
+      icon: Icons.login_rounded,
+      builder: (_) => const DundaLoginScreen(),
+    ),
+    _PreviewScreenConfig(
+      id: 'signup',
+      label: '14. Create Account (Sign Up)',
+      route: '/signup',
+      icon: Icons.person_add_alt_1_rounded,
+      builder: (_) => const DundaSignupScreen(),
+    ),
+    _PreviewScreenConfig(
+      id: 'vibe_step3',
+      label: '15. Vibe Picker (Step 3/3)',
+      route: '/onboarding-step3',
+      icon: Icons.bolt_rounded,
+      builder: (_) => const DundaVibeStep3Screen(),
+    ),
+    _PreviewScreenConfig(
+      id: 'commute_step2',
+      label: '16. Commuter Setup (Step 2/3)',
+      route: '/onboarding-step2',
+      icon: Icons.directions_bus_rounded,
+      builder: (_) => const DundaCommuteStep2Screen(),
+    ),
+    _PreviewScreenConfig(
+      id: 'soundscape_step1',
+      label: '17. Soundscape (Step 1/3)',
+      route: '/onboarding-step1',
+      icon: Icons.graphic_eq_rounded,
+      builder: (_) => const DundaSoundscapeStep1Screen(),
+    ),
+    _PreviewScreenConfig(
+      id: 'verify_otp',
+      label: '18. Verify OTP',
+      route: '/verify-otp',
+      icon: Icons.verified_user_outlined,
+      builder: (_) => const DundaVerifyOtpScreen(),
+    ),
   ];
 
   void _selectPrevScreen() {
@@ -153,9 +210,9 @@ class _DundaPreviewAppState extends State<DundaPreviewApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Dunda Preview Workbench (11 Screens)',
+      title: 'Dunda Preview Workbench (18 Screens)',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData.dark(useMaterial3: true).copyWith(
+      theme: buildDundaTheme(
         scaffoldBackgroundColor: DundaColors.surfaceContainerLowest,
       ),
       home: Scaffold(
@@ -169,15 +226,17 @@ class _DundaPreviewAppState extends State<DundaPreviewApp> {
                   : LayoutBuilder(
                       builder: (context, constraints) {
                         final isWide = constraints.maxWidth > 500;
-                        final activeScreen = MaterialApp(
-                          key: ValueKey<String>(_screens[_selectedIndex].id),
-                          debugShowCheckedModeBanner: false,
-                          theme: ThemeData.dark(useMaterial3: true).copyWith(
-                            scaffoldBackgroundColor: DundaColors.surface,
-                          ),
-                          home: Builder(
-                            builder: _screens[_selectedIndex].builder,
-                          ),
+                        final activeScreen = AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 220),
+                          switchInCurve: Curves.easeOutCubic,
+                          switchOutCurve: Curves.easeInCubic,
+                          child: MaterialApp(
+                            key: ValueKey<String>(_screens[_selectedIndex].id),
+                            debugShowCheckedModeBanner: false,
+                            theme: buildDundaTheme(),
+                            home: Builder(
+                              builder: _screens[_selectedIndex].builder,
+                            ),
                           routes: {
                             '/onboarding': (_) =>
                                 const DundaVibePickerScreen(),
@@ -192,10 +251,22 @@ class _DundaPreviewAppState extends State<DundaPreviewApp> {
                             '/settings': (_) => const DundaSettingsScreen(),
                             '/privacy-policy': (_) =>
                                 const DundaPrivacyPolicyScreen(),
+                            '/forgot-password': (_) =>
+                                const DundaForgotPasswordScreen(),
+                            '/login': (_) => const DundaLoginScreen(),
+                            '/signup': (_) => const DundaSignupScreen(),
+                            '/verify-otp': (_) => const DundaVerifyOtpScreen(),
+                            '/onboarding-step1': (_) =>
+                                const DundaSoundscapeStep1Screen(),
+                            '/onboarding-step2': (_) =>
+                                const DundaCommuteStep2Screen(),
+                            '/onboarding-step3': (_) =>
+                                const DundaVibeStep3Screen(),
                             '/studio': (_) =>
                                 const DundaNowPlayingStudioScreen(),
                             '/player': (_) => const DundaMusicPlayerScreen(),
                           },
+                          ),
                         );
 
                         if (!_useMobileFrame || !isWide) {
@@ -295,7 +366,7 @@ class _DundaPreviewAppState extends State<DundaPreviewApp> {
                 ),
                 child: Text(
                   _showGalleryMode
-                      ? 'ALL 11'
+                      ? 'ALL ${_screens.length}'
                       : '${_selectedIndex + 1}/${_screens.length}',
                   style: DundaTypography.labelSm(
                     color: DundaColors.onSurfaceVariant,

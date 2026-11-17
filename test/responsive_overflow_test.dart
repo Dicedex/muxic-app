@@ -1,0 +1,74 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:muxic_app/main.dart';
+import 'package:muxic_app/screens/artist_profile_screen.dart';
+import 'package:muxic_app/screens/commute_step2_screen.dart';
+import 'package:muxic_app/screens/explore_screen.dart';
+import 'package:muxic_app/screens/forgot_password_screen.dart';
+import 'package:muxic_app/screens/home_screen.dart';
+import 'package:muxic_app/screens/library_screen.dart';
+import 'package:muxic_app/screens/login_screen.dart';
+import 'package:muxic_app/screens/music_player_screen.dart';
+import 'package:muxic_app/screens/now_playing_studio_screen.dart';
+import 'package:muxic_app/screens/privacy_policy_screen.dart';
+import 'package:muxic_app/screens/profile_screen.dart';
+import 'package:muxic_app/screens/settings_screen.dart';
+import 'package:muxic_app/screens/share_lyric_card_screen.dart';
+import 'package:muxic_app/screens/signup_screen.dart';
+import 'package:muxic_app/screens/soundscape_step1_screen.dart';
+import 'package:muxic_app/screens/verify_otp_screen.dart';
+import 'package:muxic_app/screens/vibe_step3_screen.dart';
+import 'package:muxic_app/state/dunda_state_controller.dart';
+import 'package:muxic_app/widgets/dunda_motion.dart';
+
+void main() {
+  final screens = <String, Widget Function()>{
+    '1. VibePicker': () => const DundaVibePickerScreen(),
+    '2. Home': () => const DundaHomeScreen(),
+    '3. Studio': () => const DundaNowPlayingStudioScreen(),
+    '4. MusicPlayer': () => const DundaMusicPlayerScreen(),
+    '5. Explore': () => const DundaExploreScreen(),
+    '6. Library': () => const DundaLibraryScreen(),
+    '7. Profile': () => const DundaProfileScreen(),
+    '8. ArtistProfile': () => const DundaArtistProfileScreen(),
+    '9. ShareLyricCard': () => const DundaShareLyricCardScreen(),
+    '10. Settings': () => const DundaSettingsScreen(),
+    '11. PrivacyPolicy': () => const DundaPrivacyPolicyScreen(),
+    '12. ForgotPassword': () => const DundaForgotPasswordScreen(),
+    '13. Login': () => const DundaLoginScreen(),
+    '14. Signup': () => const DundaSignupScreen(),
+    '15. VibeStep3': () => const DundaVibeStep3Screen(),
+    '16. CommuteStep2': () => const DundaCommuteStep2Screen(),
+    '17. SoundscapeStep1': () => const DundaSoundscapeStep1Screen(),
+    '18. VerifyOtp': () => const DundaVerifyOtpScreen(),
+  };
+
+  final viewports = <String, Size>{
+    'compact_320x568': const Size(320, 568),
+    'standard_360x640': const Size(360, 640),
+    'tablet_800x1024': const Size(800, 1024),
+  };
+
+  for (final vp in viewports.entries) {
+    for (final entry in screens.entries) {
+      testWidgets('${entry.key} has no overflow on ${vp.key}',
+          (WidgetTester tester) async {
+        DundaStateController.instance.resetToDefaults();
+        tester.view.physicalSize = vp.value;
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: buildDundaTheme(),
+            home: entry.value(),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 500));
+      });
+    }
+  }
+}

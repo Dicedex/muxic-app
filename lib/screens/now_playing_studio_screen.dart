@@ -460,7 +460,7 @@ class _DundaNowPlayingStudioScreenState
                     ),
                     const SizedBox(width: 4), // gap-1
                     Text(
-                      '48 kbps AAC+',
+                      'Data Saver',
                       style: DundaTypography.labelSm(
                         color: DundaColors.secondary,
                       ),
@@ -648,7 +648,7 @@ class _DundaNowPlayingStudioScreenState
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                         Text(
-                          'STEREO HD',
+                          'CLEAR FM',
                           style: DundaTypography.labelSm(
                             color: DundaColors.secondaryFixed,
                           ),
@@ -703,14 +703,14 @@ class _DundaNowPlayingStudioScreenState
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              'STUDIO MONITOR (L / R)',
+                              'LIVE SOUND',
                               style: DundaTypography.labelSm(
                                 color: DundaColors.onSurfaceVariant,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
                             Text(
-                              '+1.8 dB VU',
+                              'CLEAR SOUND',
                               style: DundaTypography.labelSm(
                                 color: DundaColors.secondaryContainer,
                               ).copyWith(fontFamily: 'monospace'),
