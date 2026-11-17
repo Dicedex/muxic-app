@@ -54,9 +54,6 @@ class _DundaLibraryScreenState extends State<DundaLibraryScreen> {
   static const String _brandLogoUrl =
       'https://lh3.googleusercontent.com/aida/ALJJyrDLff_A9eCZrCVifmM0GmNZ-VIIYY6p5EMnL-D4CvmskUf1c2HW_GCgUrTKFKI0PZS3Cjki_Sk3kLSvxHYSazhF7u6MpepGGYTcaHZvQ6yszGaS-JMlJrVUQmx3dVVWIUegmwMATSJ1XWdk7GffZd7qf4UrGQ-OiDdzFMbQZRdvZEpfrKVQUQJe8SeycE3ZHCRPZIiHJgSktzrwkWg8MvocC-uWKw7mk_Gym08chUbe';
 
-  static const String _profileAvatarUrl =
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuDcQEtsCU-nmtuPdz4mo08Z8FshkqMtIlvEaIcBB1-h95q6ezfQY3XCNZxU7JAj_dffVOEAY2hs1cRaJRvqPbWQmkY0jIafii2KnD-tovMhamFHbq5fsFY4Zwyy_IK7MRZEWJZwYA1SXyaHU9S8GqvTRtD9IVPpvEiixLHV4ZieMa1gqNvN5UvXeNnt2eZXudxL-_1N6j-Lvnv-Mt7ltBvxoeGc5eOKV-56Fj9lsy4';
-
   static const List<String> _commuteCollageUrls = [
     'https://lh3.googleusercontent.com/aida-public/AB6AXuCX3sKwFT_RJerV9s56tlrus8hApvGFaLuI2pSuuY8Q7G3MOLMHyqra71iDpvvQj22MPOkyDrjpsH6T1-DFUW2XFC_kafPIQBhNRWg8skMEtwgQobWw2jx2CJNz4bvd5QtLGPZRWoFpz015LEtnUCveR0TtZhwU43gKrEg30v-x6iqPwdpyrbcDWJd3iJTF6o8i7OHasOX0j1R29UCwyG0m-qfZAjYyPGg2EL-3IXw',
     'https://lh3.googleusercontent.com/aida-public/AB6AXuC5RBL7aJG0WB1KlN2TdPnAvM4tVdHp8SJ3NqAlvSh5WEcsZtaTj4f6qIWmcNEq1qdaRiM7iJGFngY5EtCvWFaPacx7bQf2BCgStFd35xr4PfnIClzXVnvQgTV26NPz8ioMyJnhpai1NUGjqkGcdF3xSk6CQlb9gOvMwEg7De0NkPw8tCBxJYNMNjY2hw9agqnxuYQm6nG6kd853c1TheAjZrrXeDHSUFY0clML8N8',
@@ -219,49 +216,8 @@ class _DundaLibraryScreenState extends State<DundaLibraryScreen> {
                     ),
                   ),
 
-                  // Right: Data Saver Mode + Profile Avatar
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      _LibraryHoverIconButton(
-                        icon: Icons.offline_bolt_outlined,
-                        size: 20,
-                        defaultColor: DundaColors.onSurfaceVariant,
-                        hoverColor: DundaColors.primary,
-                        onTap: () {
-                          _appState.toggleZeroDataOfflineOnly();
-                        },
-                      ),
-                      const SizedBox(width: 4), // ml-space-xs
-                      Container(
-                        width: 32, // w-8
-                        height: 32, // h-8
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: const Color(0xFF00E676)
-                                  .withValues(alpha: 0.20),
-                              blurRadius: 12,
-                            ),
-                          ],
-                        ),
-                        clipBehavior: Clip.antiAlias,
-                        child: Image.network(
-                          _profileAvatarUrl,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => Container(
-                            color: DundaColors.surfaceContainerHigh,
-                            child: const Icon(
-                              Icons.person,
-                              size: 18,
-                              color: DundaColors.primary,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                  // Right spacer
+                  const SizedBox(width: 32),
                 ],
               ),
             ),
@@ -1096,7 +1052,7 @@ class _DundaLibraryScreenState extends State<DundaLibraryScreen> {
                                       ],
                                     ),
                                     Text(
-                                      '25 songs for Lusaka bus rides',
+                                      '25 songs for bus rides',
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: DundaTypography.bodySm(
@@ -1475,7 +1431,7 @@ class _DundaLibraryScreenState extends State<DundaLibraryScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Zed Hits 2025 Offline',
+                                'Global Hits 2025 Offline',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: DundaTypography.headlineMd(
@@ -1662,19 +1618,6 @@ class _DundaLibraryScreenState extends State<DundaLibraryScreen> {
                                       color: DundaColors.onSurfaceVariant,
                                     ),
                                   ),
-                                  Text(
-                                    '•',
-                                    style: DundaTypography.labelSm(
-                                      color: DundaColors.onSurfaceVariant,
-                                    ),
-                                  ),
-                                  Text(
-                                    'Offline Ready',
-                                    style: DundaTypography.labelSm(
-                                      color: DundaColors.primaryContainer,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
                                 ],
                               ),
                             ],
@@ -1773,7 +1716,7 @@ class _DundaLibraryScreenState extends State<DundaLibraryScreen> {
                                 children: [
                                   Flexible(
                                     child: Text(
-                                      'Copperbelt Drive Time',
+                                      'Drive Time Mix',
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: DundaTypography.headlineMd(

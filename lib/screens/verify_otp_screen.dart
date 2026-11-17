@@ -14,7 +14,7 @@ class DundaVerifyOtpScreen extends StatefulWidget {
 
 class _DundaVerifyOtpScreenState extends State<DundaVerifyOtpScreen> {
   final TextEditingController _handleController =
-      TextEditingController(text: 'kabwe_grooves');
+      TextEditingController(text: 'global_grooves');
   final FocusNode _handleFocusNode = FocusNode();
 
   bool _isAutofilled = false; // Box 4 filled with '4' when #autofill-btn tapped
@@ -33,7 +33,7 @@ class _DundaVerifyOtpScreenState extends State<DundaVerifyOtpScreen> {
   static const List<String> _dialects = [
     'Cibemba',
     'Chinyanja',
-    'English (ZED)',
+    'English (Global)',
     'Chitonga',
   ];
 
@@ -787,7 +787,7 @@ class _DundaVerifyOtpScreenState extends State<DundaVerifyOtpScreen> {
                       bottom: 10,
                     ),
                     border: InputBorder.none,
-                    hintText: 'e.g. Lusaka_Vibes',
+                    hintText: 'e.g. Beat_Vibes',
                     hintStyle: DundaTypography.bodyMd(
                       color: DundaColors.outline,
                     ),

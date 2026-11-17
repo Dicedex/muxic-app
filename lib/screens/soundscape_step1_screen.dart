@@ -288,7 +288,7 @@ class _DundaSoundscapeStep1ScreenState
                           const SizedBox(width: 4), // gap-space-xs
                           Flexible(
                             child: Text(
-                              'PROUDLY ZAMBIAN',
+                              'GLOBAL AUDIO',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: DundaTypography.labelSm(
@@ -418,7 +418,7 @@ class _DundaSoundscapeStep1ScreenState
               const SizedBox(width: 4),
               Flexible(
                 child: Text(
-                  "Zambia's Music Home",
+                  "Your Music Home",
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: DundaTypography.labelSm(
@@ -430,14 +430,14 @@ class _DundaSoundscapeStep1ScreenState
           ),
           const SizedBox(height: 4), // gap-space-xs
           Text(
-            "Zambia's Beat, Anywhere You Move",
+            "The Beat, Anywhere You Move",
             style: DundaTypography.headlineXl(
               color: DundaColors.onSurface,
             ),
           ),
           const SizedBox(height: 4), // gap-space-xs
           Text(
-            'Listen to 50,000+ Zambian songs, live FM radio, and local podcasts without worrying about data.',
+            'Listen to 50,000+ songs, live FM radio, and podcasts without worrying about data.',
             style: DundaTypography.bodyMd(
               color: DundaColors.onSurfaceVariant,
             ),
@@ -472,7 +472,7 @@ class _DundaSoundscapeStep1ScreenState
               const SizedBox(width: 8), // gap-space-sm
               Flexible(
                 child: Text(
-                  'Joined by 180,000+ listeners across Lusaka, Kitwe & Ndola',
+                  'Joined by 180,000+ listeners everywhere',
                   style: DundaTypography.labelMd(
                     color: DundaColors.onSurface,
                   ),
@@ -494,7 +494,7 @@ class _DundaSoundscapeStep1ScreenState
           // Feature 1: Live FM
           _buildFeatureCard(
             icon: Icons.radio_rounded,
-            title: 'Live Zed FM Studios',
+            title: 'Live FM Studios',
             badgeText: 'LIVE',
             badgeBg: DundaColors.secondaryContainer.withValues(alpha: 0.20),
             badgeFg: DundaColors.secondary,

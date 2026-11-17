@@ -54,7 +54,7 @@ class _DundaSettingsScreenState extends State<DundaSettingsScreen> {
   bool _momoExpiryHeadsUp = true;
 
   // Interactive Language & Dialect state
-  String _selectedLanguage = 'English (UK/ZED)';
+  String _selectedLanguage = 'English (Global)';
 
   String get _cellularQualityBadgeLabel {
     switch (_cellularQuality) {
@@ -402,7 +402,7 @@ class _DundaSettingsScreenState extends State<DundaSettingsScreen> {
                                 ),
                               ),
                               Text(
-                                '@chileshe_zed',
+                                '@chileshe_beats',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: DundaTypography.bodySm(
@@ -1342,7 +1342,7 @@ class _DundaSettingsScreenState extends State<DundaSettingsScreen> {
                                   ),
                                 ),
                                 Text(
-                                  'Active on MTN & Airtel Zambia bundles',
+                                  'Active on mobile data bundles',
                                   style: DundaTypography.bodySm(
                                     color: DundaColors.onSurfaceVariant,
                                   ),
@@ -1418,7 +1418,7 @@ class _DundaSettingsScreenState extends State<DundaSettingsScreen> {
               _buildSettingSwitchRow(
                 title: 'New Song Alerts',
                 subtitle:
-                    'Exclusive drops from Yo Maps, Chef 187 & Zambian Top 50',
+                    'Exclusive drops from top artists & Global Top 50',
                 value: _localReleaseRadar,
                 onChanged: () {
                   setState(() {
@@ -1474,7 +1474,7 @@ class _DundaSettingsScreenState extends State<DundaSettingsScreen> {
               Row(
                 children: [
                   Expanded(
-                    child: _buildDialectButton(label: 'English (UK/ZED)'),
+                    child: _buildDialectButton(label: 'English (Global)'),
                   ),
                   const SizedBox(width: 4), // gap-space-xs
                   Expanded(
@@ -1497,7 +1497,7 @@ class _DundaSettingsScreenState extends State<DundaSettingsScreen> {
               const SizedBox(height: 4),
               _buildDialectButton(
                 label: 'Silozi',
-                trailingNote: 'Western Province Edition',
+                trailingNote: 'Regional Language',
               ),
             ],
           ),
@@ -1599,7 +1599,7 @@ class _DundaSettingsScreenState extends State<DundaSettingsScreen> {
                 badgeBg: DundaColors.primary.withValues(alpha: 0.10),
                 badgeFg: DundaColors.primary,
                 subtitle:
-                    'How we keep your info safe in Zambia',
+                    'How we keep your info safe',
               ),
               Container(
                 height: 1,
@@ -1611,7 +1611,7 @@ class _DundaSettingsScreenState extends State<DundaSettingsScreen> {
                 badgeBg: DundaColors.secondary.withValues(alpha: 0.10),
                 badgeFg: DundaColors.secondary,
                 subtitle:
-                    'Licensed in Zambia so artists get paid fairly',
+                    'Licensed globally so artists get paid fairly',
               ),
               Container(
                 height: 1,
@@ -1629,7 +1629,7 @@ class _DundaSettingsScreenState extends State<DundaSettingsScreen> {
               const _LegalComplianceRow(
                 title: 'Radio Station Rules',
                 subtitle:
-                    'Licensed radio stations in Zambia',
+                    'Licensed live radio stations',
               ),
               Container(
                 height: 1,
@@ -1650,7 +1650,7 @@ class _DundaSettingsScreenState extends State<DundaSettingsScreen> {
                 leadingIconColor: DundaColors.secondary,
                 backgroundColor: DundaColors.surfaceContainer,
                 subtitle:
-                    'Tell our Lusaka team about copied songs or missing artist credit',
+                    'Tell our team about copied songs or missing artist credit',
               ),
             ],
           ),
@@ -1708,7 +1708,7 @@ class _DundaSettingsScreenState extends State<DundaSettingsScreen> {
               ),
               const SizedBox(height: 4),
               Text(
-                'Made for Zambia',
+                'Made for Music Lovers',
                 textAlign: TextAlign.center,
                 style: GoogleFonts.spaceMono(
                   fontSize: 10,
@@ -1781,7 +1781,7 @@ class _DundaSettingsScreenState extends State<DundaSettingsScreen> {
             ),
             alignment: Alignment.center,
             child: Text(
-              'Sign Out of @chileshe_zed',
+              'Sign Out of @chileshe_beats',
               style: DundaTypography.headlineMd(
                 color: DundaColors.onSurface,
               ).copyWith(fontSize: 14),

@@ -9,9 +9,10 @@ import 'package:muxic_app/screens/home_screen.dart';
 import 'package:muxic_app/screens/library_screen.dart';
 import 'package:muxic_app/screens/login_screen.dart';
 import 'package:muxic_app/screens/music_player_screen.dart';
-import 'package:muxic_app/screens/now_playing_studio_screen.dart';
 import 'package:muxic_app/screens/privacy_policy_screen.dart';
 import 'package:muxic_app/screens/profile_screen.dart';
+import 'package:muxic_app/screens/radio_screen.dart';
+import 'package:muxic_app/screens/radio_station_screen.dart';
 import 'package:muxic_app/screens/settings_screen.dart';
 import 'package:muxic_app/screens/share_lyric_card_screen.dart';
 import 'package:muxic_app/screens/signup_screen.dart';
@@ -25,23 +26,10 @@ void main() {
     DundaStateController.instance.resetToDefaults();
   });
 
-  testWidgets('Dunda Vibe Picker renders and toggles vibes accurately',
+  testWidgets('DundaApp launches directly into DundaHomeScreen',
       (WidgetTester tester) async {
     await tester.pumpWidget(const DundaApp());
-
-    // Initial state checks
-    expect(find.text('DUNDA'), findsOneWidget);
-    expect(find.text('Feel Every Beat. Live & On-Demand.'), findsOneWidget);
-    expect(find.text('3-Tap Vibe Picker'), findsOneWidget);
-    expect(find.text('2'), findsOneWidget);
-    expect(find.text('Build My Feed'), findsOneWidget);
-
-    // Tap 'Amapiano' to select a 3rd vibe
-    await tester.tap(find.text('Amapiano'));
-    await tester.pump(const Duration(milliseconds: 250));
-
-    expect(find.text('3'), findsOneWidget);
-    expect(find.text('Feed Ready • Launch Dunda'), findsOneWidget);
+    expect(find.text('Good Evening, Chileshe'), findsOneWidget);
   });
 
   testWidgets('Dunda Home Screen renders all sections and toggles LITE/HQ',
@@ -53,41 +41,19 @@ void main() {
     );
 
     expect(find.text('Good Evening, Chileshe'), findsOneWidget);
+    expect(find.text('LIVE NOW'), findsNothing);
     expect(find.text('98.9 FM'), findsOneWidget);
     expect(find.text('Spotlight Release'), findsOneWidget);
     expect(find.text('Jump Back In'), findsOneWidget);
+    expect(find.text('Must Listen'), findsOneWidget);
+    expect(find.text('New Arrivals'), findsOneWidget);
+    expect(find.text('Trending'), findsOneWidget);
+    expect(find.text('Genres & Sounds'), findsOneWidget);
+    expect(find.text('Afrobeats'), findsOneWidget);
+    expect(find.text('Amapiano'), findsOneWidget);
     expect(find.text('Producers & Beatmakers'), findsOneWidget);
     expect(find.text('Ready Offline'), findsOneWidget);
     expect(find.text('Yo Maps - Aweah'), findsOneWidget);
-    expect(find.text('LITE'), findsOneWidget);
-
-    // Toggle Data Saver Pill between LITE and HQ
-    await tester.tap(find.text('LITE'));
-    await tester.pump(const Duration(milliseconds: 200));
-    expect(find.text('HQ'), findsNWidgets(2)); // Pill + Mini Player badge
-  });
-
-  testWidgets('Dunda Now Playing Studio Screen renders console, tuner & chat',
-      (WidgetTester tester) async {
-    await tester.pumpWidget(
-      const MaterialApp(
-        home: DundaNowPlayingStudioScreen(),
-      ),
-    );
-
-    expect(find.text('Now Playing Studio'), findsOneWidget);
-    expect(find.text('Music Mode'), findsOneWidget);
-    expect(find.text('Data Saver'), findsOneWidget);
-    expect(find.text('HOT FM LUSAKA'), findsOneWidget);
-    expect(find.text('LIVE SOUND'), findsOneWidget);
-    expect(
-      find.text('Late Night Drive with Master KG & DJ LBC'),
-      findsOneWidget,
-    );
-    expect(find.text('Chef 187 - Petticoat'), findsOneWidget);
-    expect(find.text('Broadcasting Live'), findsOneWidget);
-    expect(find.text('Studio Wire'), findsOneWidget);
-    expect(find.text('WhatsApp Shoutout'), findsOneWidget);
   });
 
   testWidgets(
@@ -125,7 +91,7 @@ void main() {
     );
 
     expect(find.text('Top Charts'), findsOneWidget);
-    expect(find.text('Top 20 Zambia'), findsOneWidget);
+    expect(find.text('Top 20 Global'), findsOneWidget);
 
     await tester.drag(find.byType(CustomScrollView), const Offset(0, -600));
     await tester.pump();
@@ -134,7 +100,7 @@ void main() {
     await tester.drag(find.byType(CustomScrollView), const Offset(0, -600));
     await tester.pump();
     expect(find.text('Explore Genres & Vibes'), findsOneWidget);
-    expect(find.text("What's playing in Kabwata?"), findsOneWidget);
+    expect(find.text("What's playing near you?"), findsOneWidget);
   });
 
   testWidgets('Dunda Library (Offline Vault) Screen renders and toggles Zero-Data',
@@ -151,8 +117,8 @@ void main() {
     expect(find.text('7-Day Offline Pass'), findsOneWidget);
     expect(find.text('Auto-Commute Mix'), findsOneWidget);
     expect(find.text('Liked Songs'), findsNWidgets(2));
-    expect(find.text('Zed Hits 2025 Offline'), findsOneWidget);
-    expect(find.text('Copperbelt Drive Time'), findsOneWidget);
+    expect(find.text('Global Hits 2025 Offline'), findsOneWidget);
+    expect(find.text('Drive Time Mix'), findsOneWidget);
     expect(find.text('Amapiano Weekend Stash'), findsOneWidget);
     expect(find.text('Auto-Save on Wi-Fi'), findsOneWidget);
   });
@@ -166,7 +132,7 @@ void main() {
     );
 
     expect(find.text('Chileshe Mwewa'), findsOneWidget);
-    expect(find.text('@chileshe_zed'), findsOneWidget);
+    expect(find.text('@chileshe_beats'), findsOneWidget);
     expect(find.text('7-Day Unlimited Commuter'), findsOneWidget);
     expect(find.text('Micro-Pass Store'), findsOneWidget);
     expect(find.text('24-Hour Party Pass'), findsOneWidget);
@@ -174,7 +140,7 @@ void main() {
     expect(find.text('Data Guard & Saver'), findsOneWidget);
     expect(find.text('Artist Boost Impact'), findsOneWidget);
     expect(find.text('Device & Preferences'), findsOneWidget);
-    expect(find.text('Log Out of @chileshe_zed'), findsOneWidget);
+    expect(find.text('Log Out of @chileshe_beats'), findsOneWidget);
   });
 
   testWidgets('Dunda Artist Profile Screen renders Yo Maps hub and toggles Follow',
@@ -213,8 +179,8 @@ void main() {
     expect(find.text('DUNDA SOUNDCODE'), findsOneWidget);
     expect(find.text('Pick Song Clip'), findsOneWidget);
     expect(find.text('Card Visual Theme'), findsOneWidget);
-    expect(find.text('Lusaka Sunset'), findsOneWidget);
-    expect(find.text('Copperbelt Neon'), findsOneWidget);
+    expect(find.text('Golden Sunset'), findsOneWidget);
+    expect(find.text('Emerald Neon'), findsOneWidget);
     expect(find.text('Chitenge Flow'), findsOneWidget);
     expect(find.text('Studio Minimal'), findsOneWidget);
     expect(find.text('Share to WhatsApp Status'), findsOneWidget);
@@ -236,7 +202,7 @@ void main() {
     );
     expect(find.text('Rules & Legal Info'), findsOneWidget);
     expect(find.text('Dunda Music & Radio'), findsOneWidget);
-    expect(find.text('Sign Out of @chileshe_zed'), findsOneWidget);
+    expect(find.text('Sign Out of @chileshe_beats'), findsOneWidget);
   });
 
   testWidgets(
@@ -248,7 +214,7 @@ void main() {
       ),
     );
 
-    expect(find.text('ZAMBIA DATA PROTECTION'), findsOneWidget);
+    expect(find.text('GLOBAL DATA PROTECTION'), findsOneWidget);
     expect(find.text('Privacy Policy & Data Protection'), findsOneWidget);
     expect(find.text('QUICK SUMMARY'), findsOneWidget);
     expect(find.text('We Never Sell Your Info'), findsOneWidget);
@@ -256,7 +222,7 @@ void main() {
     expect(find.text('Stored in Southern Africa'), findsOneWidget);
     expect(find.text('Privacy Details & Rules'), findsOneWidget);
     expect(find.text('6 Topics'), findsOneWidget);
-    expect(find.text('Zambia Privacy Rules'), findsOneWidget);
+    expect(find.text('Global Privacy Rules'), findsOneWidget);
     expect(find.text('What Info We Collect'), findsOneWidget);
     expect(find.text('Saved Songs & SD Card Privacy'), findsOneWidget);
     expect(find.text('Mobile Money & Data-Free Rules'), findsOneWidget);
@@ -372,7 +338,7 @@ void main() {
   });
 
   testWidgets(
-      'Dunda Signup Screen renders Create Account form and auto-detects Zambian carriers',
+      'Dunda Signup Screen renders Create Account form and auto-detects carriers',
       (WidgetTester tester) async {
     await tester.pumpWidget(
       const MaterialApp(
@@ -380,7 +346,7 @@ void main() {
       ),
     );
 
-    expect(find.text('ZED STREAM & LIVE FM'), findsOneWidget);
+    expect(find.text('GLOBAL STREAM & LIVE FM'), findsOneWidget);
     expect(find.text('Create Account'), findsOneWidget);
     expect(find.text('Full Name'), findsOneWidget);
     expect(find.text('Mobile Number'), findsOneWidget);
@@ -388,11 +354,11 @@ void main() {
     expect(find.text('At least 8 characters'), findsOneWidget);
     expect(find.text('Create Free Account'), findsOneWidget);
 
-    // Enter '97' into Mobile Number field -> auto-detects 'Airtel Zed'
+    // Enter '97' into Mobile Number field -> auto-detects 'Airtel'
     final mobileField = find.widgetWithText(TextField, '97X XXX XXX');
     await tester.enterText(mobileField, '978429910');
     await tester.pump();
-    expect(find.text('Airtel Zed'), findsOneWidget);
+    expect(find.text('Airtel'), findsOneWidget);
 
     // Enter '96' into Mobile Number field -> auto-detects 'MTN MoMo'
     await tester.enterText(mobileField, '960003863');
@@ -417,7 +383,7 @@ void main() {
     expect(find.text('STEP 3 / 3'), findsOneWidget);
     expect(find.text('FINAL STEP'), findsOneWidget);
     expect(find.text("What's Your Current Vibe?"), findsOneWidget);
-    expect(find.text('Top Zambian & African Genres'), findsOneWidget);
+    expect(find.text('Top Global & African Genres'), findsOneWidget);
     expect(find.text('Featured Local Artists'), findsOneWidget);
     expect(find.text('Preferred Live FM Broadcast'), findsOneWidget);
     expect(find.text('5 Selected • Feed Ready!'), findsOneWidget);
@@ -473,11 +439,11 @@ void main() {
       ),
     );
 
-    expect(find.text('PROUDLY ZAMBIAN'), findsOneWidget);
+    expect(find.text('GLOBAL AUDIO'), findsOneWidget);
     expect(find.text('READY TO PLAY'), findsOneWidget);
     expect(find.text('STEP 01 / 03'), findsOneWidget);
-    expect(find.text("Zambia's Beat, Anywhere You Move"), findsOneWidget);
-    expect(find.text('Live Zed FM Studios'), findsOneWidget);
+    expect(find.text("The Beat, Anywhere You Move"), findsOneWidget);
+    expect(find.text('Live FM Studios'), findsOneWidget);
     expect(find.text('Zero Data Bundles'), findsOneWidget);
     expect(find.text('Smart Minibus Mode'), findsOneWidget);
     expect(find.text('Get Started'), findsOneWidget);
@@ -507,5 +473,57 @@ void main() {
     await tester.tap(find.text('TAP TO FILL'));
     await tester.pump(const Duration(milliseconds: 200));
     expect(find.text('4'), findsOneWidget);
+  });
+
+  testWidgets('Dunda Radio Screen renders stations, bento hits, talk & podcasts',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: DundaRadioScreen(),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.text('Radio'), findsOneWidget);
+    expect(find.text('Midnight Jazz FM'), findsOneWidget);
+    expect(find.text('LISTEN NOW'), findsOneWidget);
+    expect(find.text('LOCAL FM'), findsOneWidget);
+    expect(find.text('GLOBAL HITS'), findsOneWidget);
+    expect(find.text('TALK RADIO'), findsOneWidget);
+    expect(find.text('PODCASTS'), findsOneWidget);
+
+    await tester.tap(find.text('MY LIST'));
+    await tester.pump();
+    expect(find.text('SAVED'), findsOneWidget);
+  });
+
+  testWidgets(
+      'Dunda Radio Station Screen renders player, FM guide & about without locations',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: DundaRadioStationScreen(),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.text('POWER FM 99.7'), findsOneWidget);
+    expect(find.text('NOW ON AIR'), findsOneWidget);
+    expect(find.text('The Breakfast Punch'), findsNWidgets(2));
+    expect(find.text('with DJ Fresh & Mampi'), findsOneWidget);
+    expect(find.text('FM Guide'), findsOneWidget);
+    expect(find.text('Urban Vibes'), findsOneWidget);
+    expect(find.text('About'), findsOneWidget);
+    expect(find.text('99.7 MHz'), findsOneWidget);
+    expect(find.textContaining('Lusaka'), findsNothing);
+    expect(find.textContaining('Zambia'), findsNothing);
+
+    await tester.drag(
+        find.byType(SingleChildScrollView), const Offset(0, -450));
+    await tester.pump();
+    await tester.tap(find.text('FULL WEEK'));
+    await tester.pump();
+    expect(find.text('TODAY'), findsOneWidget);
+    expect(find.text('Drive Time Takeover'), findsOneWidget);
   });
 }

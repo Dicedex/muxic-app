@@ -41,9 +41,6 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
   static const String _brandLogoUrl =
       'https://lh3.googleusercontent.com/aida/ALJJyrDLff_A9eCZrCVifmM0GmNZ-VIIYY6p5EMnL-D4CvmskUf1c2HW_GCgUrTKFKI0PZS3Cjki_Sk3kLSvxHYSazhF7u6MpepGGYTcaHZvQ6yszGaS-JMlJrVUQmx3dVVWIUegmwMATSJ1XWdk7GffZd7qf4UrGQ-OiDdzFMbQZRdvZEpfrKVQUQJe8SeycE3ZHCRPZIiHJgSktzrwkWg8MvocC-uWKw7mk_Gym08chUbe';
 
-  static const String _headerAvatarUrl =
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuDcQEtsCU-nmtuPdz4mo08Z8FshkqMtIlvEaIcBB1-h95q6ezfQY3XCNZxU7JAj_dffVOEAY2hs1cRaJRvqPbWQmkY0jIafii2KnD-tovMhamFHbq5fsFY4Zwyy_IK7MRZEWJZwYA1SXyaHU9S8GqvTRtD9IVPpvEiixLHV4ZieMa1gqNvN5UvXeNnt2eZXudxL-_1N6j-Lvnv-Mt7ltBvxoeGc5eOKV-56Fj9lsy4';
-
   static const String _heroStagePhotoUrl =
       'https://lh3.googleusercontent.com/aida-public/AB6AXuDNdJmwARs1-DM2CbZYUHm8OYI62rs90trjwL9PG3bnO31jP_FRj07feOQnCIiyYvBP_cJXSz22NhiK0HmNJzJJ1sToM1rKTEY2viigSQxlWtb-bJ5XhIJEP0BBuhmhSCXV5x5cBIbBGC2v-WU1sR2esHI350zBLqpGnI3qr1TBKb51LZ-5Ry1FydC0R5UquEQXzdNRoT6f37VeiwMi6QbpzncJLHYo6mhEYBbhqzM';
 
@@ -198,7 +195,7 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
           borderRadius: BorderRadius.circular(12),
         ),
         content: Text(
-          'Opening MoMo Checkout: Zambia Unite Festival (VIP & General Entry).',
+          'Opening MoMo Checkout: Global Unite Festival (VIP & General Entry).',
           style: DundaTypography.bodyMd(color: DundaColors.onSurface),
         ),
         actions: [
@@ -374,32 +371,6 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
                         hoverColor: DundaColors.onSurface,
                         onTap: () {},
                       ),
-                      const SizedBox(width: 4), // gap-space-xs
-                      GestureDetector(
-                        onTap: () {
-                          Navigator.of(context).pushNamed('/profile');
-                        },
-                        child: Container(
-                          width: 32, // w-8
-                          height: 32, // h-8
-                          decoration: const BoxDecoration(
-                            shape: BoxShape.circle,
-                          ),
-                          clipBehavior: Clip.antiAlias,
-                          child: Image.network(
-                            _headerAvatarUrl,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => Container(
-                              color: DundaColors.surfaceContainerHigh,
-                              child: const Icon(
-                                Icons.person,
-                                size: 18,
-                                color: DundaColors.primary,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
                     ],
                   ),
                 ],
@@ -528,7 +499,7 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
                   ),
                   const SizedBox(height: 4), // gap-space-xs
                   Text(
-                    "Elton Mulenga • Zambia's #1 Streamed Icon",
+                    "Elton Mulenga • #1 Streamed Icon",
                     style: DundaTypography.bodySm(
                       color: DundaColors.onSurfaceVariant,
                     ).copyWith(fontWeight: FontWeight.w500),
@@ -1327,7 +1298,7 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
                                 const SizedBox(width: 4), // gap-1
                                 Flexible(
                                   child: Text(
-                                    'Zambia Unite Festival',
+                                    'Global Unite Festival',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: DundaTypography.labelSm(
@@ -1340,7 +1311,7 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
                           ),
                           const SizedBox(height: 4), // gap-1
                           Text(
-                            'Yo Maps Live in Lusaka',
+                            'Yo Maps Live in Concert',
                             style: DundaTypography.headlineMd(
                               color: DundaColors.onSurface,
                             ).copyWith(fontWeight: FontWeight.w700),
@@ -1399,7 +1370,7 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
                     const SizedBox(width: 8), // gap-2
                     Expanded(
                       child: Text(
-                        'National Heroes Stadium, Lusaka',
+                        'Main Arena, Concert Hall',
                         style: DundaTypography.bodySm(
                           color: DundaColors.onSurfaceVariant,
                         ),
@@ -1441,7 +1412,7 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
                                     ),
                                   ),
                                   Text(
-                                    'MTN & Airtel Zambia Zero-Fee',
+                                    'MTN & Airtel Zero-Fee',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: DundaTypography.bodySm(
@@ -1538,7 +1509,7 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Born Elton Mulenga in Kasama, Yo Maps is a popular Zambian singer, songwriter, and producer. Known for hit songs across Afro-pop and Kalindula, his music is loved across Lusaka and all of Africa.',
+                  'Yo Maps is a popular singer, songwriter, and producer. Known for hit songs across Afro-pop and Kalindula, his music is loved by listeners everywhere.',
                   style: DundaTypography.bodyMd(
                     color: DundaColors.onSurfaceVariant,
                   ).copyWith(height: 1.625), // leading-relaxed
@@ -1563,7 +1534,7 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
                     _buildGearTagBadge(
                       icon: Icons.apartment_rounded,
                       iconColor: DundaColors.primary,
-                      label: 'Lusaka Studio',
+                      label: 'Main Studio',
                     ),
                   ],
                 ),

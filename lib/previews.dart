@@ -9,7 +9,6 @@ import 'screens/home_screen.dart';
 import 'screens/library_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/music_player_screen.dart';
-import 'screens/now_playing_studio_screen.dart';
 import 'screens/privacy_policy_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/settings_screen.dart';
@@ -100,7 +99,6 @@ class DundaDeviceFramePreview extends StatelessWidget {
               theme: buildDundaTheme(),
               home: child,
               routes: {
-                '/onboarding': (_) => const DundaVibePickerScreen(),
                 '/home': (_) => const DundaHomeScreen(),
                 '/explore': (_) => const DundaExploreScreen(),
                 '/library': (_) => const DundaLibraryScreen(),
@@ -116,7 +114,6 @@ class DundaDeviceFramePreview extends StatelessWidget {
                 '/onboarding-step1': (_) => const DundaSoundscapeStep1Screen(),
                 '/onboarding-step2': (_) => const DundaCommuteStep2Screen(),
                 '/onboarding-step3': (_) => const DundaVibeStep3Screen(),
-                '/studio': (_) => const DundaNowPlayingStudioScreen(),
                 '/player': (_) => const DundaMusicPlayerScreen(),
               },
             ),
@@ -127,22 +124,10 @@ class DundaDeviceFramePreview extends StatelessWidget {
   }
 }
 
-/// 1. Onboarding / 3-Tap Vibe Picker Screen Preview
-Widget previewVibePickerScreen() => const DundaDeviceFramePreview(
-      title: '1. Vibe Picker (Onboarding)',
-      child: DundaVibePickerScreen(),
-    );
-
 /// 2. Home Screen Preview
 Widget previewHomeScreen() => const DundaDeviceFramePreview(
       title: '2. Home Feed',
       child: DundaHomeScreen(),
-    );
-
-/// 3. Now Playing FM Studio Screen Preview
-Widget previewNowPlayingStudioScreen() => const DundaDeviceFramePreview(
-      title: '3. Now Playing FM Studio',
-      child: DundaNowPlayingStudioScreen(),
     );
 
 /// 4. Music Player (Track & Lyrics & MoMo Tip) Screen Preview
@@ -252,11 +237,7 @@ class DundaAllScreensGalleryPreview extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              previewVibePickerScreen(),
-              const SizedBox(width: 24),
               previewHomeScreen(),
-              const SizedBox(width: 24),
-              previewNowPlayingStudioScreen(),
               const SizedBox(width: 24),
               previewMusicPlayerScreen(),
               const SizedBox(width: 24),

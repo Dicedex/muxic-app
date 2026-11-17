@@ -157,7 +157,7 @@ class _DundaLoginScreenState extends State<DundaLoginScreen> {
                             Navigator.of(context).pop();
                           } else {
                             Navigator.of(context)
-                                .pushReplacementNamed('/onboarding');
+                                .pushReplacementNamed('/home');
                           }
                         },
                         behavior: HitTestBehavior.opaque,
@@ -207,21 +207,7 @@ class _DundaLoginScreenState extends State<DundaLoginScreen> {
                     ],
                   ),
 
-                  // Right Profile Avatar (`w-8 h-8 rounded-full bg-primary`)
-                  Container(
-                    width: 32, // w-8
-                    height: 32, // h-8
-                    decoration: const BoxDecoration(
-                      color: DundaColors.primary,
-                      shape: BoxShape.circle,
-                    ),
-                    alignment: Alignment.center,
-                    child: const Icon(
-                      Icons.person_rounded,
-                      size: 18,
-                      color: DundaColors.onPrimary,
-                    ),
-                  ),
+                  const SizedBox(width: 32),
                 ],
               ),
             ),
@@ -879,3 +865,4 @@ class _LoginGoogleLogoPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
+

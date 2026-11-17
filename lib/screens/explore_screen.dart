@@ -72,12 +72,9 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
   static const String _dundaLogoUrl =
       'https://lh3.googleusercontent.com/aida/ALJJyrDLff_A9eCZrCVifmM0GmNZ-VIIYY6p5EMnL-D4CvmskUf1c2HW_GCgUrTKFKI0PZS3Cjki_Sk3kLSvxHYSazhF7u6MpepGGYTcaHZvQ6yszGaS-JMlJrVUQmx3dVVWIUegmwMATSJ1XWdk7GffZd7qf4UrGQ-OiDdzFMbQZRdvZEpfrKVQUQJe8SeycE3ZHCRPZIiHJgSktzrwkWg8MvocC-uWKw7mk_Gym08chUbe';
 
-  static const String _profileAvatarUrl =
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuDcQEtsCU-nmtuPdz4mo08Z8FshkqMtIlvEaIcBB1-h95q6ezfQY3XCNZxU7JAj_dffVOEAY2hs1cRaJRvqPbWQmkY0jIafii2KnD-tovMhamFHbq5fsFY4Zwyy_IK7MRZEWJZwYA1SXyaHU9S8GqvTRtD9IVPpvEiixLHV4ZieMa1gqNvN5UvXeNnt2eZXudxL-_1N6j-Lvnv-Mt7ltBvxoeGc5eOKV-56Fj9lsy4';
-
   static const List<String> _filterPills = [
     'All',
-    'Zed Beats',
+    'Afrobeats',
     'Producers',
     'Campus Hits',
     'Lyrics',
@@ -86,9 +83,9 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
 
   static const List<String> _trendingTags = [
     '#YoMaps',
-    '#ZedHipHop2025',
+    '#GlobalHipHop2025',
     '#Chef187',
-    '#MwanaWakuChipata',
+    '#NewZedMusic',
     '#MoMoBeats',
   ];
 
@@ -150,7 +147,7 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
   static const List<_ChartTrackData> _copperbeltAnthemsTracks = [
     _ChartTrackData(
       rank: 1,
-      title: 'Kitwe Night Shift',
+      title: 'Night Shift',
       artist: 'Chanda Na Kay',
       rankDelta: 3,
       imageUrl:
@@ -195,7 +192,7 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
     ),
     _BeatmakerData(
       name: 'Kid Xoldier',
-      subtitle: 'Amapiano Zed',
+      subtitle: 'Amapiano Grooves',
       badgeBg: DundaColors.primaryContainer,
       badgeFg: DundaColors.onPrimaryContainer,
       badgeIcon: Icons.piano_rounded,
@@ -226,7 +223,7 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
     _GenreTileData(
       badgeText: 'Homegrown',
       badgeTextColor: DundaColors.primaryContainer,
-      title: 'Zed Beats & Kalindula',
+      title: 'Afrobeats & Kalindula',
       titleColor: DundaColors.onPrimaryContainer,
       gradientColors: [
         const Color(0xFF047857), // emerald-700
@@ -265,7 +262,7 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
     const _GenreTileData(
       badgeText: 'Bars & Rhymes',
       badgeTextColor: DundaColors.tertiaryFixed,
-      title: 'Zed Hip-Hop & Drill',
+      title: 'Hip-Hop & Drill',
       titleColor: DundaColors.onSurface,
       gradientColors: [
         Color(0xFF991B1B), // red-800
@@ -318,7 +315,7 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
     _GenreTileData(
       badgeText: 'Street Anthems',
       badgeTextColor: DundaColors.primary,
-      title: 'Copperbelt Bama Yubu',
+      title: 'Street Bama Yubu',
       titleColor: DundaColors.onSurface,
       gradientColors: [
         const Color(0xFF065F46), // emerald-800
@@ -553,57 +550,8 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
                     ),
                   ),
 
-                  // Right Actions: Offline Bolt + Profile Avatar
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      _ExploreHoverIconButton(
-                        icon: Icons.offline_bolt_outlined,
-                        size: 20,
-                        defaultColor: DundaColors.onSurfaceVariant,
-                        hoverColor: DundaColors.primary,
-                        onTap: () {
-                          Navigator.of(context)
-                              .pushReplacementNamed('/library');
-                        },
-                      ),
-                      const SizedBox(width: 8),
-                      GestureDetector(
-                        onTap: () {
-                          Navigator.of(context)
-                              .pushReplacementNamed('/profile');
-                        },
-                        child: Container(
-                          width: 32, // w-8
-                          height: 32, // h-8
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            boxShadow: [
-                              BoxShadow(
-                                color: const Color(0xFF00E676)
-                                    .withValues(alpha: 0.20),
-                                blurRadius: 12,
-                              ),
-                            ],
-                          ),
-                          child: ClipOval(
-                            child: Image.network(
-                              _profileAvatarUrl,
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) => Container(
-                                color: DundaColors.surfaceContainerHigh,
-                                child: const Icon(
-                                  Icons.person,
-                                  size: 18,
-                                  color: DundaColors.primary,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                  // Right Actions spacer
+                  const SizedBox(width: 32),
                 ],
               ),
             ),
@@ -641,7 +589,8 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
               AnimatedContainer(
                 duration: const Duration(milliseconds: 150),
                 height: 48,
-                padding: const EdgeInsets.symmetric(horizontal: 12), // px-space-md
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12), // px-space-md
                 decoration: BoxDecoration(
                   color: DundaColors.surfaceContainer,
                   borderRadius: BorderRadius.circular(9999),
@@ -876,37 +825,37 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
                         ),
                       ),
                       const SizedBox(width: 4), // gap-space-xs
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8, // px-2
-                        vertical: 2, // py-0.5
-                      ),
-                      decoration: BoxDecoration(
-                        color: DundaColors.primary.withValues(alpha: 0.10),
-                        borderRadius: BorderRadius.circular(9999),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            width: 6, // w-1.5
-                            height: 6, // h-1.5
-                            decoration: const BoxDecoration(
-                              color: DundaColors.primary,
-                              shape: BoxShape.circle,
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8, // px-2
+                          vertical: 2, // py-0.5
+                        ),
+                        decoration: BoxDecoration(
+                          color: DundaColors.primary.withValues(alpha: 0.10),
+                          borderRadius: BorderRadius.circular(9999),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 6, // w-1.5
+                              height: 6, // h-1.5
+                              decoration: const BoxDecoration(
+                                color: DundaColors.primary,
+                                shape: BoxShape.circle,
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: 4), // gap-1
-                          Text(
-                            '20m ago',
-                            style: DundaTypography.labelSm(
-                              color: DundaColors.primary,
-                              fontWeight: FontWeight.w600,
+                            const SizedBox(width: 4), // gap-1
+                            Text(
+                              '20m ago',
+                              style: DundaTypography.labelSm(
+                                color: DundaColors.primary,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
                     ],
                   ),
                 ),
@@ -932,14 +881,14 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
             ),
             child: Row(
               children: [
-                // Chart Card 1: Top 20 Zambia
+                // Chart Card 1: Top 20 Global
                 _buildRegionalChartCard(
                   glowColor: DundaColors.primary.withValues(alpha: 0.10),
-                  badgeText: '#1 ZED HEAT',
+                  badgeText: '#1 GLOBAL HEAT',
                   badgeBg: DundaColors.primaryContainer,
                   badgeFg: DundaColors.onPrimaryContainer,
-                  title: 'Top 20 Zambia',
-                  subtitle: 'Lusaka & National Airwaves',
+                  title: 'Top 20 Global',
+                  subtitle: 'Top Global Radio Hits',
                   playBtnBg: DundaColors.primaryContainer,
                   playBtnFg: DundaColors.onPrimaryContainer,
                   rank1Color: DundaColors.primary,
@@ -955,7 +904,7 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
                   badgeBg: DundaColors.secondary,
                   badgeFg: DundaColors.onSecondary,
                   title: 'Campus Hits',
-                  subtitle: 'UNZA, CBU & Apex Top 10',
+                  subtitle: 'Student Favorites Top 10',
                   playBtnBg: DundaColors.secondaryContainer,
                   playBtnFg: DundaColors.onSecondary,
                   rank1Color: DundaColors.secondary,
@@ -969,8 +918,8 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
                   badgeText: 'HEAVY BASS',
                   badgeBg: DundaColors.surfaceContainerHighest,
                   badgeFg: DundaColors.primary,
-                  title: 'Copperbelt Anthems',
-                  subtitle: 'Ndola, Kitwe & Mufulira Bangerz',
+                  title: 'Heavy Bass Anthems',
+                  subtitle: 'Non-Stop Street Hits',
                   playBtnBg: DundaColors.primaryContainer,
                   playBtnFg: DundaColors.onPrimaryContainer,
                   rank1Color: DundaColors.primary,
@@ -1285,7 +1234,7 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
                         ),
                       ),
                       Text(
-                        'The minds behind the Zambian signature sound',
+                        'The minds behind the signature sound',
                         style: DundaTypography.bodySm(
                           color: DundaColors.onSurfaceVariant,
                         ),
@@ -1425,7 +1374,7 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
                     ),
                     const SizedBox(height: 4), // mb-1
                     Text(
-                      "What's playing in Kabwata?",
+                      "What's playing near you?",
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: DundaTypography.titleSm(
@@ -1448,7 +1397,7 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
             PressableScaleButton(
               pressedScale: 0.95,
               onTap: () {
-                Navigator.of(context).pushNamed('/studio');
+                Navigator.of(context).pushNamed('/radio');
               },
               child: Container(
                 padding: const EdgeInsets.symmetric(
@@ -1965,8 +1914,7 @@ class _SearchFilterPillState extends State<_SearchFilterPill> {
                   : (_isHovered
                       ? DundaColors.onSurface
                       : DundaColors.onSurfaceVariant),
-              fontWeight:
-                  widget.isActive ? FontWeight.w700 : FontWeight.w600,
+              fontWeight: widget.isActive ? FontWeight.w700 : FontWeight.w600,
             ),
           ),
         ),

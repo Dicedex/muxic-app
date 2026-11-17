@@ -113,7 +113,7 @@ class _DundaSignupScreenState extends State<DundaSignupScreen> {
       final prefix = val.substring(0, 2);
       if (prefix == '97' || prefix == '77') {
         detected = const _DetectedCarrierInfo(
-          name: 'Airtel Zed',
+          name: 'Airtel',
           color: Color(0xFFFFB4AB),
         );
       } else if (prefix == '96' || prefix == '76') {
@@ -284,21 +284,7 @@ class _DundaSignupScreenState extends State<DundaSignupScreen> {
                     ],
                   ),
 
-                  // Right Profile Avatar (`w-8 h-8 rounded-full bg-primary`)
-                  Container(
-                    width: 32, // w-8
-                    height: 32, // h-8
-                    decoration: const BoxDecoration(
-                      color: DundaColors.primary,
-                      shape: BoxShape.circle,
-                    ),
-                    alignment: Alignment.center,
-                    child: const Icon(
-                      Icons.person_rounded,
-                      size: 18,
-                      color: DundaColors.onPrimary,
-                    ),
-                  ),
+                  const SizedBox(width: 32),
                 ],
               ),
             ),
@@ -340,7 +326,7 @@ class _DundaSignupScreenState extends State<DundaSignupScreen> {
                 const _SignupPulseDot(),
                 const SizedBox(width: 4), // gap-space-xs
                 Text(
-                  'ZED STREAM & LIVE FM',
+                  'GLOBAL STREAM & LIVE FM',
                   style: DundaTypography.labelSm(
                     color: DundaColors.primary,
                     letterSpacing: 0.05 * 10, // tracking-wider
@@ -365,7 +351,7 @@ class _DundaSignupScreenState extends State<DundaSignupScreen> {
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 280),
             child: Text(
-              'Join thousands of listeners streaming Zed beats and live FM with zero data stress.',
+              'Join thousands of listeners streaming global beats and live FM with zero data stress.',
               textAlign: TextAlign.center,
               style: DundaTypography.bodyMd(
                 color: DundaColors.onSurfaceVariant,

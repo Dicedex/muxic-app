@@ -322,7 +322,7 @@ class _DundaCommuteStep2ScreenState extends State<DundaCommuteStep2Screen>
                 borderRadius: BorderRadius.circular(9999),
               ),
               child: Text(
-                'Lusaka Transit Mode',
+                'Transit Mode',
                 style: DundaTypography.labelSm(
                   color: DundaColors.secondary,
                 ),
@@ -339,7 +339,7 @@ class _DundaCommuteStep2ScreenState extends State<DundaCommuteStep2Screen>
         ),
         const SizedBox(height: 4), // space-y-space-xs
         Text(
-          'Tune Dunda for smooth commutes through bumper-to-bumper Cairo Road traffic, network deadzones, and low-data transit runs.',
+          'Tune Dunda for smooth rides through heavy traffic, weak signal areas, and low-data trips.',
           style: DundaTypography.bodyMd(
             color: DundaColors.onSurfaceVariant,
           ),
@@ -1030,7 +1030,7 @@ class _DundaCommuteStep2ScreenState extends State<DundaCommuteStep2Screen>
                         children: [
                           const TextSpan(text: 'Auto-saves the daily '),
                           TextSpan(
-                            text: 'Top 20 Zambian Commute Hits',
+                            text: 'Top 20 Commute Hits',
                             style: DundaTypography.bodySm(
                               color: DundaColors.onSurface,
                             ).copyWith(fontWeight: FontWeight.w500),
@@ -1077,7 +1077,7 @@ class _DundaCommuteStep2ScreenState extends State<DundaCommuteStep2Screen>
                             'Works without eating your extra airtime on ',
                       ),
                       TextSpan(
-                        text: 'Airtel Zambia',
+                        text: 'Airtel',
                         style: DundaTypography.bodySm(
                           color: DundaColors.onSurface,
                         ).copyWith(

@@ -51,9 +51,6 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
   static const String _brandLogoUrl =
       'https://lh3.googleusercontent.com/aida/ALJJyrDLff_A9eCZrCVifmM0GmNZ-VIIYY6p5EMnL-D4CvmskUf1c2HW_GCgUrTKFKI0PZS3Cjki_Sk3kLSvxHYSazhF7u6MpepGGYTcaHZvQ6yszGaS-JMlJrVUQmx3dVVWIUegmwMATSJ1XWdk7GffZd7qf4UrGQ-OiDdzFMbQZRdvZEpfrKVQUQJe8SeycE3ZHCRPZIiHJgSktzrwkWg8MvocC-uWKw7mk_Gym08chUbe';
 
-  static const String _headerAvatarUrl =
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuDcQEtsCU-nmtuPdz4mo08Z8FshkqMtIlvEaIcBB1-h95q6ezfQY3XCNZxU7JAj_dffVOEAY2hs1cRaJRvqPbWQmkY0jIafii2KnD-tovMhamFHbq5fsFY4Zwyy_IK7MRZEWJZwYA1SXyaHU9S8GqvTRtD9IVPpvEiixLHV4ZieMa1gqNvN5UvXeNnt2eZXudxL-_1N6j-Lvnv-Mt7ltBvxoeGc5eOKV-56Fj9lsy4';
-
   static const String _chilesheProfilePortraitUrl =
       'https://lh3.googleusercontent.com/aida-public/AB6AXuDnBD6U2uTso7WUb9yQj9yWAHYJ2UvsRwWECzwoxzkaLEHi4oohQn5zlr8KoXm8w-NgJOnAFJl_yS5uLR4LdDjhcjK6hEa-ml9J2fCvZXvK6a03Qm34U8gBkgLU1aLpOJ_waN8R_eMBgo-zEyKo5GIKJtHo5qQfX3KMwWjTLJf-oeTi2p0Nhp59PST8mjxKcPA-r0Thwk0MUYlCb0WwcmWI5P6__oNRwmNCYkxXpDE';
 
@@ -215,47 +212,8 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
                     ),
                   ),
 
-                  // Right: Data Saver Mode + Profile Avatar
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      _ProfileHoverIconButton(
-                        icon: Icons.offline_bolt_outlined,
-                        size: 20,
-                        defaultColor: DundaColors.onSurfaceVariant,
-                        hoverColor: DundaColors.primary,
-                        onTap: () {},
-                      ),
-                      const SizedBox(width: 4), // ml-space-xs
-                      Container(
-                        width: 32, // w-8
-                        height: 32, // h-8
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: const Color(0xFF00E676)
-                                  .withValues(alpha: 0.20),
-                              blurRadius: 12,
-                            ),
-                          ],
-                        ),
-                        clipBehavior: Clip.antiAlias,
-                        child: Image.network(
-                          _headerAvatarUrl,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => Container(
-                            color: DundaColors.surfaceContainerHigh,
-                            child: const Icon(
-                              Icons.person,
-                              size: 18,
-                              color: DundaColors.primary,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                  // Right spacer
+                  const SizedBox(width: 32),
                 ],
               ),
             ),
@@ -408,7 +366,7 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
                             ],
                           ),
                           Text(
-                            '@chileshe_zed',
+                            '@chileshe_beats',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: DundaTypography.bodySm(
@@ -1255,7 +1213,7 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
               _buildPassPerkRow(
                 icon: Icons.check_rounded,
                 iconColor: DundaColors.onSurfaceVariant,
-                text: '48-hour early exclusive access to local Zambian drops',
+                text: '48-hour early exclusive access to new drops',
               ),
               const SizedBox(height: 12), // mt-space-md
               MouseRegion(
@@ -1985,7 +1943,7 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
               const _ProfileSettingTile(
                 icon: Icons.bluetooth_audio_rounded,
                 title: 'Speaker & Car Radio',
-                subtitle: 'Copperbelt Minibus Transmitter (88.5 MHz) Paired',
+                subtitle: 'Car & Bus Radio (88.5 FM) Paired',
               ),
               const _ProfileSettingTile(
                 icon: Icons.sd_card_outlined,
@@ -2058,7 +2016,7 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
                     const SizedBox(width: 8), // gap-2
                     Flexible(
                       child: Text(
-                        'Log Out of @chileshe_zed',
+                        'Log Out of @chileshe_beats',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: DundaTypography.labelMd(

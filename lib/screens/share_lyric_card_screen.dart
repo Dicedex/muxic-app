@@ -1447,7 +1447,7 @@ class _DundaShareLyricCardScreenState extends State<DundaShareLyricCardScreen>
               Expanded(
                 child: _buildThemePresetCard(
                   id: 'sunset',
-                  title: 'Lusaka Sunset',
+                  title: 'Golden Sunset',
                   subtitle: 'Amber & Dusk',
                   swatchColors: const [
                     Color(0xFFFD6C00),
@@ -1460,7 +1460,7 @@ class _DundaShareLyricCardScreenState extends State<DundaShareLyricCardScreen>
               Expanded(
                 child: _buildThemePresetCard(
                   id: 'emerald',
-                  title: 'Copperbelt Neon',
+                  title: 'Emerald Neon',
                   subtitle: 'Obsidian & Glow',
                   swatchColors: const [
                     Color(0xFF00E676),
@@ -1478,7 +1478,7 @@ class _DundaShareLyricCardScreenState extends State<DundaShareLyricCardScreen>
                 child: _buildThemePresetCard(
                   id: 'chitenge',
                   title: 'Chitenge Flow',
-                  subtitle: 'Zambian Geometric',
+                  subtitle: 'Geometric Pulse',
                   swatchColors: const [
                     Color(0xFFFFB692),
                     Color(0xFF562000),

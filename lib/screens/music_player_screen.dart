@@ -21,9 +21,6 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen>
   static const String _dundaLogoUrl =
       'https://lh3.googleusercontent.com/aida/ALJJyrDLff_A9eCZrCVifmM0GmNZ-VIIYY6p5EMnL-D4CvmskUf1c2HW_GCgUrTKFKI0PZS3Cjki_Sk3kLSvxHYSazhF7u6MpepGGYTcaHZvQ6yszGaS-JMlJrVUQmx3dVVWIUegmwMATSJ1XWdk7GffZd7qf4UrGQ-OiDdzFMbQZRdvZEpfrKVQUQJe8SeycE3ZHCRPZIiHJgSktzrwkWg8MvocC-uWKw7mk_Gym08chUbe';
 
-  static const String _profileAvatarUrl =
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuDcQEtsCU-nmtuPdz4mo08Z8FshkqMtIlvEaIcBB1-h95q6ezfQY3XCNZxU7JAj_dffVOEAY2hs1cRaJRvqPbWQmkY0jIafii2KnD-tovMhamFHbq5fsFY4Zwyy_IK7MRZEWJZwYA1SXyaHU9S8GqvTRtD9IVPpvEiixLHV4ZieMa1gqNvN5UvXeNnt2eZXudxL-_1N6j-Lvnv-Mt7ltBvxoeGc5eOKV-56Fj9lsy4';
-
   static const String _albumCoverUrl =
       'https://lh3.googleusercontent.com/aida-public/AB6AXuDKvyuDvDGDlz7jNt2wDdn-A4Fl9f0lrLxJkvO3yizEc6BoxnX1KJOsZNgPxdr0sQK5nlv7cYmkc8n1RxU6qr0MQ5RHZr4RHDFC13pgM1aN_gMInCMbv_e-fv44nZPRWKIHW0o7ZN_cVpxsgByndyFhXKbVksxNJ9okiF3SP9thBlIqAKjwIYH1upUv8eWJUrBHZnWVaAGXQJ8wb_MmAiuQWFU4g2D8OtjMg5fQwFg';
 
@@ -294,27 +291,6 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen>
                         size: 22,
                         onTap: () {},
                       ),
-                      const SizedBox(width: 4),
-                      Container(
-                        width: 32, // w-8
-                        height: 32, // h-8
-                        decoration: const BoxDecoration(
-                          shape: BoxShape.circle,
-                        ),
-                        clipBehavior: Clip.antiAlias,
-                        child: Image.network(
-                          _profileAvatarUrl,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => Container(
-                            color: DundaColors.surfaceContainerHigh,
-                            child: const Icon(
-                              Icons.person,
-                              size: 18,
-                              color: DundaColors.primary,
-                            ),
-                          ),
-                        ),
-                      ),
                     ],
                   ),
                 ],
@@ -387,7 +363,7 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen>
                   ],
                 ),
                 Text(
-                  'Zed Beats Chart #1',
+                  'Global Beats Chart #1',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
@@ -408,7 +384,7 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen>
               // Output Switcher (#outputSwitcher)
               _ActiveColorPillButton(
                 onTap: () {
-                  Navigator.of(context).pushNamed('/studio');
+                  Navigator.of(context).pushNamed('/radio-station');
                 },
                 child: Row(
                   mainAxisSize: MainAxisSize.min,

@@ -83,7 +83,7 @@ class DundaStateController extends ChangeNotifier {
       shortMiniPlayerTitle: 'Yo Maps - Aweah',
       artist: 'Yo Maps',
       producerCredit: 'Prod. by Mr Stash (Kalandanya Music)',
-      genreStationSubtitle: 'Afro-Pop • Copperbelt Radio FM',
+      genreStationSubtitle: 'Afro-Pop • Live Radio FM',
       artworkUrl:
           'https://lh3.googleusercontent.com/aida-public/AB6AXuBaYj_aFRVmBoB7L7ojK84WxiQtf0Skk3gwcin4HT76PmwVZBfR31BGzpNCoQVil1p-H7Gos60ZKjZx3l_H-rbSkK4oITQjejPfQ1hwQdIAFePGeVcmnkBVUrMRuN6DTtvVomIPM4W-Wv4nFEIZxYWtYCBeco3ek3ppHjYPT198mxRVvU00Pco19yfBWV7DN0ECAwSJ4_6ixsB5ak-uEXm5LcMXRY3xxI10K-4ucM0',
       durationSeconds: 222, // 03:42
@@ -94,7 +94,7 @@ class DundaStateController extends ChangeNotifier {
       shortMiniPlayerTitle: 'Dizmo ft. Jae Cash - Fwedede',
       artist: 'Dizmo ft. Jae Cash',
       producerCredit: 'Prod. by Miles (XYZ Vault)',
-      genreStationSubtitle: 'Zed Hip-Hop • Lusaka Urban Grid',
+      genreStationSubtitle: 'Global Hip-Hop • Live Mix',
       artworkUrl:
           'https://lh3.googleusercontent.com/aida-public/AB6AXuDwN__A6qe8rBHSg7DqWnoxJGWoAz3-Pqct9pyigqsVWOwiE5a_0alAPprwZH8-32vOxFJm2-MnZ2TDPayxp9AzkmhgiOSJQv_F7VvAkrDM7LW_uH0b-Yy8tug9jECdQoz6lafh6mSPKE3_8JPbR9mAPFivKHHTcR6fJ0ylFZd0yHarMoiCLL7NxgIT-gh03Rj_rjQIjz758E_YgOoboUc5PdnpzNYfLl8JeAeZXrY',
       durationSeconds: 204, // 03:24
@@ -105,7 +105,7 @@ class DundaStateController extends ChangeNotifier {
       shortMiniPlayerTitle: 'Chef 187 - Petticoat',
       artist: 'Chef 187',
       producerCredit: 'Prod. by Tonny Breezy',
-      genreStationSubtitle: 'Copperbelt Rap • 98.9 FM Live',
+      genreStationSubtitle: 'Rap • 98.9 FM Live',
       artworkUrl:
           'https://lh3.googleusercontent.com/aida-public/AB6AXuBaYj_aFRVmBoB7L7ojK84WxiQtf0Skk3gwcin4HT76PmwVZBfR31BGzpNCoQVil1p-H7Gos60ZKjZx3l_H-rbSkK4oITQjejPfQ1hwQdIAFePGeVcmnkBVUrMRuN6DTtvVomIPM4W-Wv4nFEIZxYWtYCBeco3ek3ppHjYPT198mxRVvU00Pco19yfBWV7DN0ECAwSJ4_6ixsB5ak-uEXm5LcMXRY3xxI10K-4ucM0',
       durationSeconds: 238, // 03:58
@@ -116,7 +116,7 @@ class DundaStateController extends ChangeNotifier {
       shortMiniPlayerTitle: 'Yo Maps - Komando',
       artist: 'Yo Maps',
       producerCredit: 'Prod. by Maps Beats & C-Mark',
-      genreStationSubtitle: 'Zed Afro-Soul • Deluxe Live',
+      genreStationSubtitle: 'Afro-Soul • Deluxe Live',
       artworkUrl:
           'https://lh3.googleusercontent.com/aida-public/AB6AXuBaYj_aFRVmBoB7L7ojK84WxiQtf0Skk3gwcin4HT76PmwVZBfR31BGzpNCoQVil1p-H7Gos60ZKjZx3l_H-rbSkK4oITQjejPfQ1hwQdIAFePGeVcmnkBVUrMRuN6DTtvVomIPM4W-Wv4nFEIZxYWtYCBeco3ek3ppHjYPT198mxRVvU00Pco19yfBWV7DN0ECAwSJ4_6ixsB5ak-uEXm5LcMXRY3xxI10K-4ucM0',
       durationSeconds: 238, // 03:58
@@ -127,7 +127,7 @@ class DundaStateController extends ChangeNotifier {
       shortMiniPlayerTitle: 'Yo Maps - Try Again',
       artist: 'Yo Maps ft. Abel Chungu',
       producerCredit: 'Prod. by Maps Beats',
-      genreStationSubtitle: 'Gospel & Soul Uplift • Lusaka',
+      genreStationSubtitle: 'Gospel & Soul Uplift',
       artworkUrl:
           'https://lh3.googleusercontent.com/aida-public/AB6AXuBaYj_aFRVmBoB7L7ojK84WxiQtf0Skk3gwcin4HT76PmwVZBfR31BGzpNCoQVil1p-H7Gos60ZKjZx3l_H-rbSkK4oITQjejPfQ1hwQdIAFePGeVcmnkBVUrMRuN6DTtvVomIPM4W-Wv4nFEIZxYWtYCBeco3ek3ppHjYPT198mxRVvU00Pco19yfBWV7DN0ECAwSJ4_6ixsB5ak-uEXm5LcMXRY3xxI10K-4ucM0',
       durationSeconds: 252, // 04:12
@@ -138,7 +138,7 @@ class DundaStateController extends ChangeNotifier {
       shortMiniPlayerTitle: 'Yo Maps - So Chabe',
       artist: 'Yo Maps',
       producerCredit: 'Prod. by Mr Stash',
-      genreStationSubtitle: 'Zed Beats & Kalindula • Top 20',
+      genreStationSubtitle: 'Afrobeats & Kalindula • Top 20',
       artworkUrl:
           'https://lh3.googleusercontent.com/aida-public/AB6AXuBaYj_aFRVmBoB7L7ojK84WxiQtf0Skk3gwcin4HT76PmwVZBfR31BGzpNCoQVil1p-H7Gos60ZKjZx3l_H-rbSkK4oITQjejPfQ1hwQdIAFePGeVcmnkBVUrMRuN6DTtvVomIPM4W-Wv4nFEIZxYWtYCBeco3ek3ppHjYPT198mxRVvU00Pco19yfBWV7DN0ECAwSJ4_6ixsB5ak-uEXm5LcMXRY3xxI10K-4ucM0',
       durationSeconds: 208, // 03:28

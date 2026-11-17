@@ -59,28 +59,28 @@ class _DundaVibeStep3ScreenState extends State<DundaVibeStep3Screen> {
       id: 'flava',
       name: 'Flava FM',
       frequency: '87.7',
-      subtitle: 'Kitwe • Copperbelt • Urban Youth Hits',
+      subtitle: 'Urban Youth Hits',
       icon: Icons.radio_rounded,
     ),
     _Step3StationModel(
       id: 'phoenix',
       name: 'Phoenix FM',
       frequency: '89.5',
-      subtitle: 'Lusaka • News, Talk • Live Call-In',
+      subtitle: 'News, Talk • Live Call-In',
       icon: Icons.sensors_rounded,
     ),
     _Step3StationModel(
       id: 'qfm',
       name: 'Q-FM',
       frequency: '89.1',
-      subtitle: 'Lusaka • Top 40 African Urban Rhythm',
+      subtitle: 'Top 40 African Urban Rhythm',
       icon: Icons.cloud_upload_outlined,
     ),
     _Step3StationModel(
       id: 'hotfm',
       name: 'Hot FM',
       frequency: '87.7',
-      subtitle: 'Nationwide • Lusaka Morning Drive',
+      subtitle: 'Nationwide • Morning Drive',
       icon: Icons.podcasts_rounded,
     ),
   ];
@@ -89,13 +89,13 @@ class _DundaVibeStep3ScreenState extends State<DundaVibeStep3Screen> {
   void initState() {
     super.initState();
     _genres = [
-      _Step3GenreChipModel(label: 'Zed Beats / Kalindula', isSelected: true),
+      _Step3GenreChipModel(label: 'Afrobeats / Kalindula', isSelected: true),
       _Step3GenreChipModel(label: 'Amapiano Log Drum', isSelected: true),
-      _Step3GenreChipModel(label: 'Copperbelt Hip-Hop', isSelected: true),
+      _Step3GenreChipModel(label: 'Street Hip-Hop', isSelected: true),
       _Step3GenreChipModel(label: 'Afrobeats Global', isSelected: false),
       _Step3GenreChipModel(label: 'Gospel & Uplift', isSelected: false),
       _Step3GenreChipModel(label: 'R&B Smooth', isSelected: false),
-      _Step3GenreChipModel(label: 'Dancehall / Zed Reggae', isSelected: false),
+      _Step3GenreChipModel(label: 'Dancehall / Reggae', isSelected: false),
     ];
 
     _artists = [
@@ -389,7 +389,7 @@ class _DundaVibeStep3ScreenState extends State<DundaVibeStep3Screen> {
           children: [
             Expanded(
               child: Text(
-                'Top Zambian & African Genres',
+                'Top Global & African Genres',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: DundaTypography.headlineMd(
@@ -1009,7 +1009,7 @@ class _DundaVibeStep3ScreenState extends State<DundaVibeStep3Screen> {
                   children: [
                     const TextSpan(text: 'Builds your '),
                     TextSpan(
-                      text: '“Lusaka Commute Mix”',
+                      text: '“Daily Commute Mix”',
                       style: DundaTypography.bodySm(
                         color: DundaColors.onSurface,
                       ).copyWith(fontWeight: FontWeight.w500),

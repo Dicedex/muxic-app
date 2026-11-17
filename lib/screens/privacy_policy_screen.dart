@@ -321,7 +321,7 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
                     ),
                     const SizedBox(width: 4), // gap-space-xs
                     Text(
-                      'ZAMBIA DATA PROTECTION',
+                      'GLOBAL DATA PROTECTION',
                       style: DundaTypography.labelSm(
                         color: DundaColors.primary,
                         letterSpacing: 0.05 * 10,
@@ -342,7 +342,7 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
                   ),
                   const SizedBox(width: 4), // gap-space-xs
                   Text(
-                    'Lusaka, ZM',
+                    'Privacy & Safety',
                     style: DundaTypography.labelMd(
                       color: DundaColors.onSurfaceVariant,
                     ),
@@ -362,7 +362,7 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
           ),
           const SizedBox(height: 2), // mt-0.5
           Text(
-            'How we keep your personal info, saved songs, and Mobile Money details safe when you use Dunda in Zambia.',
+            'How we keep your personal info, saved songs, and payment details safe when you use Dunda.',
             style: DundaTypography.bodySm(
               color: DundaColors.onSurfaceVariant,
             ),
@@ -392,7 +392,7 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
               icon: Icons.shield_outlined,
               iconColor: DundaColors.secondary,
               prefix: 'Ver: ',
-              value: 'v2.4 (Lusaka)',
+              value: 'v2.4',
             ),
             const SizedBox(width: 4), // gap-space-xs
             _buildMetaPill(
@@ -697,8 +697,8 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
           _buildAccordionCard(
             index: 0,
             number: '01',
-            title: 'Zambia Privacy Rules',
-            subtitle: 'Zambia Data Protection Act',
+            title: 'Global Privacy Rules',
+            subtitle: 'International Data Protection',
             body: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -710,11 +710,11 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
                     children: [
                       const TextSpan(
                         text:
-                            'Dunda follows the laws of Zambia, including the ',
+                            'Dunda follows international data protection laws, including ',
                       ),
                       TextSpan(
                         text:
-                            'Data Protection Act No. 3 of 2021 of the Laws of Zambia',
+                            'applicable Data Protection & Privacy Regulations',
                         style: DundaTypography.bodyMd(
                           color: DundaColors.onSurface,
                         ).copyWith(
@@ -728,7 +728,7 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
                       ),
                       TextSpan(
                         text:
-                            'Zambia Information and Communications Technology Authority (ZICTA)',
+                            'relevant Communications & Privacy Authorities',
                         style: DundaTypography.bodyMd(
                           color: DundaColors.onSurface,
                         ).copyWith(
@@ -905,12 +905,12 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
             index: 3,
             number: '04',
             title: 'Mobile Money & Data-Free Rules',
-            subtitle: 'MTN, Airtel & Bank of Zambia Rules',
+            subtitle: 'Mobile Money & Card Payment Rules',
             body: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'When you buy a daily or weekly pass using MTN Mobile Money, Airtel Money, or Zamtel, your payment goes safely through approved Bank of Zambia payment partners.',
+                  'When you buy a daily or weekly pass using mobile money or card, your payment goes safely through approved payment partners.',
                   style: DundaTypography.bodyMd(
                     color: DundaColors.onSurfaceVariant,
                   ).copyWith(fontSize: 13, height: 1.625),
@@ -925,7 +925,7 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
                       const TextSpan(text: 'Under '),
                       TextSpan(
                         text:
-                            'Bank of Zambia Anti-Money Laundering & Counter-Terrorist Financing directives',
+                            'international Anti-Money Laundering & Counter-Terrorist Financing directives',
                         style: DundaTypography.bodyMd(
                           color: DundaColors.onSurface,
                         ).copyWith(
@@ -983,7 +983,7 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'Under Zambia\'s Data Protection Act, you are always in control of your personal info:',
+                  'Under global data protection standards, you are always in control of your personal info:',
                   style: DundaTypography.bodyMd(
                     color: DundaColors.onSurfaceVariant,
                   ).copyWith(fontSize: 13, height: 1.625),
@@ -1015,7 +1015,7 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
                   actionColor: DundaColors.secondary,
                   onTap: () => _showStatutoryDialog(
                     'Office of the Data Protection Commissioner',
-                    'Filing channel: Office of the Data Protection Commissioner (ODPC Zambia) • Reg: ODPC ZM/2024/0981.',
+                    'Filing channel: Dunda Privacy & Data Protection Office • Reg: DP-GLOBAL-2024/0981.',
                   ),
                 ),
               ],
@@ -1293,7 +1293,7 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
                       const SizedBox(width: 4), // gap-space-xs
                       Expanded(
                         child: Text(
-                          'Stand 4421, Great East Road, Rhodes Park, Lusaka, Zambia',
+                          'Dunda Privacy Desk',
                           style: DundaTypography.bodySm(
                             color: DundaColors.onSurfaceVariant,
                           ).copyWith(
@@ -1511,7 +1511,7 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
             onTapCancel: () => setState(() => _isRequestPurgePressed = false),
             onTap: () => _showStatutoryDialog(
               'Delete My Account & Saved Songs',
-              'This will permanently delete your @chileshe_zed account and remove all saved offline songs.',
+              'This will permanently delete your @chileshe_beats account and remove all saved offline songs.',
             ),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 150),
@@ -1594,7 +1594,7 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
           ),
           const SizedBox(height: 6), // gap-1.5
           Text(
-            'REPUBLIC OF ZAMBIA • MINISTRY OF TECHNOLOGY & SCIENCE',
+            'DUNDA GLOBAL • PRIVACY & COMPLIANCE',
             textAlign: TextAlign.center,
             style: DundaTypography.labelSm(
               color: DundaColors.onSurfaceVariant,

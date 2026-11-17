@@ -10,9 +10,10 @@ import 'screens/home_screen.dart';
 import 'screens/library_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/music_player_screen.dart';
-import 'screens/now_playing_studio_screen.dart';
 import 'screens/privacy_policy_screen.dart';
 import 'screens/profile_screen.dart';
+import 'screens/radio_screen.dart';
+import 'screens/radio_station_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/share_lyric_card_screen.dart';
 import 'screens/signup_screen.dart';
@@ -65,25 +66,11 @@ class _DundaPreviewAppState extends State<DundaPreviewApp> {
 
   static final List<_PreviewScreenConfig> _screens = [
     _PreviewScreenConfig(
-      id: 'onboarding',
-      label: '1. Vibe Picker',
-      route: '/onboarding',
-      icon: Icons.auto_awesome_rounded,
-      builder: (_) => const DundaVibePickerScreen(),
-    ),
-    _PreviewScreenConfig(
       id: 'home',
       label: '2. Home',
       route: '/home',
       icon: Icons.radio_outlined,
       builder: (_) => const DundaHomeScreen(),
-    ),
-    _PreviewScreenConfig(
-      id: 'studio',
-      label: '3. FM Studio',
-      route: '/studio',
-      icon: Icons.cell_tower_rounded,
-      builder: (_) => const DundaNowPlayingStudioScreen(),
     ),
     _PreviewScreenConfig(
       id: 'player',
@@ -190,6 +177,20 @@ class _DundaPreviewAppState extends State<DundaPreviewApp> {
       icon: Icons.verified_user_outlined,
       builder: (_) => const DundaVerifyOtpScreen(),
     ),
+    _PreviewScreenConfig(
+      id: 'radio',
+      label: '19. Radio Hub',
+      route: '/radio',
+      icon: Icons.radio_rounded,
+      builder: (_) => const DundaRadioScreen(),
+    ),
+    _PreviewScreenConfig(
+      id: 'radio_station',
+      label: '20. Radio Station',
+      route: '/radio-station',
+      icon: Icons.cell_tower_rounded,
+      builder: (_) => const DundaRadioStationScreen(),
+    ),
   ];
 
   void _selectPrevScreen() {
@@ -238,8 +239,6 @@ class _DundaPreviewAppState extends State<DundaPreviewApp> {
                               builder: _screens[_selectedIndex].builder,
                             ),
                           routes: {
-                            '/onboarding': (_) =>
-                                const DundaVibePickerScreen(),
                             '/home': (_) => const DundaHomeScreen(),
                             '/explore': (_) => const DundaExploreScreen(),
                             '/library': (_) => const DundaLibraryScreen(),
@@ -262,8 +261,9 @@ class _DundaPreviewAppState extends State<DundaPreviewApp> {
                                 const DundaCommuteStep2Screen(),
                             '/onboarding-step3': (_) =>
                                 const DundaVibeStep3Screen(),
-                            '/studio': (_) =>
-                                const DundaNowPlayingStudioScreen(),
+                            '/radio': (_) => const DundaRadioScreen(),
+                            '/radio-station': (_) =>
+                                const DundaRadioStationScreen(),
                             '/player': (_) => const DundaMusicPlayerScreen(),
                           },
                           ),

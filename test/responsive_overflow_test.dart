@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:muxic_app/main.dart';
 import 'package:muxic_app/screens/artist_profile_screen.dart';
 import 'package:muxic_app/screens/commute_step2_screen.dart';
 import 'package:muxic_app/screens/explore_screen.dart';
@@ -9,9 +8,10 @@ import 'package:muxic_app/screens/home_screen.dart';
 import 'package:muxic_app/screens/library_screen.dart';
 import 'package:muxic_app/screens/login_screen.dart';
 import 'package:muxic_app/screens/music_player_screen.dart';
-import 'package:muxic_app/screens/now_playing_studio_screen.dart';
 import 'package:muxic_app/screens/privacy_policy_screen.dart';
 import 'package:muxic_app/screens/profile_screen.dart';
+import 'package:muxic_app/screens/radio_screen.dart';
+import 'package:muxic_app/screens/radio_station_screen.dart';
 import 'package:muxic_app/screens/settings_screen.dart';
 import 'package:muxic_app/screens/share_lyric_card_screen.dart';
 import 'package:muxic_app/screens/signup_screen.dart';
@@ -23,9 +23,7 @@ import 'package:muxic_app/widgets/dunda_motion.dart';
 
 void main() {
   final screens = <String, Widget Function()>{
-    '1. VibePicker': () => const DundaVibePickerScreen(),
     '2. Home': () => const DundaHomeScreen(),
-    '3. Studio': () => const DundaNowPlayingStudioScreen(),
     '4. MusicPlayer': () => const DundaMusicPlayerScreen(),
     '5. Explore': () => const DundaExploreScreen(),
     '6. Library': () => const DundaLibraryScreen(),
@@ -41,6 +39,8 @@ void main() {
     '16. CommuteStep2': () => const DundaCommuteStep2Screen(),
     '17. SoundscapeStep1': () => const DundaSoundscapeStep1Screen(),
     '18. VerifyOtp': () => const DundaVerifyOtpScreen(),
+    '19. Radio': () => const DundaRadioScreen(),
+    '20. Radio Station': () => const DundaRadioStationScreen(),
   };
 
   final viewports = <String, Size>{
