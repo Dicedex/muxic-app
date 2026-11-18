@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import '../main.dart';
@@ -23,13 +22,69 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
   Timer? _radioRotateTimer;
   int _radioRotateIndex = 0;
 
+  late final PageController _heroPageController;
+  Timer? _heroAutoScrollTimer;
+  int _heroBannerIndex = 0;
+
+  static const List<({
+    String badgeText,
+    IconData badgeIcon,
+    String title,
+    String subtitle,
+    String imageUrl,
+    String route,
+  })> _heroBanners = [
+    (
+      badgeText: 'NEW DROP',
+      badgeIcon: Icons.local_fire_department_rounded,
+      title: 'Try Again (Deluxe)',
+      subtitle: 'Yo Maps • Album • 14 Tracks',
+      imageUrl:
+          'https://lh3.googleusercontent.com/aida-public/AB6AXuBKhbWAT3V-SxEd5-GkbUPrmXaQWMC5PxnYUC7WW2RzWEWASdu-eubP0iqdtZVDuYwFUANgnxVsFH0LvXFKSbQpAo6lvOxuz94pjTvvn35CBe57NnGJRTXy8UYJ0_qJwq8JF8LHUv2urtRIaoIei_REc3mDUvQEoQ8dUT9890Z6IRWV_1OlXJt4PgATmOEPSPP0jmGn1Nm0XGvUUWgEtXYN8sJFMklh9fGjhVrAhnM',
+      route: '/player',
+    ),
+    (
+      badgeText: 'DJ MIX',
+      badgeIcon: Icons.graphic_eq_rounded,
+      title: 'Friday Night Heat',
+      subtitle: 'Mixed by DJ Black • 48 mins non-stop',
+      imageUrl:
+          'https://lh3.googleusercontent.com/aida-public/AB6AXuBV98G6IxOLeinrEFIy3ei97MdKD_K2cnJNNs42FgNRDQfaq3KCinc71KbniAruW0DkPVUAymb4w4enksJUdkuOE3VytX19SZSgwwIUTQcs6wzszENNP1Z5OJMAqwgHEBlUNuuVJd1x2R9Tv93KE8aQjHEwAqQwjSA3rXaSM6JBgP_PBD5OSKcv2BXGoVd71k6GlkLWd6hxgDXGl4WWT0-oA8HQ4pUER5tDV0AaJKQ',
+      route: '/player',
+    ),
+    (
+      badgeText: 'PODCAST',
+      badgeIcon: Icons.podcasts_rounded,
+      title: 'Tech Pulse Africa',
+      subtitle: 'New episode • FinTech & Creator Economy',
+      imageUrl:
+          'https://lh3.googleusercontent.com/aida-public/AB6AXuAGLbYaaX0YEKhQBhWZl3vcGIhN44qntyk79lZBqAg1_Q7lsEglkHH1x90PDwsWG9l2uPG8EsimNUYCB9Nvna1vYjEf68Q8IweWOJjc8hJyJQgpAFKWQVWcrHpeGru2RCztJkVsNRkMTbCgTZnI0Atrqllre6TYYzd-v7kcI53j3gIWS-xVuw-VaXSZfr4ubP1m-R7Wtd328q-UiFzN9imy-b6uJKSYmqTGzb4kdck',
+      route: '/podcast',
+    ),
+  ];
+
   @override
   void initState() {
     super.initState();
+    _heroPageController = PageController(viewportFraction: 0.92);
     _appState.addListener(_onGlobalStateChanged);
     _radioAudio.addListener(_onGlobalStateChanged);
     _ensureRadioRotationTimer();
+    _startHeroAutoScroll();
     _loadLiveRadioStations();
+  }
+
+  void _startHeroAutoScroll() {
+    _heroAutoScrollTimer?.cancel();
+    _heroAutoScrollTimer = Timer.periodic(const Duration(seconds: 5), (_) {
+      if (!mounted || !_heroPageController.hasClients) return;
+      final next = (_heroBannerIndex + 1) % _heroBanners.length;
+      _heroPageController.animateToPage(
+        next,
+        duration: const Duration(milliseconds: 450),
+        curve: Curves.easeOutCubic,
+      );
+    });
   }
 
   void _ensureRadioRotationTimer() {
@@ -38,8 +93,7 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
       if (!mounted || _liveRadioStations.isEmpty) return;
       if (_radioAudio.state.currentStation != null) return;
       setState(() {
-        _radioRotateIndex =
-            (_radioRotateIndex + 1) % _liveRadioStations.length;
+        _radioRotateIndex = (_radioRotateIndex + 1) % _liveRadioStations.length;
       });
     });
   }
@@ -59,6 +113,8 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
 
   @override
   void dispose() {
+    _heroAutoScrollTimer?.cancel();
+    _heroPageController.dispose();
     _radioRotateTimer?.cancel();
     _appState.removeListener(_onGlobalStateChanged);
     _radioAudio.removeListener(_onGlobalStateChanged);
@@ -303,10 +359,6 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
                   const SizedBox(
                       height: 24), // space-y-space-xl (1.5rem = 24px)
 
-                  // Section 1: Quick Mood & Vibe Pills
-                  _buildQuickMoodVibePillsSection(),
-                  const SizedBox(height: 24),
-
                   // Section 2: Featured Hero Carousel
                   _buildFeaturedHeroCarouselSection(context),
                   const SizedBox(height: 24),
@@ -546,8 +598,7 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
                         final isPlaying =
                             _radioAudio.state.currentStation != null &&
                                 _radioAudio.state.isPlaying;
-                        final freqLabel =
-                            activeStation?.frequency ?? 'LIVE FM';
+                        final freqLabel = activeStation?.frequency ?? 'LIVE FM';
                         final titleLabel = activeStation != null
                             ? '${activeStation.name} • ${activeStation.subtitle}'
                             : 'Live Radio • Tap to tune in';
@@ -761,408 +812,179 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
     );
   }
 
-  Widget _buildQuickMoodVibePillsSection() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16), // px-gutter
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Text(
-                  'RHYTHM & HUSTLE VIBE',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: DundaTypography.labelSm(
-                    color: DundaColors.onSurfaceVariant,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                'Sound Boost',
-                style: DundaTypography.labelSm(
-                  color: DundaColors.primary,
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 4), // gap-space-xs
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(
-            horizontal: 16, // px-gutter
-            vertical: 4, // py-space-xs
-          ),
-          child: Row(
-            children: [
-              // 1. Morning Hustle (Active Primary Container Pill)
-              PressableScaleButton(
-                pressedScale: 0.95,
-                onTap: () {},
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12, // px-3
-                    vertical: 6, // py-1.5
-                  ),
-                  decoration: BoxDecoration(
-                    color: DundaColors.primaryContainer,
-                    borderRadius: BorderRadius.circular(9999),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.15),
-                        blurRadius: 2,
-                        offset: const Offset(0, 1),
-                      ),
-                    ],
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.bolt_rounded,
-                        size: 16,
-                        color: DundaColors.onPrimaryContainer,
-                      ),
-                      const SizedBox(width: 6), // gap-1.5
-                      Text(
-                        'Morning Hustle',
-                        style: DundaTypography.labelMd(
-                          color: DundaColors.onPrimaryContainer,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8), // gap-space-sm
-
-              // 2. Workout Drill
-              const _SecondaryMoodPill(
-                icon: Icons.fitness_center_rounded,
-                iconColor: DundaColors.secondary,
-                label: 'Workout Drill',
-              ),
-              const SizedBox(width: 8),
-
-              // 3. Late Night Chill
-              const _SecondaryMoodPill(
-                icon: Icons.nights_stay_outlined,
-                iconColor: DundaColors.primary,
-                label: 'Late Night Chill',
-              ),
-              const SizedBox(width: 8),
-
-              // 4. Gospel Uplift
-              const _SecondaryMoodPill(
-                icon: Icons.church_outlined,
-                iconColor: DundaColors.tertiary,
-                label: 'Gospel Uplift',
-              ),
-              const SizedBox(width: 8),
-
-              // 5. Copperbelt Party
-              const _SecondaryMoodPill(
-                icon: Icons.celebration_outlined,
-                iconColor: DundaColors.secondary,
-                label: 'Weekend Party',
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
   Widget _buildFeaturedHeroCarouselSection(BuildContext context) {
-    final screenWidth = MediaQuery.sizeOf(context).width;
-    final cardWidth = math.min(screenWidth * 0.88, 340.0);
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16), // px-gutter
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Text(
-                  'Spotlight Release',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: DundaTypography.headlineMd(
-                    color: DundaColors.onSurface,
-                  ).copyWith(fontWeight: FontWeight.w700),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                'SWIPE FOR DROPS',
-                style: DundaTypography.labelSm(
-                  color: DundaColors.onSurfaceVariant,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 8), // gap-space-sm
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          physics: const BouncingScrollPhysics(),
-          padding: const EdgeInsets.only(
-            left: 16, // px-gutter
-            right: 16,
-            bottom: 4, // pb-space-xs
-          ),
-          child: Row(
-            children: [
-              // Main Featured Card
-              _buildSpotlightCard(
-                width: cardWidth,
-                opacity: 1.0,
-                imageUrl:
-                    'https://lh3.googleusercontent.com/aida-public/AB6AXuBKhbWAT3V-SxEd5-GkbUPrmXaQWMC5PxnYUC7WW2RzWEWASdu-eubP0iqdtZVDuYwFUANgnxVsFH0LvXFKSbQpAo6lvOxuz94pjTvvn35CBe57NnGJRTXy8UYJ0_qJwq8JF8LHUv2urtRIaoIei_REc3mDUvQEoQ8dUT9890Z6IRWV_1OlXJt4PgATmOEPSPP0jmGn1Nm0XGvUUWgEtXYN8sJFMklh9fGjhVrAhnM',
-                topLeftBadgeBg: DundaColors.primaryContainer,
-                topLeftBadgeFg: DundaColors.onPrimaryContainer,
-                topLeftBadgeIcon: Icons.local_fire_department_rounded,
-                topLeftBadgeText: 'NEW DROP',
-                showOfflineReadyBadge: true,
-                overlineText: 'STUDIO EXCLUSIVE',
-                overlineColor: DundaColors.primaryFixed,
-                title: 'Try Again (Deluxe)',
-                subtitle: 'Yo Maps • Album • 14 Tracks',
-                playButtonBg: DundaColors.primaryContainer,
-                playButtonFg: DundaColors.onPrimaryContainer,
-                hasPlayButtonGlow: true,
-              ),
-              const SizedBox(width: 12), // gap-space-md (0.75rem = 12px)
-
-              // Secondary Card Peek
-              _buildSpotlightCard(
-                width: cardWidth,
-                opacity: 0.90,
-                imageUrl:
-                    'https://lh3.googleusercontent.com/aida-public/AB6AXuBV98G6IxOLeinrEFIy3ei97MdKD_K2cnJNNs42FgNRDQfaq3KCinc71KbniAruW0DkPVUAymb4w4enksJUdkuOE3VytX19SZSgwwIUTQcs6wzszENNP1Z5OJMAqwgHEBlUNuuVJd1x2R9Tv93KE8aQjHEwAqQwjSA3rXaSM6JBgP_PBD5OSKcv2BXGoVd71k6GlkLWd6hxgDXGl4WWT0-oA8HQ4pUER5tDV0AaJKQ',
-                topLeftBadgeBg: DundaColors.secondaryContainer,
-                topLeftBadgeFg: DundaColors.onSecondary,
-                topLeftBadgeIcon: Icons.graphic_eq_rounded,
-                topLeftBadgeText: 'DJ MIX',
-                showOfflineReadyBadge: false,
-                overlineText: 'CLUB HEAT',
-                overlineColor: DundaColors.secondaryFixed,
-                title: 'Friday Night Heat',
-                subtitle: 'Mixed by DJ Black • 48 mins non-stop',
-                playButtonBg: DundaColors.surfaceContainerHighest,
-                playButtonFg: DundaColors.onSurface,
-                hasPlayButtonGlow: false,
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildSpotlightCard({
-    required double width,
-    required double opacity,
-    required String imageUrl,
-    required Color topLeftBadgeBg,
-    required Color topLeftBadgeFg,
-    required IconData topLeftBadgeIcon,
-    required String topLeftBadgeText,
-    required bool showOfflineReadyBadge,
-    required String overlineText,
-    required Color overlineColor,
-    required String title,
-    required String subtitle,
-    required Color playButtonBg,
-    required Color playButtonFg,
-    required bool hasPlayButtonGlow,
-  }) {
-    return Opacity(
-      opacity: opacity,
-      child: Container(
-        width: width,
-        decoration: BoxDecoration(
-          color: DundaColors.surfaceContainer,
-          borderRadius: BorderRadius.circular(12), // rounded-xl
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.30),
-              blurRadius: 12,
-              offset: const Offset(0, 6),
-            ),
-          ],
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // 16:9 Image Container
-            AspectRatio(
-              aspectRatio: 16 / 9,
-              child: Container(
-                color: DundaColors.surfaceContainerLowest,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    Image.network(
-                      imageUrl,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => Container(
-                        color: DundaColors.surfaceContainerLowest,
-                        child: const Center(
-                          child: Icon(
-                            Icons.music_note_rounded,
-                            color: DundaColors.primary,
-                            size: 40,
-                          ),
+        SizedBox(
+          height: 196,
+          child: PageView.builder(
+            controller: _heroPageController,
+            physics: const BouncingScrollPhysics(),
+            itemCount: _heroBanners.length,
+            onPageChanged: (index) {
+              setState(() => _heroBannerIndex = index);
+            },
+            itemBuilder: (context, index) {
+              final banner = _heroBanners[index];
+              return Padding(
+                padding: const EdgeInsets.only(right: 10, bottom: 8),
+                child: PressableScaleButton(
+                  pressedScale: 0.985,
+                  onTap: () => Navigator.of(context).pushNamed(banner.route),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: DundaColors.surfaceContainer,
+                      borderRadius: BorderRadius.circular(18),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.14),
+                          blurRadius: 16,
+                          offset: const Offset(0, 6),
                         ),
-                      ),
+                      ],
                     ),
-                    // Bottom Gradient Overlay
-                    DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.bottomCenter,
-                          end: Alignment.topCenter,
-                          colors: [
-                            DundaColors.surfaceContainer,
-                            DundaColors.surfaceContainer
-                                .withValues(alpha: 0.25),
-                            Colors.transparent,
-                          ],
-                          stops: const [0.0, 0.45, 1.0],
-                        ),
-                      ),
-                    ),
-                    // Top-Left Pill Badge
-                    Positioned(
-                      top: 10, // top-2.5
-                      left: 10, // left-2.5
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8, // px-2
-                          vertical: 2, // py-0.5
-                        ),
-                        decoration: BoxDecoration(
-                          color: topLeftBadgeBg,
-                          borderRadius: BorderRadius.circular(9999),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.25),
-                              blurRadius: 4,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              topLeftBadgeIcon,
-                              size: 12,
-                              color: topLeftBadgeFg,
-                            ),
-                            const SizedBox(width: 4), // gap-1
-                            Text(
-                              topLeftBadgeText,
-                              style: DundaTypography.labelSm(
-                                color: topLeftBadgeFg,
-                                fontWeight: FontWeight.w700,
+                    clipBehavior: Clip.antiAlias,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        Image.network(
+                          banner.imageUrl,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => Container(
+                            color: DundaColors.onSurface,
+                            child: const Center(
+                              child: Icon(
+                                Icons.music_note_rounded,
+                                color: DundaColors.primary,
+                                size: 42,
                               ),
                             ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-
-            // Card Details Footer (p-space-md = 12px)
-            Padding(
-              padding: const EdgeInsets.all(12),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          overlineText,
-                          style: DundaTypography.labelSm(
-                            color: overlineColor,
-                            fontWeight: FontWeight.w700,
                           ),
                         ),
-                        const SizedBox(height: 1),
-                        Text(
-                          title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: DundaTypography.headlineMd(
-                            color: DundaColors.onSurface,
-                          ).copyWith(fontWeight: FontWeight.w700),
+                        DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.bottomCenter,
+                              end: Alignment.topCenter,
+                              colors: [
+                                Colors.black.withValues(alpha: 0.84),
+                                Colors.black.withValues(alpha: 0.35),
+                                Colors.transparent,
+                              ],
+                              stops: const [0.0, 0.55, 1.0],
+                            ),
+                          ),
                         ),
-                        Text(
-                          subtitle,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: DundaTypography.bodySm(
-                            color: DundaColors.onSurfaceVariant,
+                        Positioned(
+                          top: 12,
+                          left: 12,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: DundaColors.primary,
+                              borderRadius: BorderRadius.circular(9999),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  banner.badgeIcon,
+                                  size: 12,
+                                  color: DundaColors.onPrimary,
+                                ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  banner.badgeText,
+                                  style: DundaTypography.labelSm(
+                                    color: DundaColors.onPrimary,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        Positioned(
+                          left: 14,
+                          right: 14,
+                          bottom: 14,
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      banner.title,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: DundaTypography.headlineLg(
+                                        color: Colors.white,
+                                      ).copyWith(fontWeight: FontWeight.w700),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      banner.subtitle,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: DundaTypography.bodySm(
+                                        color: Colors.white.withValues(alpha: 0.82),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Container(
+                                width: 42,
+                                height: 42,
+                                decoration: const BoxDecoration(
+                                  color: DundaColors.primary,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(
+                                  Icons.play_arrow_rounded,
+                                  color: DundaColors.onPrimary,
+                                  size: 24,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(width: 8), // gap-space-sm
-                  PressableScaleButton(
-                    pressedScale: 0.95,
-                    onTap: () {
-                      Navigator.of(context).pushNamed('/player');
-                    },
-                    child: Container(
-                      width: 44, // w-11
-                      height: 44, // h-11
-                      decoration: BoxDecoration(
-                        color: playButtonBg,
-                        shape: BoxShape.circle,
-                        boxShadow: hasPlayButtonGlow
-                            ? [
-                                BoxShadow(
-                                  color: const Color(0xFF00E676)
-                                      .withValues(alpha: 0.40),
-                                  blurRadius: 16,
-                                ),
-                              ]
-                            : null,
-                      ),
-                      alignment: Alignment.center,
-                      child: Icon(
-                        Icons.play_arrow_rounded,
-                        size: 26,
-                        color: playButtonFg,
-                      ),
-                    ),
-                  ),
-                ],
+                ),
+              );
+            },
+          ),
+        ),
+        const SizedBox(height: 4),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            for (int i = 0; i < _heroBanners.length; i++)
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 220),
+                margin: const EdgeInsets.symmetric(horizontal: 3),
+                width: _heroBannerIndex == i ? 18 : 6,
+                height: 6,
+                decoration: BoxDecoration(
+                  color: _heroBannerIndex == i
+                      ? DundaColors.onSurface
+                      : DundaColors.onSurfaceVariant.withValues(alpha: 0.35),
+                  borderRadius: BorderRadius.circular(9999),
+                ),
               ),
-            ),
           ],
         ),
-      ),
+      ],
     );
   }
 
@@ -2048,65 +1870,6 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
               ),
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _SecondaryMoodPill extends StatefulWidget {
-  final IconData icon;
-  final Color iconColor;
-  final String label;
-
-  const _SecondaryMoodPill({
-    required this.icon,
-    required this.iconColor,
-    required this.label,
-  });
-
-  @override
-  State<_SecondaryMoodPill> createState() => _SecondaryMoodPillState();
-}
-
-class _SecondaryMoodPillState extends State<_SecondaryMoodPill> {
-  bool _isPressed = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTapDown: (_) => setState(() => _isPressed = true),
-      onTapUp: (_) => setState(() => _isPressed = false),
-      onTapCancel: () => setState(() => _isPressed = false),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        padding: const EdgeInsets.symmetric(
-          horizontal: 12, // px-3
-          vertical: 6, // py-1.5
-        ),
-        decoration: BoxDecoration(
-          color: _isPressed
-              ? DundaColors.surfaceVariant
-              : DundaColors.surfaceContainerHigh,
-          borderRadius: BorderRadius.circular(9999),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              widget.icon,
-              size: 16,
-              color: widget.iconColor,
-            ),
-            const SizedBox(width: 6), // gap-1.5
-            Text(
-              widget.label,
-              style: DundaTypography.labelMd(
-                color: DundaColors.onSurface,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
         ),
       ),
     );

@@ -48,7 +48,7 @@ void main() {
     expect(find.text('Good Evening, Chileshe'), findsNothing);
     expect(find.text('LIVE NOW'), findsNothing);
     expect(find.text('LIVE FM'), findsOneWidget);
-    expect(find.text('Spotlight Release'), findsOneWidget);
+    expect(find.text('Try Again (Deluxe)'), findsOneWidget);
     expect(find.text('Jump Back In'), findsOneWidget);
     expect(find.text('Must Listen'), findsOneWidget);
     expect(find.text('New Arrivals'), findsOneWidget);
