@@ -10,6 +10,8 @@ import 'screens/home_screen.dart';
 import 'screens/library_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/music_player_screen.dart';
+import 'screens/podcast_screen.dart';
+import 'screens/podcast_show_screen.dart';
 import 'screens/privacy_policy_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/radio_screen.dart';
@@ -242,6 +244,8 @@ class DundaApp extends StatelessWidget {
         '/onboarding-step3': (context) => const DundaVibeStep3Screen(),
         '/radio': (context) => const DundaRadioScreen(),
         '/radio-station': (context) => const DundaRadioStationScreen(),
+        '/podcasts': (context) => const DundaPodcastScreen(),
+        '/podcast-show': (context) => const DundaPodcastShowScreen(),
         '/player': (context) => const DundaMusicPlayerScreen(),
       },
     );

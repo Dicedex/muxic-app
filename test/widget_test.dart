@@ -9,6 +9,8 @@ import 'package:muxic_app/screens/home_screen.dart';
 import 'package:muxic_app/screens/library_screen.dart';
 import 'package:muxic_app/screens/login_screen.dart';
 import 'package:muxic_app/screens/music_player_screen.dart';
+import 'package:muxic_app/screens/podcast_screen.dart';
+import 'package:muxic_app/screens/podcast_show_screen.dart';
 import 'package:muxic_app/screens/privacy_policy_screen.dart';
 import 'package:muxic_app/screens/profile_screen.dart';
 import 'package:muxic_app/screens/radio_screen.dart';
@@ -674,5 +676,50 @@ void main() {
     expect(audio.volume, 1.0);
     await audio.stop();
     expect(audio.state.currentStation, isNull);
+  });
+
+  testWidgets(
+      'Dunda Podcast Screen renders categories, hero spotlight, shows & episodes',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: DundaPodcastScreen(),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.text('Podcasts'), findsOneWidget);
+    expect(find.text('DUNDA PODCASTS'), findsOneWidget);
+    expect(find.text('Music & Culture'), findsOneWidget);
+    expect(find.text('Play Episode'), findsOneWidget);
+    expect(find.text('Transit Cache'), findsOneWidget);
+
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -150));
+    await tester.pump();
+    await tester.tap(find.text('Play Episode'));
+    await tester.pump();
+    expect(find.text('Pause Episode'), findsOneWidget);
+  });
+
+  testWidgets(
+      'Dunda Podcast Show Detail Screen renders hero, subscribe, episodes & hosts',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: DundaPodcastShowScreen(),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.text('That Zed Podcast'), findsNWidgets(2));
+    expect(find.text('Subscribed'), findsOneWidget);
+    expect(find.text('About the Show'), findsOneWidget);
+    expect(find.text('All Episodes'), findsOneWidget);
+
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -350));
+    await tester.pump();
+    await tester.tap(find.text('Subscribed'));
+    await tester.pump();
+    expect(find.text('Subscribe'), findsOneWidget);
   });
 }

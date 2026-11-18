@@ -317,6 +317,8 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
                     subtitle: 'Conversations, stories & culture',
                     icon: Icons.podcasts_rounded,
                     items: _podcastItems,
+                    onSeeAllTap: () =>
+                        Navigator.of(context).pushNamed('/podcasts'),
                   ),
                   const SizedBox(height: 24),
 
@@ -1249,6 +1251,7 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
     required String subtitle,
     required IconData icon,
     required List<_MusicCategoryItem> items,
+    VoidCallback? onSeeAllTap,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1291,7 +1294,8 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
               ),
               const SizedBox(width: 8),
               GestureDetector(
-                onTap: () => Navigator.of(context).pushNamed('/explore'),
+                onTap: onSeeAllTap ??
+                    () => Navigator.of(context).pushNamed('/explore'),
                 child: Text(
                   'SEE ALL',
                   style: DundaTypography.labelSm(
@@ -1316,7 +1320,8 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
               final item = items[index];
               return PressableScaleButton(
                 pressedScale: 0.96,
-                onTap: () => Navigator.of(context).pushNamed('/player'),
+                onTap: onSeeAllTap ??
+                    () => Navigator.of(context).pushNamed('/player'),
                 child: SizedBox(
                   width: 138,
                   child: Column(
