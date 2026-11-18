@@ -27,63 +27,86 @@ void main() {
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.light,
+      statusBarIconBrightness: Brightness.dark,
       systemNavigationBarColor: DundaColors.surface,
-      systemNavigationBarIconBrightness: Brightness.light,
+      systemNavigationBarIconBrightness: Brightness.dark,
     ),
   );
   runApp(const DundaApp());
 }
 
-/// Palette: Primary #E9E900, Secondary #0A1216, Accent #FFFFFF.
+/// Light Mode (High-Contrast Neo-Brutalist):
+/// Background #F4F4F0, Surface #FFFFFF with #121212 borders,
+/// Primary #E9E900 (onPrimary #121212), Secondary #3B28CC.
 class DundaColors {
-  static const Color onSecondary = Color(0xFF0A1216);
-  static const Color tertiaryFixed = Color(0xFFFFFF99);
+  static const Color onSecondary = Color(0xFFFFFFFF);
+  static const Color tertiaryFixed = Color(0xFFE9E900);
   static const Color surfaceTint = Color(0xFFE9E900);
-  static const Color background = Color(0xFF0A1216);
-  static const Color inverseOnSurface = Color(0xFF0A1216);
+  static const Color background = Color(0xFFF4F4F0);
+  static const Color inverseOnSurface = Color(0xFFF8F8FA);
   static const Color primary = Color(0xFFE9E900);
-  static const Color onSurfaceVariant = Color(0xFFB8C7CE);
-  static const Color secondaryFixedDim = Color(0xFFE0E6E9);
-  static const Color primaryFixed = Color(0xFFFFFF4D);
-  static const Color surfaceContainer = Color(0xFF132027);
-  static const Color onSecondaryFixed = Color(0xFF0A1216);
-  static const Color onError = Color(0xFF690005);
-  static const Color secondary = Color(0xFFFFFFFF);
-  static const Color onBackground = Color(0xFFFFFFFF);
-  static const Color outlineVariant = Color(0xFF293B44);
-  static const Color onTertiary = Color(0xFF0A1216);
-  static const Color surfaceContainerHigh = Color(0xFF192932);
+  static const Color onSurfaceVariant = Color(0xFF4A4A52);
+  static const Color secondaryFixedDim = Color(0xFF2D1FA3);
+  static const Color primaryFixed = Color(0xFFE9E900);
+  static const Color surfaceContainer = Color(0xFFFFFFFF);
+  static const Color onSecondaryFixed = Color(0xFFFFFFFF);
+  static const Color onError = Color(0xFFFFFFFF);
+  static const Color secondary = Color(0xFF3B28CC);
+  static const Color onBackground = Color(0xFF121212);
+  static const Color outlineVariant = Color(0xFF121212);
+  static const Color onTertiary = Color(0xFFFFFFFF);
+  static const Color surfaceContainerHigh = Color(0xFFFFFFFF);
   static const Color primaryFixedDim = Color(0xFFCFCF00);
-  static const Color onSecondaryFixedVariant = Color(0xFF1A2830);
-  static const Color inverseSurface = Color(0xFFFFFFFF);
-  static const Color surfaceDim = Color(0xFF0A1216);
-  static const Color onSecondaryContainer = Color(0xFF0A1216);
-  static const Color surfaceContainerLow = Color(0xFF0F1A20);
-  static const Color secondaryContainer = Color(0xFFFFFFFF);
-  static const Color surfaceVariant = Color(0xFF21343F);
-  static const Color error = Color(0xFFFFB4AB);
+  static const Color onSecondaryFixedVariant = Color(0xFFEDEBFD);
+  static const Color inverseSurface = Color(0xFF121212);
+  static const Color surfaceDim = Color(0xFFEAEAE4);
+  static const Color onSecondaryContainer = Color(0xFFFFFFFF);
+  static const Color surfaceContainerLow = Color(0xFFFFFFFF);
+  static const Color secondaryContainer = Color(0xFF3B28CC);
+  static const Color surfaceVariant = Color(0xFFEAEAE4);
+  static const Color error = Color(0xFFB3261E);
   static const Color inversePrimary = Color(0xFF6B6B00);
-  static const Color surfaceBright = Color(0xFF293E4B);
-  static const Color tertiary = Color(0xFFFFFFFF);
-  static const Color onTertiaryFixed = Color(0xFF0A1216);
-  static const Color onTertiaryContainer = Color(0xFF0A1216);
-  static const Color onPrimary = Color(0xFF0A1216);
-  static const Color onTertiaryFixedVariant = Color(0xFF1A2830);
-  static const Color surfaceContainerLowest = Color(0xFF060B0E);
+  static const Color surfaceBright = Color(0xFFFFFFFF);
+  static const Color tertiary = Color(0xFF121212);
+  static const Color onTertiaryFixed = Color(0xFFFFFFFF);
+  static const Color onTertiaryContainer = Color(0xFF121212);
+  static const Color onPrimary = Color(0xFF121212);
+  static const Color onTertiaryFixedVariant = Color(0xFFF4F4F0);
+  static const Color surfaceContainerLowest = Color(0xFFFFFFFF);
   static const Color tertiaryContainer = Color(0xFFE9E900);
-  static const Color onSurface = Color(0xFFFFFFFF);
-  static const Color onPrimaryFixed = Color(0xFF0A1216);
-  static const Color errorContainer = Color(0xFF93000A);
-  static const Color secondaryFixed = Color(0xFFFFFFFF);
+  static const Color onSurface = Color(0xFF121212);
+  static const Color onPrimaryFixed = Color(0xFF121212);
+  static const Color errorContainer = Color(0xFFFDECEC);
+  static const Color secondaryFixed = Color(0xFF3B28CC);
   static const Color primaryContainer = Color(0xFFE9E900);
-  static const Color surface = Color(0xFF0A1216);
-  static const Color onErrorContainer = Color(0xFFFFDAD6);
-  static const Color onPrimaryFixedVariant = Color(0xFF1A2830);
-  static const Color onPrimaryContainer = Color(0xFF0A1216);
-  static const Color tertiaryFixedDim = Color(0xFFE0E066);
-  static const Color outline = Color(0xFF7B8E97);
-  static const Color surfaceContainerHighest = Color(0xFF21343F);
+  static const Color surface = Color(0xFFF4F4F0);
+  static const Color onErrorContainer = Color(0xFF690005);
+  static const Color onPrimaryFixedVariant = Color(0xFF121212);
+  static const Color onPrimaryContainer = Color(0xFF121212);
+  static const Color tertiaryFixedDim = Color(0xFFCFCF00);
+  static const Color outline = Color(0xFF121212);
+  static const Color surfaceContainerHighest = Color(0xFFFFFFFF);
+}
+
+/// Dark Mode (Club / Energetic):
+/// Background #0E0E11, Card/Surface #1A1A20, Primary #E9E900,
+/// Primary Text #F8F8FA, Secondary Text #9A9AA6.
+class DundaDarkColors {
+  static const Color primary = Color(0xFFE9E900);
+  static const Color onPrimary = Color(0xFF0E0E11);
+  static const Color secondary = Color(0xFFF8F8FA);
+  static const Color onSecondary = Color(0xFF0E0E11);
+  static const Color background = Color(0xFF0E0E11);
+  static const Color surface = Color(0xFF0E0E11);
+  static const Color onSurface = Color(0xFFF8F8FA);
+  static const Color onSurfaceVariant = Color(0xFF9A9AA6);
+  static const Color surfaceContainerLowest = Color(0xFF08080A);
+  static const Color surfaceContainerLow = Color(0xFF141418);
+  static const Color surfaceContainer = Color(0xFF1A1A20);
+  static const Color surfaceContainerHigh = Color(0xFF22222A);
+  static const Color surfaceContainerHighest = Color(0xFF2A2A34);
+  static const Color outline = Color(0xFF9A9AA6);
+  static const Color outlineVariant = Color(0xFF2E2E38);
 }
 
 /// Exact typography tokens mapped from the Tailwind configuration.
@@ -198,6 +221,8 @@ class DundaApp extends StatelessWidget {
       title: 'Dunda',
       debugShowCheckedModeBanner: false,
       theme: buildDundaTheme(),
+      darkTheme: buildDundaDarkTheme(),
+      themeMode: ThemeMode.system,
       home: const DundaHomeScreen(),
       routes: {
         '/home': (context) => const DundaHomeScreen(),

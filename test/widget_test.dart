@@ -19,6 +19,7 @@ import 'package:muxic_app/screens/signup_screen.dart';
 import 'package:muxic_app/screens/soundscape_step1_screen.dart';
 import 'package:muxic_app/screens/verify_otp_screen.dart';
 import 'package:muxic_app/screens/vibe_step3_screen.dart';
+import 'package:muxic_app/services/radio_api_service.dart';
 import 'package:muxic_app/state/dunda_state_controller.dart';
 
 void main() {
@@ -29,7 +30,8 @@ void main() {
   testWidgets('DundaApp launches directly into DundaHomeScreen',
       (WidgetTester tester) async {
     await tester.pumpWidget(const DundaApp());
-    expect(find.text('Good Evening, Chileshe'), findsOneWidget);
+    expect(find.text('LIVE FM'), findsOneWidget);
+    expect(find.text('Podcasts'), findsOneWidget);
   });
 
   testWidgets('Dunda Home Screen renders all sections and toggles LITE/HQ',
@@ -40,15 +42,17 @@ void main() {
       ),
     );
 
-    expect(find.text('Good Evening, Chileshe'), findsOneWidget);
+    expect(find.text('Good Evening, Chileshe'), findsNothing);
     expect(find.text('LIVE NOW'), findsNothing);
-    expect(find.text('98.9 FM'), findsOneWidget);
+    expect(find.text('LIVE FM'), findsOneWidget);
     expect(find.text('Spotlight Release'), findsOneWidget);
     expect(find.text('Jump Back In'), findsOneWidget);
     expect(find.text('Must Listen'), findsOneWidget);
     expect(find.text('New Arrivals'), findsOneWidget);
     expect(find.text('Trending'), findsOneWidget);
     expect(find.text('Genres & Sounds'), findsOneWidget);
+    expect(find.text('Podcasts'), findsOneWidget);
+    expect(find.text('Tech Pulse'), findsOneWidget);
     expect(find.text('Afrobeats'), findsOneWidget);
     expect(find.text('Amapiano'), findsOneWidget);
     expect(find.text('Producers & Beatmakers'), findsOneWidget);
@@ -476,8 +480,30 @@ void main() {
     expect(find.text('4'), findsOneWidget);
   });
 
-  testWidgets('Dunda Radio Screen renders stations, bento hits, talk & podcasts',
+  testWidgets('Dunda Radio Screen renders stations, categories & placeholders',
       (WidgetTester tester) async {
+    RadioApiService.saveCachedStations(const [
+      RadioStationModel(
+        id: '1',
+        name: 'NPR News',
+        frequency: 'News',
+        subtitle: 'News • English',
+        imageUrl: '',
+        streamUrl: 'https://npr-ice.streamguys1.com/live.mp3',
+        category: 'News',
+      ),
+      RadioStationModel(
+        id: '2',
+        name: 'KEXP',
+        frequency: 'Indie',
+        subtitle: 'Indie • English',
+        imageUrl: '',
+        streamUrl: 'https://kexp-mp3-128.streamguys1.com/kexp128.mp3',
+        category: 'Indie',
+      ),
+    ]);
+    addTearDown(RadioApiService.clearCache);
+
     await tester.pumpWidget(
       const MaterialApp(
         home: DundaRadioScreen(),
@@ -486,21 +512,64 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.text('Radio'), findsOneWidget);
-    expect(find.text('Midnight Jazz FM'), findsOneWidget);
+    expect(find.text('FEATURED STATION'), findsOneWidget);
+    expect(find.text('NPR News'), findsAtLeastNWidgets(2));
     expect(find.text('LISTEN NOW'), findsOneWidget);
-    expect(find.text('LOCAL FM'), findsOneWidget);
-    expect(find.text('GLOBAL HITS'), findsOneWidget);
-    expect(find.text('TALK RADIO'), findsOneWidget);
-    expect(find.text('PODCASTS'), findsOneWidget);
+    expect(find.text('TOP STATIONS'), findsOneWidget);
 
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -350));
+    await tester.pump();
+
+    expect(find.text('All'), findsOneWidget);
+    expect(find.text('News'), findsAtLeastNWidgets(1));
+    expect(find.text('Indie'), findsAtLeastNWidgets(1));
+
+    await tester.tap(find.byIcon(Icons.newspaper_rounded));
+    await tester.pump();
+    expect(find.text('NEWS (1)'), findsOneWidget);
+
+    await tester.tap(find.text('All'));
+    await tester.pump();
+
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -450));
+    await tester.pump();
+    expect(find.text('See All (1)'), findsAtLeastNWidgets(1));
+
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, 800));
+    await tester.pump();
     await tester.tap(find.text('MY LIST'));
     await tester.pump();
     expect(find.text('SAVED'), findsOneWidget);
   });
 
   testWidgets(
-      'Dunda Radio Station Screen renders player, FM guide & about without locations',
+      'Dunda Radio Station Screen renders player, station queue & about without locations',
       (WidgetTester tester) async {
+    RadioApiService.saveCachedStations([
+      const RadioStationModel(
+        id: 'npr_1',
+        name: 'NPR News',
+        frequency: 'News',
+        subtitle: 'News • English',
+        imageUrl: '',
+        streamUrl: 'https://npr-ice.streamguys1.com/live.mp3',
+        category: 'News',
+      ),
+      const RadioStationModel(
+        id: 'kexp_1',
+        name: 'KEXP',
+        frequency: 'Indie',
+        subtitle: 'Indie • English',
+        imageUrl: '',
+        streamUrl: 'https://kexp-mp3-128.streamguys1.com/kexp128.mp3',
+        category: 'Indie',
+      ),
+    ]);
+    addTearDown(() async {
+      await RadioAudioController.instance.stop();
+      RadioApiService.clearCache();
+    });
+
     await tester.pumpWidget(
       const MaterialApp(
         home: DundaRadioStationScreen(),
@@ -508,23 +577,102 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 500));
 
-    expect(find.text('POWER FM 99.7'), findsOneWidget);
+    expect(find.text('NPR NEWS'), findsNWidgets(2));
     expect(find.text('NOW ON AIR'), findsOneWidget);
-    expect(find.text('The Breakfast Punch'), findsNWidgets(2));
-    expect(find.text('with DJ Fresh & Mampi'), findsOneWidget);
-    expect(find.text('FM Guide'), findsOneWidget);
-    expect(find.text('Urban Vibes'), findsOneWidget);
+    expect(find.text('Station Queue'), findsOneWidget);
+    expect(find.text('KEXP'), findsOneWidget);
     expect(find.text('About'), findsOneWidget);
-    expect(find.text('99.7 MHz'), findsOneWidget);
+    expect(find.text('News'), findsAtLeastNWidgets(1));
+    expect(find.text('Live Stream Active'), findsOneWidget);
     expect(find.textContaining('Lusaka'), findsNothing);
     expect(find.textContaining('Zambia'), findsNothing);
+    expect(find.textContaining('DJ Fresh'), findsNothing);
+  });
 
-    await tester.drag(
-        find.byType(SingleChildScrollView), const Offset(0, -450));
-    await tester.pump();
-    await tester.tap(find.text('FULL WEEK'));
-    await tester.pump();
-    expect(find.text('TODAY'), findsOneWidget);
-    expect(find.text('Drive Time Takeover'), findsOneWidget);
+  test('RadioApiService parses /radio payloads, filters disabled & proxies HLS',
+      () async {
+    const wrappedPayload = '''
+    {
+      "RADIO_STATIONS": [
+        {
+          "id": "1",
+          "name": "Power FM",
+          "frequency": "99.7 MHz",
+          "streamUrl": "https://stream.example.com/live.m3u8",
+          "disabled": false
+        },
+        {
+          "id": "2",
+          "name": "Offline Station",
+          "frequency": "90.1 MHz",
+          "disabled": true
+        }
+      ]
+    }
+    ''';
+
+    final stations = RadioApiService.parseStations(wrappedPayload);
+    expect(stations.length, 1);
+    expect(stations.first.name, 'Power FM');
+    expect(stations.first.frequency, '99.7 MHz');
+
+    const api = RadioApiService();
+    expect(
+      api.resolveStreamUrl(stations.first.streamUrl),
+      'https://onani-api-v2.kakindamwaanga.workers.dev/proxy?url=https%3A%2F%2Fstream.example.com%2Flive.m3u8',
+    );
+    expect(
+      api.resolveStreamUrl('https://stream.example.com/audio.mp3'),
+      'https://stream.example.com/audio.mp3',
+    );
+
+    // SWR cache & favorites controller verification
+    RadioApiService.clearCache();
+    RadioApiService.saveCachedStations(stations);
+    expect(RadioApiService.isCacheFresh, isTrue);
+    final firstYield = await api
+        .watchStations(timeout: const Duration(milliseconds: 50))
+        .first;
+    expect(firstYield.length, 1);
+    expect(firstYield.first.name, 'Power FM');
+
+    final favs = RadioFavoritesController.instance;
+    favs.clear();
+    expect(favs.isFavorite('1'), isFalse);
+    favs.toggle(stations.first);
+    expect(favs.isFavorite('1'), isTrue);
+    favs.toggle(stations.first);
+    expect(favs.isFavorite('1'), isFalse);
+
+    // RadioAudioController playlist cycling, toggle & stop verification
+    final audio = RadioAudioController.instance;
+    await audio.stop();
+    const secondStation = RadioStationModel(
+      id: '2',
+      name: 'Hot FM',
+      frequency: '91.3 MHz',
+      subtitle: 'Live Hits',
+      imageUrl: '',
+      streamUrl: 'https://stream.example.com/hot.mp3',
+    );
+    final playlist = [stations.first, secondStation];
+    await audio.play(stations.first, playlist);
+    expect(audio.state.currentStation?.id, '1');
+    expect(audio.state.isPlaying, isTrue);
+
+    audio.togglePlayPause();
+    expect(audio.state.isPlaying, isFalse);
+
+    await audio.playNext();
+    expect(audio.state.currentStation?.id, '2');
+    expect(audio.state.isPlaying, isTrue);
+
+    await audio.playPrevious();
+    expect(audio.state.currentStation?.id, '1');
+
+    audio.setVolume(1.5);
+    expect(audio.volume, 1.0);
+    await audio.stop();
+    expect(audio.state.currentStation, isNull);
   });
 }

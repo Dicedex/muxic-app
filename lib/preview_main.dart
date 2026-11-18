@@ -216,6 +216,10 @@ class _DundaPreviewAppState extends State<DundaPreviewApp> {
       theme: buildDundaTheme(
         scaffoldBackgroundColor: DundaColors.surfaceContainerLowest,
       ),
+      darkTheme: buildDundaDarkTheme(
+        scaffoldBackgroundColor: DundaDarkColors.surfaceContainerLowest,
+      ),
+      themeMode: ThemeMode.system,
       home: Scaffold(
         backgroundColor: DundaColors.surfaceContainerLowest,
         body: Column(

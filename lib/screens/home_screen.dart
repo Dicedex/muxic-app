@@ -1,9 +1,12 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import '../main.dart';
+import '../services/radio_api_service.dart';
 import '../state/dunda_state_controller.dart';
 import '../widgets/dunda_motion.dart';
+import 'radio_station_screen.dart';
 
 class DundaHomeScreen extends StatefulWidget {
   const DundaHomeScreen({super.key});
@@ -14,16 +17,51 @@ class DundaHomeScreen extends StatefulWidget {
 
 class _DundaHomeScreenState extends State<DundaHomeScreen> {
   final DundaStateController _appState = DundaStateController.instance;
+  final RadioAudioController _radioAudio = RadioAudioController.instance;
+  final RadioApiService _radioApi = const RadioApiService();
+  List<RadioStationModel> _liveRadioStations = RadioApiService.cachedStations;
+  Timer? _radioRotateTimer;
+  int _radioRotateIndex = 0;
 
   @override
   void initState() {
     super.initState();
     _appState.addListener(_onGlobalStateChanged);
+    _radioAudio.addListener(_onGlobalStateChanged);
+    _ensureRadioRotationTimer();
+    _loadLiveRadioStations();
+  }
+
+  void _ensureRadioRotationTimer() {
+    if (_radioRotateTimer != null || _liveRadioStations.length <= 1) return;
+    _radioRotateTimer = Timer.periodic(const Duration(seconds: 8), (_) {
+      if (!mounted || _liveRadioStations.isEmpty) return;
+      if (_radioAudio.state.currentStation != null) return;
+      setState(() {
+        _radioRotateIndex =
+            (_radioRotateIndex + 1) % _liveRadioStations.length;
+      });
+    });
+  }
+
+  Future<void> _loadLiveRadioStations() async {
+    await for (final stations in _radioApi.watchStations()) {
+      if (!mounted) return;
+      setState(() {
+        _liveRadioStations = stations;
+        if (_radioRotateIndex >= stations.length) {
+          _radioRotateIndex = 0;
+        }
+      });
+      _ensureRadioRotationTimer();
+    }
   }
 
   @override
   void dispose() {
+    _radioRotateTimer?.cancel();
     _appState.removeListener(_onGlobalStateChanged);
+    _radioAudio.removeListener(_onGlobalStateChanged);
     super.dispose();
   }
 
@@ -134,6 +172,27 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
       subtitle: 'Dizmo ft. Jae Cash',
       imageUrl:
           'https://lh3.googleusercontent.com/aida-public/AB6AXuDwN__A6qe8rBHSg7DqWnoxJGWoAz3-Pqct9pyigqsVWOwiE5a_0alAPprwZH8-32vOxFJm2-MnZ2TDPayxp9AzkmhgiOSJQv_F7VvAkrDM7LW_uH0b-Yy8tug9jECdQoz6lafh6mSPKE3_8JPbR9mAPFivKHHTcR6fJ0ylFZd0yHarMoiCLL7NxgIT-gh03Rj_rjQIjz758E_YgOoboUc5PdnpzNYfLl8JeAeZXrY',
+    ),
+  ];
+
+  static const List<_MusicCategoryItem> _podcastItems = [
+    _MusicCategoryItem(
+      title: 'Tech Pulse',
+      subtitle: '12 Episodes • Culture & Audio',
+      imageUrl:
+          'https://lh3.googleusercontent.com/aida-public/AB6AXuCwWGX6GkA6qLdcHiX-K8V8uDws21oLULEtHEtEIR-s2-HSjgN3MgGqte-p251WP1MiXchaajK33rHuQPOA9bhkcu0MBGLTU0BBUTi2aM383imaKSc3aMhJGMPXlorW5liJc-318MFopISAQKgioTMcMSPV7uRVvNHWocMTCHg1dVUmQB-uInkvxA6PWDgo8WLIptNu3VSIfFxqfNRYWKkJ7nFzF47KqSQCtA66j6m4ozRkzQqzyH0Bx2mBUiHURx_jUa5Og5A9JA',
+    ),
+    _MusicCategoryItem(
+      title: 'Dark Tales',
+      subtitle: '45 Episodes • Storytelling',
+      imageUrl:
+          'https://lh3.googleusercontent.com/aida-public/AB6AXuC7EPSw444O726-PYGKAVs3ABpjmmwori554e00MHxJ_9ac1kzDPCSYlu0T8C7kwfNuIzlUeQ5xHddjhWQwiXUo63duP-P-5EH21ys22ZnfqhG8IOQ5v37gu0D452zGV2st_zFXIbYOBtrfBxZMQ2OOMKuMK5yz7gDw5iYSLNehHcllJz0R67J9QtdpMLrXWsWOJLSJYSXtNmWlf2ogOsoU0cCuSOme-JsvG6d--QEXbcleb84Nh5jMcNPtecsfyOr89ANkn7hDbg',
+    ),
+    _MusicCategoryItem(
+      title: 'The Mind Lab',
+      subtitle: '24 Episodes • Music & Culture',
+      imageUrl:
+          'https://lh3.googleusercontent.com/aida-public/AB6AXuBk1GIoOC84P1ndkgftOdGRBct7xDr_7Sk2p6E6eKSfqjTato8T5HirCoY1QZcZ2fUwOcxR8AoOx8z1jPsy7XJr2qvFv1G5A-DFTwjcKeCkpZtR5tl-zsnnQAPTJI1KI819gO7a6ol7wy0LMv4snIXm7RbkQxVNKPPCSfukN3A7KKUn8v8nUbgi3jt9Yril8m12ZN_9CDR02bBJYkdTf_l1R_uzCUXF-9JKJmP6U0lMxiQpNYgbDB0LXej7kD25Tm988JVGDrd04Q',
     ),
   ];
 
@@ -252,11 +311,20 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
                   _buildFeaturedHeroCarouselSection(context),
                   const SizedBox(height: 24),
 
-                  // Section 3: Jump Back In (2x3 Compact Hardware Grid)
+                  // Section 3: Podcasts
+                  _buildMusicShelfSection(
+                    title: 'Podcasts',
+                    subtitle: 'Conversations, stories & culture',
+                    icon: Icons.podcasts_rounded,
+                    items: _podcastItems,
+                  ),
+                  const SizedBox(height: 24),
+
+                  // Section 4: Jump Back In (2x3 Compact Hardware Grid)
                   _buildJumpBackInSection(),
                   const SizedBox(height: 24),
 
-                  // Section 4: Must Listen
+                  // Section 5: Must Listen
                   _buildMusicShelfSection(
                     title: 'Must Listen',
                     subtitle: 'Heavy rotation & essential cuts',
@@ -265,7 +333,7 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
                   ),
                   const SizedBox(height: 24),
 
-                  // Section 5: New Arrivals
+                  // Section 6: New Arrivals
                   _buildMusicShelfSection(
                     title: 'New Arrivals',
                     subtitle: 'Fresh drops this week',
@@ -274,7 +342,7 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
                   ),
                   const SizedBox(height: 24),
 
-                  // Section 6: Trending
+                  // Section 7: Trending
                   _buildMusicShelfSection(
                     title: 'Trending',
                     subtitle: 'Rising on the charts',
@@ -283,7 +351,7 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
                   ),
                   const SizedBox(height: 24),
 
-                  // Section 7: Music Genres
+                  // Section 8: Music Genres
                   _buildGenresSection(),
                   const SizedBox(height: 24),
 
@@ -434,29 +502,6 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
       ),
       child: Column(
         children: [
-          // Top Greeting & Data-Saver Hardware Pill Row
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              // Left Greeting
-              Expanded(
-                child: Text(
-                  'Good Evening, Chileshe',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: DundaTypography.headlineLg(
-                    color: DundaColors.onSurface,
-                  ).copyWith(
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -0.4,
-                  ),
-                ),
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 12), // gap-space-md (0.75rem = 12px)
-
           // Live FM Studio Portal Banner / Tuning Switch
           DundaShimmerSweep(
             borderRadius: BorderRadius.circular(12),
@@ -488,144 +533,221 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
                   Padding(
                     padding:
                         const EdgeInsets.all(8), // p-space-sm (0.5rem = 8px)
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        // Left Radio Info
-                        Expanded(
-                          child: Row(
-                            children: [
-                              // Radio Icon Box (w-10 h-10 rounded-lg bg-surface-container-lowest)
-                              Container(
-                                width: 40,
-                                height: 40,
-                                decoration: BoxDecoration(
-                                  color: DundaColors.surfaceContainerLowest,
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: const Stack(
-                                  alignment: Alignment.center,
-                                  children: [
-                                    _PulseWidget(
-                                      child: Icon(
-                                        Icons.radio_outlined,
-                                        size: 24,
-                                        color: DundaColors.secondary,
-                                      ),
-                                    ),
-                                    Positioned(
-                                      top: 4,
-                                      right: 4,
-                                      child: PingDot(
-                                        size: 8,
-                                        color: DundaColors.secondary,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(width: 8), // gap-space-sm
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(
-                                      children: [
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 6, // px-1.5
-                                            vertical: 2, // py-0.5
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color:
-                                                DundaColors.secondaryContainer,
-                                            borderRadius:
-                                                BorderRadius.circular(9999),
-                                          ),
-                                          child: Text(
-                                            'ON AIR',
-                                            style: DundaTypography.labelSm(
-                                              color: DundaColors.onSecondary,
-                                              fontWeight: FontWeight.w700,
-                                              letterSpacing: 0.9,
-                                            ).copyWith(fontSize: 9),
-                                          ),
-                                        ),
-                                        const SizedBox(
-                                            width: 4), // gap-space-xs
-                                        Flexible(
-                                          child: Text(
-                                            '98.9 FM',
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: DundaTypography.labelMd(
-                                              color: DundaColors.secondary,
-                                              fontWeight: FontWeight.w700,
-                                            ).copyWith(letterSpacing: 0.6),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 1),
-                                    Text(
-                                      'Radio Phoenix • Drive Time Live',
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: DundaTypography.bodySm(
-                                        color: DundaColors.onSurface,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 8),
+                    child: Builder(
+                      builder: (context) {
+                        final rotatedStation = _liveRadioStations.isNotEmpty
+                            ? _liveRadioStations[
+                                _radioRotateIndex % _liveRadioStations.length]
+                            : null;
+                        final activeStation =
+                            _radioAudio.state.currentStation ?? rotatedStation;
+                        final isPlaying =
+                            _radioAudio.state.currentStation != null &&
+                                _radioAudio.state.isPlaying;
+                        final freqLabel =
+                            activeStation?.frequency ?? 'LIVE FM';
+                        final titleLabel = activeStation != null
+                            ? '${activeStation.name} • ${activeStation.subtitle}'
+                            : 'Live Radio • Tap to tune in';
 
-                        // Right TUNE IN button
-                        PressableScaleButton(
-                          pressedScale: 0.95,
-                          onTap: () {
-                            Navigator.of(context).pushNamed('/radio-station');
-                          },
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 14, // px-3.5
-                              vertical: 8, // py-2
-                            ),
-                            decoration: BoxDecoration(
-                              color: DundaColors.secondary,
-                              borderRadius: BorderRadius.circular(9999),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: const Color(0xFFFFB692)
-                                      .withValues(alpha: 0.30),
-                                  blurRadius: 16,
+                        return Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            // Left Radio Info (tap to play / open station detail)
+                            Expanded(
+                              child: GestureDetector(
+                                behavior: HitTestBehavior.opaque,
+                                onTap: () {
+                                  if (activeStation == null) {
+                                    Navigator.of(context).pushNamed('/radio');
+                                    return;
+                                  }
+                                  final playlist = _liveRadioStations.isNotEmpty
+                                      ? _liveRadioStations
+                                      : [activeStation];
+                                  _radioAudio.play(activeStation, playlist);
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute<void>(
+                                      builder: (_) => DundaRadioStationScreen(
+                                        stationId: activeStation.id,
+                                        stationName: activeStation.name,
+                                        frequency: activeStation.frequency,
+                                        showTitle: activeStation.subtitle,
+                                        imageUrl: activeStation.imageUrl,
+                                        streamUrl: activeStation.streamUrl,
+                                        playlist: playlist,
+                                      ),
+                                    ),
+                                  );
+                                },
+                                child: Row(
+                                  children: [
+                                    // Radio Icon Box (w-10 h-10 rounded-lg bg-surface-container-lowest)
+                                    Container(
+                                      width: 40,
+                                      height: 40,
+                                      decoration: BoxDecoration(
+                                        color:
+                                            DundaColors.surfaceContainerLowest,
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: Stack(
+                                        alignment: Alignment.center,
+                                        children: [
+                                          _PulseWidget(
+                                            child: Icon(
+                                              isPlaying
+                                                  ? Icons.graphic_eq_rounded
+                                                  : Icons.radio_outlined,
+                                              size: 24,
+                                              color: DundaColors.secondary,
+                                            ),
+                                          ),
+                                          const Positioned(
+                                            top: 4,
+                                            right: 4,
+                                            child: PingDot(
+                                              size: 8,
+                                              color: DundaColors.secondary,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8), // gap-space-sm
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Row(
+                                            children: [
+                                              Container(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                  horizontal: 6, // px-1.5
+                                                  vertical: 2, // py-0.5
+                                                ),
+                                                decoration: BoxDecoration(
+                                                  color: DundaColors
+                                                      .secondaryContainer,
+                                                  borderRadius:
+                                                      BorderRadius.circular(
+                                                          9999),
+                                                ),
+                                                child: Text(
+                                                  isPlaying
+                                                      ? 'LIVE NOW'
+                                                      : 'ON AIR',
+                                                  style:
+                                                      DundaTypography.labelSm(
+                                                    color:
+                                                        DundaColors.onSecondary,
+                                                    fontWeight: FontWeight.w700,
+                                                    letterSpacing: 0.9,
+                                                  ).copyWith(fontSize: 9),
+                                                ),
+                                              ),
+                                              const SizedBox(
+                                                  width: 4), // gap-space-xs
+                                              Flexible(
+                                                child: Text(
+                                                  freqLabel,
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style:
+                                                      DundaTypography.labelMd(
+                                                    color:
+                                                        DundaColors.secondary,
+                                                    fontWeight: FontWeight.w700,
+                                                  ).copyWith(
+                                                          letterSpacing: 0.6),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                          const SizedBox(height: 1),
+                                          AnimatedSwitcher(
+                                            duration: const Duration(
+                                                milliseconds: 350),
+                                            layoutBuilder: (currentChild,
+                                                previousChildren) {
+                                              return Stack(
+                                                alignment: Alignment.centerLeft,
+                                                children: [
+                                                  ...previousChildren,
+                                                  if (currentChild != null)
+                                                    currentChild,
+                                                ],
+                                              );
+                                            },
+                                            child: Text(
+                                              titleLabel,
+                                              key: ValueKey<String>(
+                                                activeStation?.id ?? 'default',
+                                              ),
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: DundaTypography.bodySm(
+                                                color: DundaColors.onSurface,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                              ],
+                              ),
                             ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  'TUNE IN',
-                                  style: DundaTypography.labelMd(
-                                    color: DundaColors.onSecondary,
-                                    fontWeight: FontWeight.w700,
-                                  ),
+                            const SizedBox(width: 8),
+
+                            // Right TUNE IN button
+                            PressableScaleButton(
+                              pressedScale: 0.95,
+                              onTap: () {
+                                Navigator.of(context).pushNamed('/radio');
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14, // px-3.5
+                                  vertical: 8, // py-2
                                 ),
-                                const SizedBox(width: 4), // gap-1
-                                const Icon(
-                                  Icons.sensors_rounded,
-                                  size: 16,
-                                  color: DundaColors.onSecondary,
+                                decoration: BoxDecoration(
+                                  color: DundaColors.secondary,
+                                  borderRadius: BorderRadius.circular(9999),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: const Color(0xFFFFB692)
+                                          .withValues(alpha: 0.30),
+                                      blurRadius: 16,
+                                    ),
+                                  ],
                                 ),
-                              ],
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      'TUNE IN',
+                                      style: DundaTypography.labelMd(
+                                        color: DundaColors.onSecondary,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 4), // gap-1
+                                    const Icon(
+                                      Icons.sensors_rounded,
+                                      size: 16,
+                                      color: DundaColors.onSecondary,
+                                    ),
+                                  ],
+                                ),
+                              ),
                             ),
-                          ),
-                        ),
-                      ],
+                          ],
+                        );
+                      },
                     ),
                   ),
                 ],

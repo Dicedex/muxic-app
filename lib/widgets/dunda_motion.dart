@@ -387,10 +387,57 @@ class DundaPageTransitionsBuilder extends PageTransitionsBuilder {
   }
 }
 
-/// Shared ThemeData factory with Dunda's dark palette and smooth transitions.
+/// Shared ThemeData factory (High-Contrast Neo-Brutalist Light Mode) with smooth transitions.
 ThemeData buildDundaTheme({Color? scaffoldBackgroundColor}) {
-  return ThemeData.dark(useMaterial3: true).copyWith(
+  return ThemeData.light(useMaterial3: true).copyWith(
     scaffoldBackgroundColor: scaffoldBackgroundColor ?? DundaColors.surface,
+    colorScheme: const ColorScheme.light(
+      primary: DundaColors.primary,
+      onPrimary: DundaColors.onPrimary,
+      secondary: DundaColors.secondary,
+      onSecondary: DundaColors.onSecondary,
+      surface: DundaColors.surface,
+      onSurface: DundaColors.onSurface,
+      surfaceContainerLowest: DundaColors.surfaceContainerLowest,
+      surfaceContainerLow: DundaColors.surfaceContainerLow,
+      surfaceContainer: DundaColors.surfaceContainer,
+      surfaceContainerHigh: DundaColors.surfaceContainerHigh,
+      surfaceContainerHighest: DundaColors.surfaceContainerHighest,
+      outline: DundaColors.outline,
+      outlineVariant: DundaColors.outlineVariant,
+    ),
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: {
+        TargetPlatform.android: DundaPageTransitionsBuilder(),
+        TargetPlatform.iOS: DundaPageTransitionsBuilder(),
+        TargetPlatform.windows: DundaPageTransitionsBuilder(),
+        TargetPlatform.macOS: DundaPageTransitionsBuilder(),
+        TargetPlatform.linux: DundaPageTransitionsBuilder(),
+      },
+    ),
+  );
+}
+
+/// Shared Dark Mode ThemeData factory (#0A1216 / #000000 background, #E9E900 primary).
+ThemeData buildDundaDarkTheme({Color? scaffoldBackgroundColor}) {
+  return ThemeData.dark(useMaterial3: true).copyWith(
+    scaffoldBackgroundColor:
+        scaffoldBackgroundColor ?? DundaDarkColors.surface,
+    colorScheme: const ColorScheme.dark(
+      primary: DundaDarkColors.primary,
+      onPrimary: DundaDarkColors.onPrimary,
+      secondary: DundaDarkColors.secondary,
+      onSecondary: DundaDarkColors.onSecondary,
+      surface: DundaDarkColors.surface,
+      onSurface: DundaDarkColors.onSurface,
+      surfaceContainerLowest: DundaDarkColors.surfaceContainerLowest,
+      surfaceContainerLow: DundaDarkColors.surfaceContainerLow,
+      surfaceContainer: DundaDarkColors.surfaceContainer,
+      surfaceContainerHigh: DundaDarkColors.surfaceContainerHigh,
+      surfaceContainerHighest: DundaDarkColors.surfaceContainerHighest,
+      outline: DundaDarkColors.outline,
+      outlineVariant: DundaDarkColors.outlineVariant,
+    ),
     pageTransitionsTheme: const PageTransitionsTheme(
       builders: {
         TargetPlatform.android: DundaPageTransitionsBuilder(),
