@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import '../main.dart';
@@ -18,8 +17,6 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen>
   late final AnimationController _vinylController;
 
   bool get _isPlaying => _appState.isPlaying;
-  static const String _dundaLogoUrl =
-      'https://lh3.googleusercontent.com/aida/ALJJyrDLff_A9eCZrCVifmM0GmNZ-VIIYY6p5EMnL-D4CvmskUf1c2HW_GCgUrTKFKI0PZS3Cjki_Sk3kLSvxHYSazhF7u6MpepGGYTcaHZvQ6yszGaS-JMlJrVUQmx3dVVWIUegmwMATSJ1XWdk7GffZd7qf4UrGQ-OiDdzFMbQZRdvZEpfrKVQUQJe8SeycE3ZHCRPZIiHJgSktzrwkWg8MvocC-uWKw7mk_Gym08chUbe';
 
   static const String _albumCoverUrl =
       'https://lh3.googleusercontent.com/aida-public/AB6AXuDKvyuDvDGDlz7jNt2wDdn-A4Fl9f0lrLxJkvO3yizEc6BoxnX1KJOsZNgPxdr0sQK5nlv7cYmkc8n1RxU6qr0MQ5RHZr4RHDFC13pgM1aN_gMInCMbv_e-fv44nZPRWKIHW0o7ZN_cVpxsgByndyFhXKbVksxNJ9okiF3SP9thBlIqAKjwIYH1upUv8eWJUrBHZnWVaAGXQJ8wb_MmAiuQWFU4g2D8OtjMg5fQwFg';
@@ -54,9 +51,6 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen>
     8, // h-2
   ];
 
-  bool _isTipScaling = false;
-  Timer? _tipScaleTimer;
-
   @override
   void initState() {
     super.initState();
@@ -74,7 +68,6 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen>
   void dispose() {
     _appState.removeListener(_onGlobalStateChanged);
     _vinylController.dispose();
-    _tipScaleTimer?.cancel();
     super.dispose();
   }
 
@@ -95,17 +88,6 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen>
     }
   }
 
-  void _triggerMomoTipBounce() {
-    _appState.sendArtistMoMoTip(10);
-    _tipScaleTimer?.cancel();
-    setState(() => _isTipScaling = true);
-    _tipScaleTimer = Timer(const Duration(milliseconds: 200), () {
-      if (mounted) {
-        setState(() => _isTipScaling = false);
-      }
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
     final topPadding = MediaQuery.paddingOf(context).top;
@@ -116,12 +98,12 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen>
       backgroundColor: DundaColors.surface,
       body: Stack(
         children: [
-          // Main Scrollable Player Content (pt-16 pb-safe + pb-12)
+          // Main Scrollable Player Content
           Positioned.fill(
             child: SingleChildScrollView(
               physics: const ClampingScrollPhysics(),
               padding: EdgeInsets.only(
-                top: topPadding + 64,
+                top: topPadding + 8,
                 bottom: bottomPadding + 48, // pb-12 (3rem = 48px)
               ),
               child: ClipRect(
@@ -201,103 +183,7 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen>
               ),
             ),
           ),
-
-          // Fixed Top Header (header)
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            child: _buildFixedTopHeader(topPadding),
-          ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildFixedTopHeader(double topPadding) {
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-        child: Container(
-          padding: EdgeInsets.only(top: topPadding),
-          decoration: BoxDecoration(
-            color: DundaColors.surfaceContainerLowest.withValues(alpha: 0.80),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.40),
-                blurRadius: 8,
-                offset: const Offset(0, 1),
-              ),
-            ],
-          ),
-          child: SizedBox(
-            height: 64, // h-16
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16), // px-gutter
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  // Left: Go Back + Dunda Logo
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      _HeaderIconButton(
-                        icon: Icons.arrow_back_rounded,
-                        size: 24,
-                        onTap: _goBack,
-                      ),
-                      const SizedBox(width: 8), // gap-space-xs + ml-space-xs
-                      SizedBox(
-                        height: 28, // h-7
-                        width: 28,
-                        child: Image.network(
-                          _dundaLogoUrl,
-                          fit: BoxFit.contain,
-                          errorBuilder: (_, __, ___) => const Icon(
-                            Icons.graphic_eq_rounded,
-                            color: DundaColors.primary,
-                            size: 22,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-
-                  // Center: Now Playing Studio
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      child: Text(
-                        'Now Playing Studio',
-                        textAlign: TextAlign.center,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: DundaTypography.headlineMd(
-                          color: DundaColors.onSurface,
-                        ).copyWith(
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: -0.4,
-                        ),
-                      ),
-                    ),
-                  ),
-
-                  // Right: More Options + Profile Avatar
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      _HeaderIconButton(
-                        icon: Icons.more_vert_rounded,
-                        size: 22,
-                        onTap: () {},
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
       ),
     );
   }
@@ -377,62 +263,8 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen>
 
           const SizedBox(width: 6),
 
-          // Audio Output / Quality Badges
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Output Switcher (#outputSwitcher)
-              _ActiveColorPillButton(
-                onTap: () {
-                  Navigator.of(context).pushNamed('/radio-station');
-                },
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(
-                      Icons.cast_rounded,
-                      size: 16,
-                      color: DundaColors.primary,
-                    ),
-                    const SizedBox(width: 4), // gap-space-xs
-                    Text(
-                      'Speaker',
-                      style: DundaTypography.labelSm(
-                        color: DundaColors.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 4), // gap-space-xs
-
-              // Quality Toggle (#qualityToggle)
-              _ActiveColorPillButton(
-                onTap: () {
-                  _appState.cyclePlayerQualityBadge();
-                },
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(
-                      Icons.graphic_eq_rounded,
-                      size: 14,
-                      color: DundaColors.primary,
-                    ),
-                    const SizedBox(width: 4), // gap-1
-                    Text(
-                      _appState.playerQualityBadge,
-                      style: DundaTypography.labelSm(
-                        color: DundaColors.primary,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: -0.2,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
+          // Balanced spacer to keep title centered
+          const SizedBox(width: 40),
         ],
       ),
     );
@@ -972,60 +804,6 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen>
                     onTap: () {},
                   ),
                 ),
-                const SizedBox(width: 4), // gap-space-xs
-
-                // 2. Mobile Money Artist Tip (#momoTipBtn)
-                Expanded(
-                  child: AnimatedScale(
-                    scale: _isTipScaling ? 1.10 : 1.0,
-                    duration: const Duration(milliseconds: 200),
-                    child: _UtilityActionTile(
-                      icon: Icons.volunteer_activism_rounded,
-                      circleBg:
-                          DundaColors.secondaryContainer.withValues(alpha: 0.20),
-                      iconColor: DundaColors.secondaryContainer,
-                      hasOrangeCircleGlow: true,
-                      title: 'Boost Artist',
-                      titleColor: DundaColors.secondary,
-                      isTitleBold: true,
-                      subtitle: 'MoMo Tip',
-                      subtitleColor: DundaColors.secondaryFixed,
-                      onTap: _triggerMomoTipBounce,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 4),
-
-                // 3. WhatsApp Status / Social Lyric Graphic
-                Expanded(
-                  child: _UtilityActionTile(
-                    icon: Icons.format_quote_rounded,
-                    circleBg: DundaColors.surfaceContainerHighest,
-                    iconColor: DundaColors.onSurface,
-                    title: 'Share Lyric',
-                    titleColor: DundaColors.onSurface,
-                    subtitle: 'Status Card',
-                    subtitleColor: DundaColors.onSurfaceVariant,
-                    onTap: () {
-                      Navigator.of(context).pushNamed('/share-lyric');
-                    },
-                  ),
-                ),
-                const SizedBox(width: 4),
-
-                // 4. Add to Playlist
-                Expanded(
-                  child: _UtilityActionTile(
-                    icon: Icons.playlist_add_rounded,
-                    circleBg: DundaColors.surfaceContainerHighest,
-                    iconColor: DundaColors.onSurface,
-                    title: 'Save Track',
-                    titleColor: DundaColors.onSurface,
-                    subtitle: '+ Playlist',
-                    subtitleColor: DundaColors.onSurfaceVariant,
-                    onTap: () {},
-                  ),
-                ),
               ],
             ),
           ),
@@ -1201,226 +979,7 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen>
               ],
             ),
           ),
-
-          // Mobile Money Quick Tip Drawer Preview
-          Container(
-            margin: const EdgeInsets.all(12), // mx-space-md my-space-md
-            padding: const EdgeInsets.all(12), // p-space-md
-            decoration: BoxDecoration(
-              color: DundaColors.surfaceContainerHigh,
-              borderRadius: BorderRadius.circular(16), // rounded-2xl
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Header
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Expanded(
-                      child: Row(
-                        children: [
-                          const Icon(
-                            Icons.payments_outlined,
-                            size: 20,
-                            color: DundaColors.secondary,
-                          ),
-                          const SizedBox(width: 4), // gap-space-xs
-                          Flexible(
-                            child: Text(
-                              'Tip Yo Maps Directly',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: DundaTypography.titleSm(
-                                color: DundaColors.onSurface,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      'MTN / Airtel MoMo',
-                      style: DundaTypography.labelSm(
-                        color: DundaColors.secondary,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8), // gap-space-sm
-
-                // Quick Preset Amounts (grid-cols-4 gap-space-xs)
-                const Row(
-                  children: [
-                    Expanded(
-                      child: _TipAmountPresetButton(
-                        label: 'K5',
-                        isActive: false,
-                      ),
-                    ),
-                    SizedBox(width: 4),
-                    Expanded(
-                      child: _TipAmountPresetButton(
-                        label: 'K10',
-                        isActive: true,
-                      ),
-                    ),
-                    SizedBox(width: 4),
-                    Expanded(
-                      child: _TipAmountPresetButton(
-                        label: 'K20',
-                        isActive: false,
-                      ),
-                    ),
-                    SizedBox(width: 4),
-                    Expanded(
-                      child: _TipAmountPresetButton(
-                        label: 'Custom',
-                        isActive: false,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8), // gap-space-sm
-
-                // Footer
-                Padding(
-                  padding: const EdgeInsets.only(top: 4), // pt-space-xs
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: Row(
-                          children: [
-                            const Icon(
-                              Icons.verified_user_outlined,
-                              size: 13,
-                              color: DundaColors.primary,
-                            ),
-                            const SizedBox(width: 4), // gap-1
-                            Flexible(
-                              child: Text(
-                                '100% Goes to Artist',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: DundaTypography.bodySm(
-                                  color: DundaColors.onSurfaceVariant,
-                                ).copyWith(fontSize: 11),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        'No Extra Fees',
-                        style: DundaTypography.bodySm(
-                          color: DundaColors.secondary,
-                        ).copyWith(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
         ],
-      ),
-    );
-  }
-}
-
-class _HeaderIconButton extends StatefulWidget {
-  final IconData icon;
-  final double size;
-  final VoidCallback onTap;
-
-  const _HeaderIconButton({
-    required this.icon,
-    required this.size,
-    required this.onTap,
-  });
-
-  @override
-  State<_HeaderIconButton> createState() => _HeaderIconButtonState();
-}
-
-class _HeaderIconButtonState extends State<_HeaderIconButton> {
-  bool _isHovered = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return MouseRegion(
-      onEnter: (_) => setState(() => _isHovered = true),
-      onExit: (_) => setState(() => _isHovered = false),
-      cursor: SystemMouseCursors.click,
-      child: GestureDetector(
-        onTap: widget.onTap,
-        behavior: HitTestBehavior.opaque,
-        child: SizedBox(
-          width: 44, // w-11
-          height: 44, // h-11
-          child: Center(
-            child: Icon(
-              widget.icon,
-              size: widget.size,
-              color: _isHovered
-                  ? DundaColors.onSurface
-                  : DundaColors.onSurfaceVariant,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ActiveColorPillButton extends StatefulWidget {
-  final Widget child;
-  final VoidCallback onTap;
-
-  const _ActiveColorPillButton({
-    required this.child,
-    required this.onTap,
-  });
-
-  @override
-  State<_ActiveColorPillButton> createState() => _ActiveColorPillButtonState();
-}
-
-class _ActiveColorPillButtonState extends State<_ActiveColorPillButton> {
-  bool _isPressed = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      child: GestureDetector(
-        onTapDown: (_) => setState(() => _isPressed = true),
-        onTapUp: (_) {
-          setState(() => _isPressed = false);
-          widget.onTap();
-        },
-        onTapCancel: () => setState(() => _isPressed = false),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 120),
-          height: 32, // h-8
-          padding: const EdgeInsets.symmetric(horizontal: 8), // px-space-sm
-          decoration: BoxDecoration(
-            color: _isPressed
-                ? DundaColors.surfaceContainerHighest
-                : DundaColors.surfaceContainerHigh,
-            borderRadius: BorderRadius.circular(9999),
-          ),
-          alignment: Alignment.center,
-          child: widget.child,
-        ),
       ),
     );
   }
@@ -1430,10 +989,8 @@ class _UtilityActionTile extends StatefulWidget {
   final IconData icon;
   final Color circleBg;
   final Color iconColor;
-  final bool hasOrangeCircleGlow;
   final String title;
   final Color titleColor;
-  final bool isTitleBold;
   final String subtitle;
   final Color subtitleColor;
   final VoidCallback onTap;
@@ -1442,10 +999,8 @@ class _UtilityActionTile extends StatefulWidget {
     required this.icon,
     required this.circleBg,
     required this.iconColor,
-    this.hasOrangeCircleGlow = false,
     required this.title,
     required this.titleColor,
-    this.isTitleBold = false,
     required this.subtitle,
     required this.subtitleColor,
     required this.onTap,
@@ -1457,13 +1012,10 @@ class _UtilityActionTile extends StatefulWidget {
 
 class _UtilityActionTileState extends State<_UtilityActionTile> {
   bool _isPressed = false;
-  bool _isHovered = false;
 
   @override
   Widget build(BuildContext context) {
     return MouseRegion(
-      onEnter: (_) => setState(() => _isHovered = true),
-      onExit: (_) => setState(() => _isHovered = false),
       cursor: SystemMouseCursors.click,
       child: GestureDetector(
         onTapDown: (_) => setState(() => _isPressed = true),
@@ -1484,31 +1036,18 @@ class _UtilityActionTileState extends State<_UtilityActionTile> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              AnimatedScale(
-                scale: (_isHovered && widget.hasOrangeCircleGlow) ? 1.05 : 1.0,
-                duration: const Duration(milliseconds: 150),
-                child: Container(
-                  width: 36, // w-9
-                  height: 36, // h-9
-                  decoration: BoxDecoration(
-                    color: widget.circleBg,
-                    shape: BoxShape.circle,
-                    boxShadow: widget.hasOrangeCircleGlow
-                        ? [
-                            BoxShadow(
-                              color: const Color(0xFFFD6C00)
-                                  .withValues(alpha: 0.30),
-                              blurRadius: 12,
-                            ),
-                          ]
-                        : null,
-                  ),
-                  alignment: Alignment.center,
-                  child: Icon(
-                    widget.icon,
-                    size: 20,
-                    color: widget.iconColor,
-                  ),
+              Container(
+                width: 36, // w-9
+                height: 36, // h-9
+                decoration: BoxDecoration(
+                  color: widget.circleBg,
+                  shape: BoxShape.circle,
+                ),
+                alignment: Alignment.center,
+                child: Icon(
+                  widget.icon,
+                  size: 20,
+                  color: widget.iconColor,
                 ),
               ),
               const SizedBox(height: 4), // mt-1
@@ -1518,8 +1057,7 @@ class _UtilityActionTileState extends State<_UtilityActionTile> {
                 overflow: TextOverflow.ellipsis,
                 style: DundaTypography.labelSm(
                   color: widget.titleColor,
-                  fontWeight:
-                      widget.isTitleBold ? FontWeight.w700 : FontWeight.w700,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               Text(
@@ -1534,74 +1072,6 @@ class _UtilityActionTileState extends State<_UtilityActionTile> {
                 ),
               ),
             ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _TipAmountPresetButton extends StatefulWidget {
-  final String label;
-  final bool isActive;
-
-  const _TipAmountPresetButton({
-    required this.label,
-    required this.isActive,
-  });
-
-  @override
-  State<_TipAmountPresetButton> createState() => _TipAmountPresetButtonState();
-}
-
-class _TipAmountPresetButtonState extends State<_TipAmountPresetButton> {
-  bool _isHovered = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final bool highlight = widget.isActive || _isHovered;
-
-    return MouseRegion(
-      onEnter: (_) => setState(() => _isHovered = true),
-      onExit: (_) => setState(() => _isHovered = false),
-      cursor: SystemMouseCursors.click,
-      child: PressableScaleButton(
-        pressedScale: 0.95,
-        onTap: () {
-          final parsed =
-              int.tryParse(widget.label.replaceAll(RegExp(r'[^0-9]'), '')) ??
-                  10;
-          DundaStateController.instance.sendArtistMoMoTip(parsed);
-        },
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 150),
-          padding: const EdgeInsets.symmetric(vertical: 4), // py-space-xs
-          decoration: BoxDecoration(
-            color: highlight
-                ? DundaColors.secondaryContainer
-                : DundaColors.surfaceContainer,
-            borderRadius: BorderRadius.circular(12), // rounded-xl
-            boxShadow: widget.isActive
-                ? [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.15),
-                      blurRadius: 2,
-                      offset: const Offset(0, 1),
-                    ),
-                  ]
-                : null,
-          ),
-          alignment: Alignment.center,
-          child: Text(
-            widget.label,
-            textAlign: TextAlign.center,
-            style: DundaTypography.labelMd(
-              color: highlight
-                  ? DundaColors.onSecondary
-                  : DundaColors.onSurface,
-              fontWeight:
-                  widget.isActive ? FontWeight.w700 : FontWeight.w600,
-            ),
           ),
         ),
       ),

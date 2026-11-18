@@ -63,8 +63,7 @@ void main() {
     expect(find.text('Yo Maps - Aweah'), findsOneWidget);
   });
 
-  testWidgets(
-      'Dunda Music Player Screen renders track, lyrics, MoMo tips & toggles quality',
+  testWidgets('Dunda Music Player Screen renders track, offline status & lyrics',
       (WidgetTester tester) async {
     await tester.pumpWidget(
       const MaterialApp(
@@ -75,18 +74,16 @@ void main() {
     expect(find.text('Aweah (Acoustic VIP)'), findsOneWidget);
     expect(find.text('Yo Maps'), findsOneWidget);
     expect(find.text('Prod. by Mr Stash (Kalandanya Music)'), findsOneWidget);
-    expect(find.text('Best'), findsOneWidget);
+    expect(find.text('Downloaded'), findsOneWidget);
     expect(find.text('Live Lyrics'), findsOneWidget);
-    expect(find.text('Tip Yo Maps Directly'), findsOneWidget);
 
-    // Cycle audio quality Best -> Normal -> Lite
-    await tester.tap(find.text('Best'));
-    await tester.pump(const Duration(milliseconds: 150));
-    expect(find.text('Normal'), findsOneWidget);
-
-    await tester.tap(find.text('Normal'));
-    await tester.pump(const Duration(milliseconds: 150));
-    expect(find.text('Lite'), findsOneWidget);
+    expect(find.text('Now Playing Studio'), findsNothing);
+    expect(find.text('Speaker'), findsNothing);
+    expect(find.text('Best'), findsNothing);
+    expect(find.text('Boost Artist'), findsNothing);
+    expect(find.text('Share Lyric'), findsNothing);
+    expect(find.text('Save Track'), findsNothing);
+    expect(find.text('Tip Yo Maps Directly'), findsNothing);
   });
 
   testWidgets('Dunda Explore Screen renders search, charts, beatmakers & genres',

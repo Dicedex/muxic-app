@@ -50,7 +50,6 @@ class _BeatmakerData {
 
 class _GenreTileData {
   final String badgeText;
-  final Color badgeTextColor;
   final IconData? trailingBadgeIcon;
   final String title;
   final Color titleColor;
@@ -59,7 +58,6 @@ class _GenreTileData {
 
   const _GenreTileData({
     required this.badgeText,
-    required this.badgeTextColor,
     this.trailingBadgeIcon,
     required this.title,
     required this.titleColor,
@@ -255,7 +253,6 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
   static final List<_GenreTileData> _genreTiles = [
     _GenreTileData(
       badgeText: 'Homegrown',
-      badgeTextColor: DundaColors.primaryContainer,
       title: 'Afrobeats & Kalindula',
       titleColor: DundaColors.onPrimaryContainer,
       gradientColors: [
@@ -268,7 +265,6 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
     ),
     const _GenreTileData(
       badgeText: 'Continental',
-      badgeTextColor: DundaColors.secondaryFixed,
       title: 'Afrobeats & Pan-African',
       titleColor: DundaColors.onSurface,
       gradientColors: [
@@ -281,7 +277,6 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
     ),
     const _GenreTileData(
       badgeText: 'Log Drum',
-      badgeTextColor: DundaColors.primary,
       title: 'Amapiano Groove',
       titleColor: DundaColors.onSurface,
       gradientColors: [
@@ -294,7 +289,6 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
     ),
     const _GenreTileData(
       badgeText: 'Bars & Rhymes',
-      badgeTextColor: DundaColors.tertiaryFixed,
       title: 'Hip-Hop & Drill',
       titleColor: DundaColors.onSurface,
       gradientColors: [
@@ -307,7 +301,6 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
     ),
     const _GenreTileData(
       badgeText: 'Inspiration',
-      badgeTextColor: DundaColors.primaryFixed,
       title: 'Gospel & Soul Uplift',
       titleColor: DundaColors.onSurface,
       gradientColors: [
@@ -320,7 +313,6 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
     ),
     const _GenreTileData(
       badgeText: 'Smooth',
-      badgeTextColor: DundaColors.secondaryFixed,
       title: 'Late Night R&B',
       titleColor: DundaColors.onSurface,
       gradientColors: [
@@ -333,7 +325,6 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
     ),
     const _GenreTileData(
       badgeText: 'Radio Replay',
-      badgeTextColor: DundaColors.secondary,
       trailingBadgeIcon: Icons.radio_outlined,
       title: 'Live FM Studio Tapes',
       titleColor: DundaColors.onSurface,
@@ -347,7 +338,6 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
     ),
     _GenreTileData(
       badgeText: 'Street Anthems',
-      badgeTextColor: DundaColors.primary,
       title: 'Street Bama Yubu',
       titleColor: DundaColors.onSurface,
       gradientColors: [
@@ -2106,7 +2096,7 @@ class _GenreVibeTileState extends State<_GenreVibeTile> {
                             child: Text(
                               t.badgeText.toUpperCase(),
                               style: DundaTypography.labelSm(
-                                color: t.badgeTextColor,
+                                color: DundaColors.onSurface,
                                 fontWeight: FontWeight.w700,
                               ).copyWith(fontSize: 9),
                             ),
@@ -2116,7 +2106,7 @@ class _GenreVibeTileState extends State<_GenreVibeTile> {
                             Icon(
                               t.trailingBadgeIcon,
                               size: 14,
-                              color: DundaColors.secondary,
+                              color: DundaColors.onSurface,
                             ),
                           ],
                         ],
