@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import '../main.dart';
 import '../widgets/dunda_motion.dart';
+import 'podcast_player_screen.dart';
 
 class _ShowEpisodeItem {
   final String id;
@@ -280,13 +281,7 @@ class _DundaPodcastShowScreenState extends State<DundaPodcastShowScreen> {
                 ),
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-                  child: _buildCommunityVoiceNoteCard(),
-                ),
-              ),
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(20, 0, 20, bottomPadding + 112),
+                  padding: EdgeInsets.fromLTRB(20, 12, 20, bottomPadding + 112),
                   child: _buildCreatorsSection(),
                 ),
               ),
@@ -421,8 +416,10 @@ class _DundaPodcastShowScreenState extends State<DundaPodcastShowScreen> {
                     top: 12,
                     left: 12,
                     right: 12,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      spacing: 8,
+                      runSpacing: 6,
                       children: [
                         Container(
                           padding: const EdgeInsets.symmetric(
@@ -1288,129 +1285,6 @@ class _DundaPodcastShowScreenState extends State<DundaPodcastShowScreen> {
     );
   }
 
-  Widget _buildCommunityVoiceNoteCard() {
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: DundaColors.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: DundaElevation.cardLow,
-      ),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: DundaColors.secondaryContainer,
-                  shape: BoxShape.circle,
-                  boxShadow: DundaElevation.cardLow,
-                ),
-                child: const Icon(
-                  Icons.mic_rounded,
-                  color: DundaColors.onSecondaryContainer,
-                  size: 22,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Community Voice Note',
-                      style: DundaTypography.headlineMd(
-                        color: DundaColors.onSurface,
-                      ).copyWith(fontWeight: FontWeight.w700),
-                    ),
-                    Text(
-                      'Send a 30s shoutout or debate topic',
-                      style: DundaTypography.bodySm(
-                        color: DundaColors.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Row(
-            children: [
-              Expanded(
-                child: PressableScaleButton(
-                  pressedScale: 0.96,
-                  onTap: () => _showFeedback('Voice recorder ready'),
-                  child: Container(
-                    height: 42,
-                    decoration: BoxDecoration(
-                      color: DundaColors.surfaceContainerHigh,
-                      borderRadius: BorderRadius.circular(10),
-                      boxShadow: DundaElevation.cardLow,
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(
-                          Icons.record_voice_over_rounded,
-                          size: 17,
-                          color: DundaColors.secondary,
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          'Record Note',
-                          style: DundaTypography.labelMd(
-                            color: DundaColors.onSurface,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: PressableScaleButton(
-                  pressedScale: 0.96,
-                  onTap: () => _showFeedback('Studio chat opened'),
-                  child: Container(
-                    height: 42,
-                    decoration: BoxDecoration(
-                      color: DundaColors.surfaceContainerHigh,
-                      borderRadius: BorderRadius.circular(10),
-                      boxShadow: DundaElevation.cardLow,
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(
-                          Icons.chat_bubble_outline_rounded,
-                          size: 17,
-                          color: DundaColors.primary,
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          'Studio Chat',
-                          style: DundaTypography.labelMd(
-                            color: DundaColors.onSurface,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildCreatorsSection() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1530,28 +1404,44 @@ class _DundaPodcastShowScreenState extends State<DundaPodcastShowScreen> {
                   ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          _activeEpisode.title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: DundaTypography.titleSm(
-                            color: DundaColors.onSurface,
-                            fontWeight: FontWeight.w700,
-                          ).copyWith(fontSize: 13),
-                        ),
-                        Text(
-                          '${widget.showTitle} • 32 kbps LITE',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: DundaTypography.bodySm(
-                            color: DundaColors.onSurfaceVariant,
-                          ).copyWith(fontSize: 11),
-                        ),
-                      ],
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => DundaPodcastPlayerScreen(
+                              showTitle: widget.showTitle,
+                              hostName: 'Hosted by ${widget.hostName}',
+                              episodeTitle: _activeEpisode.title,
+                              durationLabel: _activeEpisode.duration,
+                              imageUrl: widget.imageUrl,
+                            ),
+                          ),
+                        );
+                      },
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            _activeEpisode.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: DundaTypography.titleSm(
+                              color: DundaColors.onSurface,
+                              fontWeight: FontWeight.w700,
+                            ).copyWith(fontSize: 13),
+                          ),
+                          Text(
+                            '${widget.showTitle} • 32 kbps LITE',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: DundaTypography.bodySm(
+                              color: DundaColors.onSurfaceVariant,
+                            ).copyWith(fontSize: 11),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                   IconButton(

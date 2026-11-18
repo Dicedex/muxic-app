@@ -9,6 +9,7 @@ import 'package:muxic_app/screens/home_screen.dart';
 import 'package:muxic_app/screens/library_screen.dart';
 import 'package:muxic_app/screens/login_screen.dart';
 import 'package:muxic_app/screens/music_player_screen.dart';
+import 'package:muxic_app/screens/podcast_player_screen.dart';
 import 'package:muxic_app/screens/podcast_screen.dart';
 import 'package:muxic_app/screens/podcast_show_screen.dart';
 import 'package:muxic_app/screens/privacy_policy_screen.dart';
@@ -98,6 +99,13 @@ void main() {
 
     expect(find.text('Top Charts'), findsOneWidget);
     expect(find.text('Top 20 Global'), findsOneWidget);
+    expect(find.text('Show More'), findsOneWidget);
+    expect(find.text('Never Fold'), findsNothing);
+
+    await tester.tap(find.text('Show More'));
+    await tester.pump();
+    expect(find.text('Show Less'), findsOneWidget);
+    expect(find.text('Never Fold'), findsOneWidget);
 
     await tester.drag(find.byType(CustomScrollView), const Offset(0, -600));
     await tester.pump();
@@ -713,13 +721,43 @@ void main() {
 
     expect(find.text('That Zed Podcast'), findsNWidgets(2));
     expect(find.text('Subscribed'), findsOneWidget);
-    expect(find.text('About the Show'), findsOneWidget);
-    expect(find.text('All Episodes'), findsOneWidget);
 
-    await tester.drag(find.byType(CustomScrollView), const Offset(0, -350));
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -250));
     await tester.pump();
     await tester.tap(find.text('Subscribed'));
     await tester.pump();
     expect(find.text('Subscribe'), findsOneWidget);
+
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -400));
+    await tester.pump();
+    expect(find.text('About the Show'), findsOneWidget);
+    expect(find.text('All Episodes'), findsOneWidget);
+  });
+
+  testWidgets(
+      'Dunda Podcast Player Screen renders controls, chapters & live transcript',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: DundaPodcastPlayerScreen(),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.text('NOW PLAYING'), findsOneWidget);
+    expect(find.text('That Zed Podcast'), findsOneWidget);
+    expect(find.text('1.2x'), findsOneWidget);
+    expect(find.text('45m'), findsOneWidget);
+
+    await tester.drag(find.byType(SingleChildScrollView), const Offset(0, -350));
+    await tester.pump();
+    await tester.tap(find.text('1.2x'));
+    await tester.pump();
+    expect(find.text('1.5x'), findsOneWidget);
+
+    await tester.drag(find.byType(SingleChildScrollView), const Offset(0, -400));
+    await tester.pump();
+    expect(find.text('Episode Chapters'), findsOneWidget);
+    expect(find.text('Live Transcript'), findsOneWidget);
   });
 }

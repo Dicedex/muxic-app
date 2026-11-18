@@ -2,6 +2,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import '../main.dart';
 import '../widgets/dunda_motion.dart';
+import 'podcast_player_screen.dart';
 import 'podcast_show_screen.dart';
 
 class _PodcastEpisode {
@@ -384,8 +385,7 @@ class _DundaPodcastScreenState extends State<DundaPodcastScreen> {
     final filteredShows = _filteredShows;
     final heroEpisode =
         filteredEpisodes.isNotEmpty ? filteredEpisodes.first : _episodes.first;
-    final continueListening =
-        _episodes.where((e) => e.progress > 0).toList();
+    final continueListening = _episodes.where((e) => e.progress > 0).toList();
 
     return Scaffold(
       backgroundColor: DundaColors.surface,
@@ -565,63 +565,15 @@ class _DundaPodcastScreenState extends State<DundaPodcastScreen> {
                 child: _buildTopShowsSection(filteredShows),
               ),
               const SliverToBoxAdapter(child: SizedBox(height: 24)),
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Trending Episodes Today',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: DundaTypography.headlineMd(
-                                color: DundaColors.onSurface,
-                              ).copyWith(fontWeight: FontWeight.w800),
-                            ),
-                            Text(
-                              '${filteredEpisodes.length} episodes available',
-                              style: DundaTypography.bodySm(
-                                color: DundaColors.onSurfaceVariant,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      PressableScaleButton(
-                        pressedScale: 0.95,
-                        onTap: _openCategoriesSheet,
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(
-                              Icons.tune_rounded,
-                              size: 16,
-                              color: DundaColors.onSurfaceVariant,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              'Filter',
-                              style: DundaTypography.labelMd(
-                                color: DundaColors.onSurfaceVariant,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
               if (filteredEpisodes.isEmpty)
                 SliverToBoxAdapter(
                   child: Padding(
-                    padding: const EdgeInsets.all(32),
+                    padding: EdgeInsets.fromLTRB(
+                      20,
+                      16,
+                      20,
+                      bottomPadding + (_activeEpisode != null ? 116 : 32),
+                    ),
                     child: Center(
                       child: Text(
                         'No podcast episodes match your filter.',
@@ -633,25 +585,9 @@ class _DundaPodcastScreenState extends State<DundaPodcastScreen> {
                   ),
                 )
               else
-                SliverPadding(
-                  padding: EdgeInsets.fromLTRB(
-                    20,
-                    0,
-                    20,
-                    bottomPadding + (_activeEpisode != null ? 116 : 32),
-                  ),
-                  sliver: SliverList(
-                    delegate: SliverChildBuilderDelegate(
-                      (context, index) {
-                        final ep = filteredEpisodes[index];
-                        return Padding(
-                          padding: const EdgeInsets.only(bottom: 12),
-                          child: _buildEpisodeTile(ep),
-                        );
-                      },
-                      childCount: filteredEpisodes.length,
-                    ),
-                  ),
+                ..._buildPodcastCategoryRows(
+                  filteredEpisodes,
+                  bottomPadding,
                 ),
             ],
           ),
@@ -774,7 +710,8 @@ class _DundaPodcastScreenState extends State<DundaPodcastScreen> {
                       end: Alignment.bottomCenter,
                       colors: [
                         Colors.transparent,
-                        DundaColors.surfaceContainerHigh.withValues(alpha: 0.55),
+                        DundaColors.surfaceContainerHigh
+                            .withValues(alpha: 0.55),
                         DundaColors.surfaceContainerHigh,
                       ],
                     ),
@@ -1333,153 +1270,252 @@ class _DundaPodcastScreenState extends State<DundaPodcastScreen> {
     );
   }
 
-  Widget _buildEpisodeTile(_PodcastEpisode ep) {
-    final isCurrent = _activeEpisode?.id == ep.id && _isPlaying;
-    final isSaved = _savedEpisodeIds.contains(ep.id);
+  List<Widget> _buildPodcastCategoryRows(
+    List<_PodcastEpisode> filteredEpisodes,
+    double bottomPadding,
+  ) {
+    final rows = <MapEntry<String, List<_PodcastEpisode>>>[];
+    if (_selectedCategory == 'All') {
+      rows.add(MapEntry('Trending', filteredEpisodes));
+      for (final cat in _categories.where((c) => c != 'All')) {
+        final items =
+            filteredEpisodes.where((e) => e.category == cat).toList();
+        if (items.isNotEmpty) {
+          rows.add(MapEntry(cat, items));
+        }
+      }
+    } else {
+      rows.add(MapEntry(_selectedCategory, filteredEpisodes));
+    }
 
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: isCurrent
-            ? DundaColors.surfaceContainerHigh
-            : DundaColors.surfaceContainer,
-        borderRadius: BorderRadius.circular(14),
-        boxShadow:
-            isCurrent ? DundaElevation.cardHigh : DundaElevation.cardLow,
-      ),
-      child: Row(
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(10),
-            child: SizedBox(
-              width: 54,
-              height: 54,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  DundaNetworkImage(
-                    url: ep.imageUrl,
-                    fit: BoxFit.cover,
-                  ),
-                  Container(
-                    color: Colors.black.withValues(alpha: 0.25),
-                    alignment: Alignment.center,
-                    child: Icon(
-                      isCurrent
-                          ? Icons.graphic_eq_rounded
-                          : Icons.podcasts_rounded,
-                      color: DundaColors.primary,
-                      size: 22,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '${ep.showName} • ${ep.publishedLabel}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: DundaTypography.labelSm(
-                    color: DundaColors.onSurfaceVariant,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  ep.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: DundaTypography.titleSm(
-                    color: DundaColors.onSurface,
-                    fontWeight: FontWeight.w700,
-                  ).copyWith(fontSize: 14),
-                ),
-                const SizedBox(height: 4),
-                Row(
+    const accents = [
+      DundaColors.secondary,
+      DundaColors.primary,
+      DundaColors.tertiary,
+      DundaColors.primaryFixedDim,
+    ];
+
+    return [
+      SliverPadding(
+        padding: EdgeInsets.only(
+          bottom: bottomPadding + (_activeEpisode != null ? 116 : 32),
+        ),
+        sliver: SliverList(
+          delegate: SliverChildBuilderDelegate(
+            (context, index) {
+              final entry = rows[index];
+              final accent = accents[index % accents.length];
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 22),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      ep.duration,
-                      style: DundaTypography.bodySm(
-                        color: DundaColors.onSurfaceVariant,
-                      ).copyWith(fontSize: 11),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 6,
+                                  height: 16,
+                                  decoration: BoxDecoration(
+                                    color: accent,
+                                    borderRadius: BorderRadius.circular(9999),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    entry.key,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: DundaTypography.headlineMd(
+                                      color: DundaColors.onSurface,
+                                    ).copyWith(fontWeight: FontWeight.w700),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          if (entry.key != 'Trending')
+                            GestureDetector(
+                              onTap: () => setState(
+                                () => _selectedCategory = entry.key,
+                              ),
+                              child: Text(
+                                'See All (${entry.value.length})',
+                                style: DundaTypography.labelMd(
+                                  color: DundaColors.onSurfaceVariant,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
-                    const SizedBox(width: 6),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 5,
-                        vertical: 1,
+                    const SizedBox(height: 10),
+                    SizedBox(
+                      height: 196,
+                      child: ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        physics: const BouncingScrollPhysics(),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: 6,
+                        ),
+                        itemCount: entry.value.length,
+                        separatorBuilder: (_, __) => const SizedBox(width: 12),
+                        itemBuilder: (context, idx) {
+                          return _buildCategoryEpisodeCard(entry.value[idx]);
+                        },
                       ),
-                      decoration: BoxDecoration(
-                        color: DundaColors.surfaceContainerHighest,
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                      child: Text(
-                        ep.quality,
-                        style: DundaTypography.labelSm(
-                          color: DundaColors.onSurfaceVariant,
-                          fontWeight: FontWeight.w700,
-                        ).copyWith(fontSize: 9.5),
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      ep.sizeLabel,
-                      style: DundaTypography.labelSm(
-                        color: DundaColors.secondary,
-                        fontWeight: FontWeight.w700,
-                      ).copyWith(fontSize: 10),
                     ),
                   ],
                 ),
+              );
+            },
+            childCount: rows.length,
+          ),
+        ),
+      ),
+    ];
+  }
+
+  Widget _buildCategoryEpisodeCard(_PodcastEpisode ep) {
+    final isCurrent = _activeEpisode?.id == ep.id && _isPlaying;
+
+    return PressableScaleButton(
+      pressedScale: 0.97,
+      onTap: () => _playEpisode(ep),
+      child: Container(
+        width: 192,
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: isCurrent
+              ? DundaColors.surfaceContainerHigh
+              : DundaColors.surfaceContainer,
+          borderRadius: BorderRadius.circular(14),
+          boxShadow:
+              isCurrent ? DundaElevation.cardHigh : DundaElevation.cardLow,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            SizedBox(
+              height: 90,
+              width: double.infinity,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    DundaNetworkImage(
+                      url: ep.imageUrl,
+                      fit: BoxFit.cover,
+                    ),
+                    Positioned(
+                      top: 6,
+                      left: 6,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: DundaColors.surfaceContainerLowest
+                              .withValues(alpha: 0.85),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text(
+                          ep.duration,
+                          style: DundaTypography.labelSm(
+                            color: DundaColors.onSurface,
+                            fontWeight: FontWeight.w700,
+                          ).copyWith(fontSize: 9),
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      bottom: 6,
+                      right: 6,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: DundaColors.surfaceContainerLowest
+                              .withValues(alpha: 0.85),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text(
+                          ep.quality,
+                          style: DundaTypography.labelSm(
+                            color: DundaColors.onSurface,
+                            fontWeight: FontWeight.w700,
+                          ).copyWith(fontSize: 9),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              ep.title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: DundaTypography.titleSm(
+                color: DundaColors.onSurface,
+                fontWeight: FontWeight.w700,
+              ).copyWith(fontSize: 13),
+            ),
+            Text(
+              ep.showName,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: DundaTypography.bodySm(
+                color: DundaColors.onSurfaceVariant,
+              ).copyWith(fontSize: 11),
+            ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  ep.sizeLabel,
+                  style: DundaTypography.labelSm(
+                    color: DundaColors.onSurfaceVariant,
+                    fontWeight: FontWeight.w700,
+                  ).copyWith(fontSize: 9.5),
+                ),
+                Container(
+                  width: 26,
+                  height: 26,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: isCurrent
+                        ? DundaColors.primaryContainer
+                        : DundaColors.surfaceContainerHigh,
+                  ),
+                  child: Icon(
+                    isCurrent
+                        ? Icons.pause_rounded
+                        : Icons.play_arrow_rounded,
+                    size: 16,
+                    color: isCurrent
+                        ? DundaColors.onPrimaryContainer
+                        : DundaColors.onSurface,
+                  ),
+                ),
               ],
             ),
-          ),
-          const SizedBox(width: 8),
-          PressableScaleButton(
-            pressedScale: 0.90,
-            onTap: () => _toggleSaved(ep),
-            child: Container(
-              width: 34,
-              height: 34,
-              decoration: const BoxDecoration(
-                color: DundaColors.surfaceContainerHigh,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                isSaved ? Icons.offline_pin_rounded : Icons.download_rounded,
-                size: 18,
-                color: isSaved
-                    ? DundaColors.primary
-                    : DundaColors.onSurfaceVariant,
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          PressableScaleButton(
-            pressedScale: 0.90,
-            onTap: () => _playEpisode(ep),
-            child: Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(
-                color: DundaColors.primaryContainer,
-                shape: BoxShape.circle,
-                boxShadow: DundaElevation.cardLow,
-              ),
-              child: Icon(
-                isCurrent ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                size: 22,
-                color: DundaColors.onPrimaryContainer,
-              ),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -1524,28 +1560,43 @@ class _DundaPodcastScreenState extends State<DundaPodcastScreen> {
                   ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          ep.showName,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: DundaTypography.titleSm(
-                            color: DundaColors.onSurface,
-                            fontWeight: FontWeight.w700,
-                          ).copyWith(fontSize: 13),
-                        ),
-                        Text(
-                          ep.title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: DundaTypography.bodySm(
-                            color: DundaColors.onSurfaceVariant,
-                          ).copyWith(fontSize: 11),
-                        ),
-                      ],
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => DundaPodcastPlayerScreen(
+                              showTitle: ep.showName,
+                              episodeTitle: ep.title,
+                              durationLabel: ep.duration,
+                              imageUrl: ep.imageUrl,
+                            ),
+                          ),
+                        );
+                      },
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            ep.showName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: DundaTypography.titleSm(
+                              color: DundaColors.onSurface,
+                              fontWeight: FontWeight.w700,
+                            ).copyWith(fontSize: 13),
+                          ),
+                          Text(
+                            ep.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: DundaTypography.bodySm(
+                              color: DundaColors.onSurfaceVariant,
+                            ).copyWith(fontSize: 11),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                   IconButton(

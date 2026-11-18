@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import '../main.dart';
@@ -69,25 +70,9 @@ class _GenreTileData {
 
 class _DundaExploreScreenState extends State<DundaExploreScreen>
     with SingleTickerProviderStateMixin {
+  bool _chartsExpanded = false;
   static const String _dundaLogoUrl =
       'https://lh3.googleusercontent.com/aida/ALJJyrDLff_A9eCZrCVifmM0GmNZ-VIIYY6p5EMnL-D4CvmskUf1c2HW_GCgUrTKFKI0PZS3Cjki_Sk3kLSvxHYSazhF7u6MpepGGYTcaHZvQ6yszGaS-JMlJrVUQmx3dVVWIUegmwMATSJ1XWdk7GffZd7qf4UrGQ-OiDdzFMbQZRdvZEpfrKVQUQJe8SeycE3ZHCRPZIiHJgSktzrwkWg8MvocC-uWKw7mk_Gym08chUbe';
-
-  static const List<String> _filterPills = [
-    'All',
-    'Afrobeats',
-    'Producers',
-    'Campus Hits',
-    'Lyrics',
-    'Podcasts',
-  ];
-
-  static const List<String> _trendingTags = [
-    '#YoMaps',
-    '#GlobalHipHop2025',
-    '#Chef187',
-    '#NewZedMusic',
-    '#MoMoBeats',
-  ];
 
   static const List<_ChartTrackData> _top20ZambiaTracks = [
     _ChartTrackData(
@@ -114,6 +99,22 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
       rankDelta: 1,
       imageUrl:
           'https://lh3.googleusercontent.com/aida-public/AB6AXuBcdCEMGr_pwwedMERGqT73RNE7OI2g9ER4zFCpeeh5tT8wwxKKFaYHx2ICB1hT9UrDG8JLVQN9yA1vRr51xM0B4msJc62qBAdfA_Dck_uYsorURO5wZTchIWYIx85RUPxtIb467fOKj7dApeD-lGb8DpMcgiSthLTIk2pDMje6gW11N6JCytmXnqwCkJUISB-uKUo1utr4CWHRVHtv1lwCCuD0SD_q29VmHCXSglo',
+    ),
+    _ChartTrackData(
+      rank: 4,
+      title: 'Never Fold',
+      artist: 'Slapdee',
+      rankDelta: 2,
+      imageUrl:
+          'https://lh3.googleusercontent.com/aida-public/AB6AXuAMGhGqtfB4EDWNM5dJeDeouQA5WeuyYEd9APmPbj-_YcYeumFJu_UsVPhSSSiuNq9TvttFkt0LNyumLm_wCo0XkVpZQk-T9bmrOT1Et4Dvxz13Cficf2R6PZehJGbQfUHPfh6H-jDYRqBHjw0xlrwI87t3yvkeJzJ9waS6WTe6ACWnxEx48w72wGP_pC8fEGgRjeI_BwQzckc3Wb72vVKecb0s3LzPRahqPLKwFRs',
+    ),
+    _ChartTrackData(
+      rank: 5,
+      title: 'Amalango',
+      artist: 'Towela Kaira',
+      rankDelta: 1,
+      imageUrl:
+          'https://lh3.googleusercontent.com/aida-public/AB6AXuAyuYOavrAo2i6k2apxkCgceguCBNYdXfC8FODEmuZ9aBTun8uqua7OrYqxeUb99UPC9imYIstt2JGftP4WpONLFejw-79ThoK_buNY4mb4y8vhvDZZw0SXK-u32_jGKS7bTpqcZLWGiUI_b0liJT1AmKhGmGximygGjwtDvHUBpOZQ0_k8Y7KkLluxtJnZFWTNYc2fz9Gc3E17M2qXBTRCs-3gdeldeibCAI0QY_k',
     ),
   ];
 
@@ -142,6 +143,22 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
       imageUrl:
           'https://lh3.googleusercontent.com/aida-public/AB6AXuBC65EzlWwNhG10h0_Ro1pItZlBkj4GNqxcm54vaCLhBFN5YEBHCV6DMC1M_gojJMZO_Xc4DDNLG0s2Q4i6LXA2PNYA_NvF1CUpJcCXKYD9yVTFMJE2AfjKCkUSDSePjVM2ZJZFWnHnqbuko4VTYfx_CdK0QhDkd33QKzEf6KDoBUuH11Bc-fpvBBJXQNpxFNDRS2bE4rcHi856BMbOo5GwIKIdax3SXpARTqbm1zo',
     ),
+    _ChartTrackData(
+      rank: 4,
+      title: 'Aweah',
+      artist: 'Yo Maps',
+      rankDelta: 1,
+      imageUrl:
+          'https://lh3.googleusercontent.com/aida-public/AB6AXuBaYj_aFRVmBoB7L7ojK84WxiQtf0Skk3gwcin4HT76PmwVZBfR31BGzpNCoQVil1p-H7Gos60ZKjZx3l_H-rbSkK4oITQjejPfQ1hwQdIAFePGeVcmnkBVUrMRuN6DTtvVomIPM4W-Wv4nFEIZxYWtYCBeco3ek3ppHjYPT198mxRVvU00Pco19yfBWV7DN0ECAwSJ4_6ixsB5ak-uEXm5LcMXRY3xxI10K-4ucM0',
+    ),
+    _ChartTrackData(
+      rank: 5,
+      title: 'Ba Yubu',
+      artist: 'Chef 187',
+      rankDelta: null,
+      imageUrl:
+          'https://lh3.googleusercontent.com/aida-public/AB6AXuCc8AKQlp_mKI4n-HewPQWU6xPwxrES0AKpf48DI_DnAhiJ1eJOAEztiSEwa8MKghGKnqc38YVsijvLycE2MIDektLm_7NPVkse-cRmlnnBRgREwPOYoYFHb4Grk2tEMgpCTtouGrqhxOGo6a8sP77F-l2SNs_Vaz3VTq_k-wzmu7sawfcF26WFxTMnAPin1nvRDi8nyqqWL8Fixtr9v0zq904t_lxuN__0qCfxLY0',
+    ),
   ];
 
   static const List<_ChartTrackData> _copperbeltAnthemsTracks = [
@@ -168,6 +185,22 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
       rankDelta: 1,
       imageUrl:
           'https://lh3.googleusercontent.com/aida-public/AB6AXuAGsWeqRGgJvLM0nl21rQ0hEITB3w8k7YyBe39YzXwLBMxpswVgbgiqokAp_EDOAmjHI3rtfcbSFKQ6BFFce0yqfYfOZRYpcs45X1DzlxRs_d3qWnI2ytsCerLp3TxTP3c2gFj6D1L5DYQLYFItWWJYLCvQugV1a4rW7fYKLgE-YorTrp61JF09TtI5ogOHlX5NDTnCyf93uw6z9BRFjPLVUvusgjEfWpv1s5NIpCk',
+    ),
+    _ChartTrackData(
+      rank: 4,
+      title: 'Fwedede',
+      artist: 'Dizmo ft. Jae Cash',
+      rankDelta: 2,
+      imageUrl:
+          'https://lh3.googleusercontent.com/aida-public/AB6AXuDwN__A6qe8rBHSg7DqWnoxJGWoAz3-Pqct9pyigqsVWOwiE5a_0alAPprwZH8-32vOxFJm2-MnZ2TDPayxp9AzkmhgiOSJQv_F7VvAkrDM7LW_uH0b-Yy8tug9jECdQoz6lafh6mSPKE3_8JPbR9mAPFivKHHTcR6fJ0ylFZd0yHarMoiCLL7NxgIT-gh03Rj_rjQIjz758E_YgOoboUc5PdnpzNYfLl8JeAeZXrY',
+    ),
+    _ChartTrackData(
+      rank: 5,
+      title: 'Blessings',
+      artist: 'Pompi',
+      rankDelta: null,
+      imageUrl:
+          'https://lh3.googleusercontent.com/aida-public/AB6AXuDsRvbNS9s9i8hwny8FW7BBv8r3RgPb5lLVQpqILc2WbuHJZnH-mex6rwOWIpfq3g2srDkPbYMFrZt-fbDvMAiHQH8mi0wGm-V5a_gJHy36MKDWu7SCPPdQ5dF-aZfkgCVZIwvD6nxa91K9EYsFf8ME9shI5oPRG7ZrpWvWnmHVI1tYp0W1WbygCXlGLUcZLzdrWa1VnL5UvlySVbfOMoVn64Q_u7bLmUjgxoN2GJU',
     ),
   ];
 
@@ -420,7 +453,7 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
                   SliverPersistentHeader(
                     pinned: true,
                     delegate: _StickySearchDeckDelegate(
-                      height: 112,
+                      height: 68,
                       child: _buildStickySearchDeck(),
                     ),
                   ),
@@ -430,22 +463,16 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
                     padding: EdgeInsets.only(bottom: bottomPadding + 148),
                     sliver: SliverList(
                       delegate: SliverChildListDelegate([
-                        // 2. TRENDING TAGS STRIP
-                        _buildTrendingTagsStrip(),
-
-                        // DATA-SAVER BANNER CHIP
-                        _buildDataSaverBannerChip(),
-
-                        // 3. LIVE REGIONAL CHARTS CAROUSEL
+                        // 2. LIVE REGIONAL CHARTS CAROUSEL
                         _buildLiveRegionalChartsSection(),
 
-                        // 4. SEARCH BY PRODUCER / BEATMAKER STRIP
+                        // 3. SEARCH BY PRODUCER / BEATMAKER STRIP
                         _buildFindByBeatmakerSection(),
 
-                        // 5. BROWSE ALL GENRES & MOODS (2-COLUMN GRID)
+                        // 4. BROWSE ALL GENRES & MOODS (2-COLUMN GRID)
                         _buildExploreGenresGridSection(),
 
-                        // 6. CURATED DISCOVERY CALLOUT / COMMUNITY RADAR
+                        // 5. CURATED DISCOVERY CALLOUT / COMMUNITY RADAR
                         _buildLocalFrequencyRadarSection(),
                       ]),
                     ),
@@ -671,142 +698,8 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
                   ],
                 ),
               ),
-
-              // Quick Search Filter Pills
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    for (int i = 0; i < _filterPills.length; i++) ...[
-                      if (i > 0) const SizedBox(width: 4), // gap-space-xs
-                      _SearchFilterPill(
-                        label: _filterPills[i],
-                        isActive: i == 0,
-                      ),
-                    ],
-                  ],
-                ),
-              ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildTrendingTagsStrip() {
-    return Padding(
-      padding: const EdgeInsets.only(
-        left: 16, // px-gutter
-        right: 16,
-        top: 8, // pt-space-sm
-        bottom: 4, // pb-space-xs
-      ),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(vertical: 4), // py-1
-        child: Row(
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(right: 4), // pr-1
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(
-                    Icons.trending_up_rounded,
-                    size: 15,
-                    color: DundaColors.primary,
-                  ),
-                  const SizedBox(width: 4), // gap-1
-                  Text(
-                    'HOT',
-                    style: DundaTypography.labelSm(
-                      color: DundaColors.primary,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 4), // gap-space-xs
-            for (int i = 0; i < _trendingTags.length; i++) ...[
-              if (i > 0) const SizedBox(width: 4),
-              _TrendingHashtagPill(tag: _trendingTags[i]),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildDataSaverBannerChip() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 16, // px-gutter
-        vertical: 4, // my-space-xs
-      ),
-      child: Container(
-        padding: const EdgeInsets.all(8), // p-space-sm
-        decoration: BoxDecoration(
-          color: DundaColors.surfaceContainerLow,
-          borderRadius: BorderRadius.circular(8), // rounded-lg
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Expanded(
-              child: Row(
-                children: [
-                  const Icon(
-                    Icons.offline_bolt_outlined,
-                    size: 18,
-                    color: DundaColors.primary,
-                  ),
-                  const SizedBox(width: 4), // gap-space-xs
-                  Expanded(
-                    child: Text.rich(
-                      TextSpan(
-                        children: [
-                          TextSpan(
-                            text: 'Lite Audio',
-                            style: DundaTypography.bodySm(
-                              color: DundaColors.primary,
-                            ).copyWith(fontWeight: FontWeight.w600),
-                          ),
-                          TextSpan(
-                            text: ' available on all chart hits (<3MB)',
-                            style: DundaTypography.bodySm(
-                              color: DundaColors.onSurfaceVariant,
-                            ),
-                          ),
-                        ],
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 8),
-            Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 8, // px-2
-                vertical: 2, // py-0.5
-              ),
-              decoration: BoxDecoration(
-                color: DundaColors.surfaceContainerHigh,
-                borderRadius: BorderRadius.circular(9999),
-              ),
-              child: Text(
-                'ACTIVE',
-                style: DundaTypography.labelSm(
-                  color: DundaColors.primary,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          ],
         ),
       ),
     );
@@ -882,11 +775,17 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
                   ),
                 ),
                 const SizedBox(width: 8),
-                Text(
-                  'See all',
-                  style: DundaTypography.labelMd(
-                    color: DundaColors.primary,
-                    fontWeight: FontWeight.w600,
+                PressableScaleButton(
+                  pressedScale: 0.95,
+                  onTap: () {
+                    setState(() => _chartsExpanded = !_chartsExpanded);
+                  },
+                  child: Text(
+                    _chartsExpanded ? 'Show Less' : 'Show More',
+                    style: DundaTypography.labelMd(
+                      color: DundaColors.primary,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ],
@@ -1076,8 +975,10 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
                 ),
                 const SizedBox(height: 12), // mb-space-sm + pt-space-xs
 
-                // 3 Track Rows
-                for (int i = 0; i < tracks.length; i++) ...[
+                // Chart Track Rows (3 by default, up to 5 when expanded)
+                for (int i = 0;
+                    i < math.min(tracks.length, _chartsExpanded ? 5 : 3);
+                    i++) ...[
                   if (i > 0) const SizedBox(height: 8), // space-y-space-sm
                   _buildChartTrackRow(
                     track: tracks[i],
