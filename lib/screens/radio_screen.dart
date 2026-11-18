@@ -369,9 +369,10 @@ class _DundaRadioScreenState extends State<DundaRadioScreen>
             Container(
               width: 72,
               height: 72,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: DundaColors.surfaceContainer,
                 shape: BoxShape.circle,
+                boxShadow: DundaElevation.cardLow,
               ),
               child: const Icon(
                 Icons.radio_rounded,
@@ -432,7 +433,10 @@ class _DundaRadioScreenState extends State<DundaRadioScreen>
       child: BackdropFilter(
         filter: ui.ImageFilter.blur(sigmaX: 20, sigmaY: 20),
         child: Container(
-          color: DundaColors.surface.withValues(alpha: 0.88),
+          decoration: BoxDecoration(
+            color: DundaColors.surface.withValues(alpha: 0.88),
+            boxShadow: DundaElevation.cardLow,
+          ),
           padding: EdgeInsets.only(top: topPadding),
           child: SizedBox(
             height: 64,
@@ -766,14 +770,9 @@ class _DundaRadioScreenState extends State<DundaRadioScreen>
                         decoration: BoxDecoration(
                           color: isFav
                               ? DundaColors.primary.withValues(alpha: 0.14)
-                              : Colors.transparent,
+                              : DundaColors.surfaceContainerHigh,
                           borderRadius: BorderRadius.circular(9999),
-                          border: Border.all(
-                            color: isFav
-                                ? DundaColors.primary
-                                : DundaColors.outlineVariant
-                                    .withValues(alpha: 0.45),
-                          ),
+                          boxShadow: DundaElevation.cardLow,
                         ),
                         child: Text(
                           isFav ? 'SAVED' : 'MY LIST',
@@ -1018,11 +1017,11 @@ class _DundaRadioScreenState extends State<DundaRadioScreen>
         ),
         const SizedBox(height: 10),
         SizedBox(
-          height: 184,
+          height: 194,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             physics: const BouncingScrollPhysics(),
-            padding: const EdgeInsets.symmetric(horizontal: 20),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
             itemCount: stations.length,
             separatorBuilder: (_, __) => const SizedBox(width: 12),
             itemBuilder: (context, index) {
@@ -1040,6 +1039,9 @@ class _DundaRadioScreenState extends State<DundaRadioScreen>
                         ? DundaColors.surfaceContainerHigh
                         : DundaColors.surfaceContainer,
                     borderRadius: BorderRadius.circular(14),
+                    boxShadow: isSelected
+                        ? DundaElevation.cardHigh
+                        : DundaElevation.cardLow,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1330,7 +1332,7 @@ class _DundaRadioScreenState extends State<DundaRadioScreen>
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       physics: const BouncingScrollPhysics(),
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
         children: [
           for (var i = 0; i < cats.length; i++) ...[
@@ -1356,15 +1358,7 @@ class _DundaRadioScreenState extends State<DundaRadioScreen>
                           ? DundaColors.primaryContainer
                           : DundaColors.surfaceContainerHigh,
                       borderRadius: BorderRadius.circular(9999),
-                      boxShadow: isSelected
-                          ? [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.15),
-                                blurRadius: 2,
-                                offset: const Offset(0, 1),
-                              ),
-                            ]
-                          : null,
+                      boxShadow: DundaElevation.cardLow,
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -1559,6 +1553,8 @@ class _StationRowTile extends StatelessWidget {
               ? DundaColors.surfaceContainerHigh
               : DundaColors.surfaceContainerLow,
           borderRadius: BorderRadius.circular(18),
+          boxShadow:
+              isActive ? DundaElevation.cardHigh : DundaElevation.cardLow,
         ),
         child: Row(
           children: [

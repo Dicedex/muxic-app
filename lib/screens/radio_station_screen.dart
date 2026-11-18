@@ -383,7 +383,7 @@ class _DundaRadioStationScreenState extends State<DundaRadioStationScreen>
           decoration: BoxDecoration(
             color: DundaColors.surfaceContainerHighest.withValues(alpha: 0.65),
             borderRadius: BorderRadius.circular(16),
-            boxShadow: DundaElevation.emeraldGlow(alpha: 0.08, blur: 32),
+            boxShadow: DundaElevation.cardHigh,
           ),
           child: Column(
             children: [
@@ -579,6 +579,7 @@ class _DundaRadioStationScreenState extends State<DundaRadioStationScreen>
                       ? DundaColors.primary.withValues(alpha: 0.08)
                       : DundaColors.surfaceContainerLow,
                   borderRadius: BorderRadius.circular(12),
+                  boxShadow: DundaElevation.cardLow,
                 ),
                 child: Row(
                   children: [
@@ -686,6 +687,7 @@ class _DundaRadioStationScreenState extends State<DundaRadioStationScreen>
             decoration: BoxDecoration(
               color: DundaColors.surfaceContainerLow,
               borderRadius: BorderRadius.circular(14),
+              boxShadow: DundaElevation.cardLow,
             ),
             child: Row(
               children: [
@@ -735,6 +737,9 @@ class _DundaRadioStationScreenState extends State<DundaRadioStationScreen>
                         ? DundaColors.surfaceContainerHigh
                         : DundaColors.surfaceContainer,
                     borderRadius: BorderRadius.circular(14),
+                    boxShadow: isCurrent
+                        ? DundaElevation.cardHigh
+                        : DundaElevation.cardLow,
                   ),
                   child: Row(
                     children: [
@@ -824,6 +829,7 @@ class _DundaRadioStationScreenState extends State<DundaRadioStationScreen>
           decoration: BoxDecoration(
             color: DundaColors.surfaceContainerLow,
             borderRadius: BorderRadius.circular(16),
+            boxShadow: DundaElevation.cardLow,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -925,9 +931,10 @@ class _DundaRadioStationScreenState extends State<DundaRadioStationScreen>
       child: Container(
         width: 40,
         height: 40,
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           color: DundaColors.surfaceContainerHighest,
           shape: BoxShape.circle,
+          boxShadow: DundaElevation.cardLow,
         ),
         child: Icon(
           icon,
