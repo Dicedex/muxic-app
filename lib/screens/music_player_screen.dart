@@ -11,14 +11,56 @@ import '../widgets/swipeable_song_row.dart';
 class DundaMusicPlayerScreen extends StatefulWidget {
   const DundaMusicPlayerScreen({super.key});
 
+  /// Slide-up / slide-down route used when expanding from the Mini-Player
+  /// and collapsing back down.
+  static Route<void> buildRoute() {
+    return PageRouteBuilder<void>(
+      opaque: false,
+      barrierColor: Colors.transparent,
+      transitionDuration: const Duration(milliseconds: 300),
+      reverseTransitionDuration: const Duration(milliseconds: 240),
+      pageBuilder: (_, __, ___) => const DundaMusicPlayerScreen(),
+      transitionsBuilder: (_, animation, __, child) {
+        final curved = CurvedAnimation(
+          parent: animation,
+          curve: Curves.easeOutCubic,
+          reverseCurve: Curves.easeInCubic,
+        );
+        return SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(0, 1),
+            end: Offset.zero,
+          ).animate(curved),
+          child: child,
+        );
+      },
+    );
+  }
+
+  /// Opens the full-screen Now Playing sheet with a bottom-up slide transition.
+  static Future<void> open(BuildContext context) {
+    return Navigator.of(context).push<void>(buildRoute());
+  }
+
   @override
   State<DundaMusicPlayerScreen> createState() => _DundaMusicPlayerScreenState();
 }
 
-class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen> {
+class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen>
+    with SingleTickerProviderStateMixin {
   final DundaStateController _appState = DundaStateController.instance;
+  final ScrollController _scrollController = ScrollController();
   late final PageController _artworkPageController;
+  late final AnimationController _snapBackController;
   int _activeBottomTab = 0; // 0 = Live Lyrics, 1 = Up Next Queue
+
+  double _dragOffsetY = 0.0;
+  double _snapStartY = 0.0;
+  Offset? _pointerDownPosition;
+  DateTime? _pointerDownTime;
+  bool _isDraggingSheetDown = false;
+  bool _isHandleDragActive = false;
+  bool _isDismissing = false;
 
   bool get _isPlaying => _appState.isPlaying;
 
@@ -28,14 +70,100 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen> {
     _artworkPageController = PageController(
       initialPage: _appState.currentTrackIndex,
     );
+    _snapBackController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 220),
+    )..addListener(() {
+        if (!mounted) return;
+        final t = Curves.easeOutCubic.transform(_snapBackController.value);
+        setState(() {
+          _dragOffsetY = _snapStartY * (1.0 - t);
+        });
+      });
     _appState.addListener(_onGlobalStateChanged);
   }
 
   @override
   void dispose() {
     _appState.removeListener(_onGlobalStateChanged);
+    _scrollController.dispose();
     _artworkPageController.dispose();
+    _snapBackController.dispose();
     super.dispose();
+  }
+
+  void _animateBackToTop() {
+    if (_dragOffsetY <= 0) return;
+    _snapStartY = _dragOffsetY;
+    _snapBackController.forward(from: 0.0);
+  }
+
+  void _finishSheetDrag({double velocityY = 0.0}) {
+    if (_isDismissing) return;
+    final screenHeight = MediaQuery.sizeOf(context).height;
+    final threshold = math.min(120.0, screenHeight * 0.18);
+    if (_dragOffsetY > threshold || velocityY > 520) {
+      _isDismissing = true;
+      _goBack();
+    } else {
+      _animateBackToTop();
+    }
+  }
+
+  void _onBodyPointerDown(PointerDownEvent event) {
+    if (_isDismissing) return;
+    _snapBackController.stop();
+    _pointerDownPosition = event.position;
+    _pointerDownTime = DateTime.now();
+    _isDraggingSheetDown = false;
+  }
+
+  void _onBodyPointerMove(PointerMoveEvent event) {
+    if (_isDismissing || _isHandleDragActive) return;
+    final atTop =
+        !_scrollController.hasClients || _scrollController.offset <= 0.5;
+    if (!_isDraggingSheetDown) {
+      if (!atTop || _pointerDownPosition == null) return;
+      final totalDx = (event.position.dx - _pointerDownPosition!.dx).abs();
+      final totalDy = event.position.dy - _pointerDownPosition!.dy;
+      if (totalDy > 12 && totalDy > totalDx * 1.45) {
+        _isDraggingSheetDown = true;
+        if (_scrollController.hasClients && _scrollController.offset > 0) {
+          _scrollController.jumpTo(0);
+        }
+      } else {
+        return;
+      }
+    }
+
+    final screenHeight = MediaQuery.sizeOf(context).height;
+    setState(() {
+      _dragOffsetY = (_dragOffsetY + event.delta.dy).clamp(0.0, screenHeight);
+    });
+  }
+
+  void _onBodyPointerEnd(Offset? endPosition) {
+    if (_isHandleDragActive) return;
+    if (_isDraggingSheetDown) {
+      double velocityY = 0.0;
+      if (endPosition != null &&
+          _pointerDownPosition != null &&
+          _pointerDownTime != null) {
+        final elapsedMs =
+            DateTime.now().difference(_pointerDownTime!).inMilliseconds;
+        if (elapsedMs > 0) {
+          velocityY =
+              (endPosition.dy - _pointerDownPosition!.dy) / (elapsedMs / 1000);
+        }
+      }
+      _isDraggingSheetDown = false;
+      _pointerDownPosition = null;
+      _pointerDownTime = null;
+      _finishSheetDrag(velocityY: velocityY);
+    } else {
+      _pointerDownPosition = null;
+      _pointerDownTime = null;
+    }
   }
 
   void _onGlobalStateChanged() {
@@ -77,75 +205,130 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen> {
   Widget build(BuildContext context) {
     final topPadding = MediaQuery.paddingOf(context).top;
     final bottomPadding = MediaQuery.paddingOf(context).bottom;
+    final screenHeight = MediaQuery.sizeOf(context).height;
     final track = _appState.currentTrack;
+    final dragFraction =
+        screenHeight > 0 ? (_dragOffsetY / screenHeight).clamp(0.0, 1.0) : 0.0;
+    final cornerRadius =
+        _dragOffsetY > 0 ? (28.0 * (dragFraction * 4).clamp(0.0, 1.0)) : 0.0;
 
     return Scaffold(
-      backgroundColor: DundaColors.surface,
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              DundaColors.secondary.withValues(alpha: 0.10),
-              DundaColors.surface,
-              DundaColors.surface,
-            ],
-            stops: const [0.0, 0.42, 1.0],
-          ),
-        ),
-        child: SafeArea(
-          top: false,
-          bottom: false,
-          child: SingleChildScrollView(
-            physics: const BouncingScrollPhysics(),
-            padding: EdgeInsets.only(
-              top: topPadding + 6,
-              bottom: bottomPadding + 32,
+      backgroundColor: _dragOffsetY > 0
+          ? Colors.black.withValues(alpha: (1.0 - dragFraction) * 0.35)
+          : DundaColors.surface,
+      body: Listener(
+        onPointerDown: _onBodyPointerDown,
+        onPointerMove: _onBodyPointerMove,
+        onPointerUp: (e) => _onBodyPointerEnd(e.position),
+        onPointerCancel: (_) => _onBodyPointerEnd(null),
+        child: Transform.translate(
+          offset: Offset(0, _dragOffsetY),
+          child: ClipRRect(
+            borderRadius: BorderRadius.vertical(
+              top: Radius.circular(cornerRadius),
             ),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 520),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    // Subtle Apple Music / Spotify Top Grab Handle
-                    Center(
-                      child: Container(
-                        width: 38,
-                        height: 4,
-                        margin: const EdgeInsets.only(bottom: 6),
-                        decoration: BoxDecoration(
-                          color: DundaColors.onSurfaceVariant
-                              .withValues(alpha: 0.28),
-                          borderRadius: BorderRadius.circular(9999),
-                        ),
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    DundaColors.secondary.withValues(alpha: 0.10),
+                    DundaColors.surface,
+                    DundaColors.surface,
+                  ],
+                  stops: const [0.0, 0.42, 1.0],
+                ),
+              ),
+              child: SafeArea(
+                top: false,
+                bottom: false,
+                child: SingleChildScrollView(
+                  controller: _scrollController,
+                  physics: _isDraggingSheetDown
+                      ? const NeverScrollableScrollPhysics()
+                      : const ClampingScrollPhysics(),
+                  padding: EdgeInsets.only(
+                    top: topPadding + 6,
+                    bottom: bottomPadding + 32,
+                  ),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 520),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          // Dedicated Grab Handle + Header Drag Zone (works at any scroll offset)
+                          GestureDetector(
+                            key: const Key('now_playing_drag_handle'),
+                            behavior: HitTestBehavior.translucent,
+                            onVerticalDragStart: (_) {
+                              _snapBackController.stop();
+                              _isHandleDragActive = true;
+                            },
+                            onVerticalDragUpdate: (details) {
+                              if (_isDismissing) return;
+                              setState(() {
+                                _dragOffsetY =
+                                    (_dragOffsetY + details.delta.dy)
+                                        .clamp(0.0, screenHeight);
+                              });
+                            },
+                            onVerticalDragEnd: (details) {
+                              _isHandleDragActive = false;
+                              _finishSheetDrag(
+                                velocityY: details.primaryVelocity ?? 0.0,
+                              );
+                            },
+                            onVerticalDragCancel: () {
+                              _isHandleDragActive = false;
+                              _animateBackToTop();
+                            },
+                            child: Column(
+                              children: [
+                                // Subtle Apple Music / Spotify Top Grab Handle
+                                Center(
+                                  child: Container(
+                                    width: 38,
+                                    height: 4,
+                                    margin: const EdgeInsets.only(bottom: 6),
+                                    decoration: BoxDecoration(
+                                      color: DundaColors.onSurfaceVariant
+                                          .withValues(alpha: 0.28),
+                                      borderRadius: BorderRadius.circular(9999),
+                                    ),
+                                  ),
+                                ),
+
+                                // Top Navigation & Context Header
+                                _buildHeaderBar(track),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+
+                          // Hero Square Artwork (Apple Music Scale-on-Play)
+                          _buildArtworkHero(track),
+                          const SizedBox(height: 24),
+
+                          // Track Title, Artist & Producer
+                          _buildTrackMetadata(track),
+                          const SizedBox(height: 18),
+
+                          // Interactive Scrubber Slider
+                          _buildProgressScrubber(track),
+                          const SizedBox(height: 14),
+
+                          // Transport Controls (Shuffle, Prev, Play/Pause, Next, Repeat)
+                          _buildTransportControls(),
+                          const SizedBox(height: 24),
+
+                          // Spotify-Style Live Lyrics Card / Interactive Up Next Queue
+                          _buildLyricsOrQueueCard(track),
+                        ],
                       ),
                     ),
-
-                    // Top Navigation & Context Header
-                    _buildHeaderBar(track),
-                    const SizedBox(height: 16),
-
-                    // Hero Square Artwork (Apple Music Scale-on-Play)
-                    _buildArtworkHero(track),
-                    const SizedBox(height: 24),
-
-                    // Track Title, Artist & Producer
-                    _buildTrackMetadata(track),
-                    const SizedBox(height: 18),
-
-                    // Interactive Scrubber Slider
-                    _buildProgressScrubber(track),
-                    const SizedBox(height: 14),
-
-                    // Transport Controls (Shuffle, Prev, Play/Pause, Next, Repeat)
-                    _buildTransportControls(),
-                    const SizedBox(height: 24),
-
-                    // Spotify-Style Live Lyrics Card / Interactive Up Next Queue
-                    _buildLyricsOrQueueCard(track),
-                  ],
+                  ),
                 ),
               ),
             ),

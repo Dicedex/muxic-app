@@ -264,21 +264,8 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
                     ),
                   ),
 
-                  // Right Avatar Icon
-                  Container(
-                    width: 36,
-                    height: 36,
-                    decoration: const BoxDecoration(
-                      color: DundaColors.primaryContainer,
-                      shape: BoxShape.circle,
-                    ),
-                    alignment: Alignment.center,
-                    child: const Icon(
-                      Icons.person_rounded,
-                      size: 18,
-                      color: DundaColors.secondary,
-                    ),
-                  ),
+                  // Spacer to keep centered title balanced (profile logo lives only in Library)
+                  const SizedBox(width: 44, height: 44),
                 ],
               ),
             ),

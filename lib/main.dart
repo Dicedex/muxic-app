@@ -26,6 +26,7 @@ import 'screens/radio_station_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/signup_screen.dart';
 import 'screens/soundscape_step1_screen.dart';
+import 'screens/subscription_screen.dart';
 import 'screens/verify_otp_screen.dart';
 import 'screens/vibe_step3_screen.dart';
 import 'widgets/dunda_motion.dart';
@@ -245,6 +246,7 @@ class DundaApp extends StatelessWidget {
         '/playlist': (context) =>
             DundaPlaylistDetailScreen(playlist: DundaPlaylistData.catalog.first),
         '/profile': (context) => const DundaProfileScreen(),
+        '/subscription': (context) => const DundaSubscriptionScreen(),
         '/artist': (context) => const DundaArtistProfileScreen(),
         '/settings': (context) => const DundaSettingsScreen(),
         '/privacy-policy': (context) => const DundaPrivacyPolicyScreen(),
@@ -260,7 +262,12 @@ class DundaApp extends StatelessWidget {
         '/podcasts': (context) => const DundaPodcastScreen(),
         '/podcast-show': (context) => const DundaPodcastShowScreen(),
         '/podcast-player': (context) => const DundaPodcastPlayerScreen(),
-        '/player': (context) => const DundaMusicPlayerScreen(),
+      },
+      onGenerateRoute: (settings) {
+        if (settings.name == '/player') {
+          return DundaMusicPlayerScreen.buildRoute();
+        }
+        return null;
       },
     );
   }

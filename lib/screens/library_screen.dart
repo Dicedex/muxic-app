@@ -205,7 +205,8 @@ class _DundaLibraryScreenState extends State<DundaLibraryScreen> {
                   const SizedBox(width: 4),
                   _TopHeaderIconButton(
                     icon: Icons.add_rounded,
-                    onTap: () => Navigator.of(context).pushNamed('/settings'),
+                    onTap: () =>
+                        Navigator.of(context).pushNamed('/library-playlists'),
                   ),
                 ],
               ),

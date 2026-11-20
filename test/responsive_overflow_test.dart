@@ -18,6 +18,7 @@ import 'package:muxic_app/screens/radio_station_screen.dart';
 import 'package:muxic_app/screens/settings_screen.dart';
 import 'package:muxic_app/screens/signup_screen.dart';
 import 'package:muxic_app/screens/soundscape_step1_screen.dart';
+import 'package:muxic_app/screens/subscription_screen.dart';
 import 'package:muxic_app/screens/verify_otp_screen.dart';
 import 'package:muxic_app/screens/vibe_step3_screen.dart';
 import 'package:muxic_app/state/dunda_state_controller.dart';
@@ -47,6 +48,7 @@ void main() {
     '22. Playlist Detail': () =>
         DundaPlaylistDetailScreen(playlist: DundaPlaylistData.catalog.first),
     '23. Library Artists Grid': () => const DundaLibraryArtistsScreen(),
+    '24. Subscription': () => const DundaSubscriptionScreen(),
   };
 
   final viewports = <String, Size>{

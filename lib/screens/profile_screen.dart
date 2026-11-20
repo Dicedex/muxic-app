@@ -1,9 +1,14 @@
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import '../main.dart';
+import '../state/dunda_state_controller.dart';
 import '../widgets/dunda_mini_player.dart';
 import '../widgets/dunda_motion.dart';
+import 'subscription_screen.dart';
 
+/// Unified Profile & Settings screen combining current user info,
+/// audio & playback controls, storage & downloads, notifications & language,
+/// subscription entry card, and legal/support controls.
 class DundaProfileScreen extends StatefulWidget {
   const DundaProfileScreen({super.key});
 
@@ -12,29 +17,79 @@ class DundaProfileScreen extends StatefulWidget {
 }
 
 class _DundaProfileScreenState extends State<DundaProfileScreen> {
-  bool _dataSaverEnabled = true;
+  final DundaStateController _appState = DundaStateController.instance;
 
-  static const String _dundaLogoUrl =
-      'https://lh3.googleusercontent.com/aida/ALJJyrDLff_A9eCZrCVifmM0GmNZ-VIIYY6p5EMnL-D4CvmskUf1c2HW_GCgUrTKFKI0PZS3Cjki_Sk3kLSvxHYSazhF7u6MpepGGYTcaHZvQ6yszGaS-JMlJrVUQmx3dVVWIUegmwMATSJ1XWdk7GffZd7qf4UrGQ-OiDdzFMbQZRdvZEpfrKVQUQJe8SeycE3ZHCRPZIiHJgSktzrwkWg8MvocC-uWKw7mk_Gym08chUbe';
+  // Audio & Playback
+  bool _minibusBassBoost = true;
+  bool _liveFmVolumeMatch = true;
+  double _crossfadeSeconds = 4.0;
+
+  // Downloads & Storage
+  String _preferredStorageDrive = 'sd'; // 'internal' | 'sd'
+  bool _downloadWifiOnly = true;
+  bool _smartOvernightCache = true;
+
+  // Notifications & Language
+  bool _djOnAirAlerts = true;
+  bool _localReleaseRadar = true;
+  bool _momoExpiryHeadsUp = true;
+  String _selectedLanguage = 'English (Global)';
 
   static const String _avatarUrl =
       'https://lh3.googleusercontent.com/aida-public/AB6AXuDnBD6U2uTso7WUb9yQj9yWAHYJ2UvsRwWECzwoxzkaLEHi4oohQn5zlr8KoXm8w-NgJOnAFJl_yS5uLR4LdDjhcjK6hEa-ml9J2fCvZXvK6a03Qm34U8gBkgLU1aLpOJ_waN8R_eMBgo-zEyKo5GIKJtHo5qQfX3KMwWjTLJf-oeTi2p0Nhp59PST8mjxKcPA-r0Thwk0MUYlCb0WwcmWI5P6__oNRwmNCYkxXpDE';
 
+  static const List<String> _languages = [
+    'English (Global)',
+    'Cibemba',
+    'Chinyanja',
+    'Chitonga',
+    'Silozi',
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _appState.addListener(_onGlobalStateChanged);
+  }
+
+  @override
+  void dispose() {
+    _appState.removeListener(_onGlobalStateChanged);
+    super.dispose();
+  }
+
+  void _onGlobalStateChanged() {
+    if (mounted) setState(() {});
+  }
+
+  void _openSubscriptionScreen() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const DundaSubscriptionScreen(),
+      ),
+    );
+  }
+
   void _showSnack(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    messenger
+      ?..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text(
-            message,
-            style: DundaTypography.bodyMd(color: DundaColors.onSurface),
-          ),
-          backgroundColor: DundaColors.surfaceContainerHighest,
+          content: Text(message),
           behavior: SnackBarBehavior.floating,
           duration: const Duration(seconds: 2),
         ),
       );
   }
+
+  List<BoxShadow> get _cardShadow => [
+        BoxShadow(
+          color: Colors.black.withValues(alpha: 0.06),
+          blurRadius: 14,
+          offset: const Offset(0, 4),
+        ),
+      ];
 
   @override
   Widget build(BuildContext context) {
@@ -46,66 +101,92 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
       backgroundColor: DundaColors.surface,
       body: Stack(
         children: [
-          SingleChildScrollView(
-            physics: const BouncingScrollPhysics(),
-            padding: EdgeInsets.only(
-              top: topPadding + 76,
-              bottom: bottomPadding + 156,
-              left: 16,
-              right: 16,
-            ),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 640),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    DundaStaggeredEntrance(
-                      delay: const Duration(milliseconds: 40),
-                      child: _buildIdentityCard(),
-                    ),
-                    const SizedBox(height: 20),
-                    DundaStaggeredEntrance(
-                      delay: const Duration(milliseconds: 100),
-                      child: _buildActivePassCard(),
-                    ),
-                    const SizedBox(height: 12),
-                    DundaStaggeredEntrance(
-                      delay: const Duration(milliseconds: 140),
-                      child: _buildPassesTeaserRow(),
-                    ),
-                    const SizedBox(height: 24),
-                    DundaStaggeredEntrance(
-                      delay: const Duration(milliseconds: 180),
-                      child: _buildPreferencesSection(),
-                    ),
-                    const SizedBox(height: 24),
-                    DundaStaggeredEntrance(
-                      delay: const Duration(milliseconds: 220),
-                      child: _buildSupportAndLogoutSection(),
-                    ),
-                  ],
+          Positioned.fill(
+            child: SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              padding: EdgeInsets.only(
+                top: topPadding + 74,
+                bottom: bottomPadding + 156,
+                left: 16,
+                right: 16,
+              ),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 640),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // 1. User Information Card
+                      DundaStaggeredEntrance(
+                        delay: const Duration(milliseconds: 30),
+                        child: _buildIdentityCard(),
+                      ),
+                      const SizedBox(height: 22),
+
+                      // 2. Preferences & Account (Audio, Storage, Alerts & Language)
+                      DundaStaggeredEntrance(
+                        delay: const Duration(milliseconds: 80),
+                        child: _buildPreferencesHeader(),
+                      ),
+                      const SizedBox(height: 10),
+                      DundaStaggeredEntrance(
+                        delay: const Duration(milliseconds: 110),
+                        child: _buildAudioPlaybackCard(),
+                      ),
+                      const SizedBox(height: 14),
+                      DundaStaggeredEntrance(
+                        delay: const Duration(milliseconds: 140),
+                        child: _buildStorageDownloadsCard(),
+                      ),
+                      const SizedBox(height: 14),
+                      DundaStaggeredEntrance(
+                        delay: const Duration(milliseconds: 170),
+                        child: _buildNotificationsAndLanguageCard(),
+                      ),
+                      const SizedBox(height: 22),
+
+                      // 3. Subscription Card (below Preferences -> opens Subscription details & options)
+                      DundaStaggeredEntrance(
+                        delay: const Duration(milliseconds: 200),
+                        child: _buildSubscriptionCard(),
+                      ),
+                      const SizedBox(height: 22),
+
+                      // 4. Rules, Legal Info & Support
+                      DundaStaggeredEntrance(
+                        delay: const Duration(milliseconds: 230),
+                        child: _buildLegalAndSupportSection(),
+                      ),
+                      const SizedBox(height: 22),
+
+                      // 5. Log Out & App Info
+                      _buildFooterSection(),
+                    ],
+                  ),
                 ),
               ),
             ),
           ),
+
+          // Sticky Top Header
           Positioned(
             top: 0,
             left: 0,
             right: 0,
             child: _buildFixedTopHeader(topPadding),
           ),
+
+          // Floating Mini Player
           Positioned(
-            left: 16,
-            right: 16,
-            bottom: bottomPadding + 72,
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 520),
-                child: _buildFloatingMiniPlayer(),
-              ),
+            left: 0,
+            right: 0,
+            bottom: bottomPadding + 68,
+            child: const DundaMiniPlayer(
+              padding: EdgeInsets.symmetric(horizontal: 14, vertical: 4),
             ),
           ),
+
+          // Bottom Navigation Bar
           Positioned(
             left: 0,
             right: 0,
@@ -124,93 +205,57 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
         child: Container(
           padding: EdgeInsets.only(top: topPadding),
           decoration: BoxDecoration(
-            color: DundaColors.surfaceContainerLowest.withValues(alpha: 0.85),
+            color: DundaColors.surfaceContainerLowest.withValues(alpha: 0.92),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.40),
-                blurRadius: 8,
-                offset: const Offset(0, 1),
+                color: Colors.black.withValues(alpha: 0.06),
+                blurRadius: 10,
+                offset: const Offset(0, 2),
               ),
             ],
           ),
           child: SizedBox(
-            height: 64,
+            height: 60,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 12),
               child: Stack(
                 alignment: Alignment.center,
                 children: [
                   Center(
-                    child: Text(
-                      'Profile',
-                      textAlign: TextAlign.center,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: DundaTypography.headlineMd(
-                        color: DundaColors.onSurface,
-                      ).copyWith(fontWeight: FontWeight.w700),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 52),
+                      child: Text(
+                        'Profile & Settings',
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: DundaTypography.headlineMd(
+                          color: DundaColors.onSurface,
+                        ).copyWith(fontWeight: FontWeight.w700),
+                      ),
                     ),
                   ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          PressableScaleButton(
-                            pressedScale: 0.94,
-                            onTap: () {
-                              if (Navigator.of(context).canPop()) {
-                                Navigator.of(context).pop();
-                              } else {
-                                Navigator.of(context)
-                                    .pushReplacementNamed('/home');
-                              }
-                            },
-                            child: const Padding(
-                              padding: EdgeInsets.all(6),
-                              child: Icon(
-                                Icons.arrow_back_rounded,
-                                color: DundaColors.onSurface,
-                                size: 22,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          SizedBox(
-                            height: 28,
-                            width: 28,
-                            child: Image.network(
-                              _dundaLogoUrl,
-                              fit: BoxFit.contain,
-                              errorBuilder: (_, __, ___) => const Icon(
-                                Icons.graphic_eq_rounded,
-                                color: DundaColors.secondary,
-                                size: 22,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      PressableScaleButton(
-                        pressedScale: 0.94,
-                        onTap: () =>
-                            Navigator.of(context).pushNamed('/settings'),
-                        child: Container(
-                          width: 36,
-                          height: 36,
-                          decoration: const BoxDecoration(
-                            color: DundaColors.primaryContainer,
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(
-                            Icons.settings_outlined,
-                            color: DundaColors.secondary,
-                            size: 20,
-                          ),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: PressableScaleButton(
+                      pressedScale: 0.92,
+                      onTap: () {
+                        if (Navigator.of(context).canPop()) {
+                          Navigator.of(context).pop();
+                        } else {
+                          Navigator.of(context).pushReplacementNamed('/home');
+                        }
+                      },
+                      child: const SizedBox(
+                        width: 40,
+                        height: 40,
+                        child: Icon(
+                          Icons.arrow_back_rounded,
+                          color: DundaColors.onSurface,
+                          size: 24,
                         ),
                       ),
-                    ],
+                    ),
                   ),
                 ],
               ),
@@ -225,21 +270,24 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: DundaColors.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(14),
-        boxShadow: DundaElevation.cardLow,
+        color: DundaColors.surfaceContainer,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: _cardShadow,
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Stack(
-            clipBehavior: Clip.none,
+          Row(
             children: [
               Container(
                 width: 64,
                 height: 64,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  boxShadow: DundaElevation.emeraldGlow(alpha: 0.25, blur: 16),
+                  border: Border.all(
+                    color: DundaColors.secondary.withValues(alpha: 0.16),
+                    width: 2,
+                  ),
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: const DundaNetworkImage(
@@ -247,93 +295,104 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
                   fit: BoxFit.cover,
                 ),
               ),
-              Positioned(
-                bottom: -3,
-                right: -3,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 6,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: DundaColors.primary,
-                    borderRadius: BorderRadius.circular(9999),
-                  ),
-                  child: Text(
-                    'VIP',
-                    style: DundaTypography.labelSm(
-                      color: DundaColors.onPrimary,
-                      fontWeight: FontWeight.w800,
-                    ).copyWith(fontSize: 9),
-                  ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            'Chileshe Mwewa',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: DundaTypography.headlineMd(
+                              color: DundaColors.onSurface,
+                            ).copyWith(fontWeight: FontWeight.w800),
+                          ),
+                        ),
+                        const SizedBox(width: 5),
+                        const Icon(
+                          Icons.verified_rounded,
+                          size: 18,
+                          color: DundaColors.secondary,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '@chileshe_beats',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: DundaTypography.bodySm(
+                        color: DundaColors.secondary,
+                      ).copyWith(fontWeight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      'Lusaka, Zambia • Member since 2024',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: DundaTypography.bodySm(
+                        color: DundaColors.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          const SizedBox(height: 14),
+          Divider(
+            height: 1,
+            color: DundaColors.surfaceDim.withValues(alpha: 0.9),
+          ),
+          const SizedBox(height: 12),
+          _buildUserDetailLine(
+            icon: Icons.email_outlined,
+            label: 'chileshe.mwewa@dunda.fm',
+          ),
+          const SizedBox(height: 6),
+          _buildUserDetailLine(
+            icon: Icons.phone_outlined,
+            label: '+260 97 412 8890',
+          ),
+          const SizedBox(height: 14),
+          Container(
+            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+            decoration: BoxDecoration(
+              color: DundaColors.surface,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Row(
               children: [
-                Row(
-                  children: [
-                    Flexible(
-                      child: Text(
-                        'Chileshe Mwewa',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: DundaTypography.headlineMd(
-                          color: DundaColors.onSurface,
-                        ).copyWith(fontWeight: FontWeight.w700),
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    const Icon(
-                      Icons.verified_rounded,
-                      size: 18,
-                      color: DundaColors.primaryContainer,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  '@chileshe_beats',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: DundaTypography.bodySm(
-                    color: DundaColors.onSurfaceVariant,
+                Expanded(
+                  child: _buildUserStat(
+                    value: '${_appState.likedSongsVaultCount}',
+                    label: 'Saved Songs',
                   ),
                 ),
-                const SizedBox(height: 6),
                 Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 3,
+                  width: 1,
+                  height: 26,
+                  color: DundaColors.surfaceDim,
+                ),
+                Expanded(
+                  child: _buildUserStat(
+                    value: '18',
+                    label: 'Following',
                   ),
-                  decoration: BoxDecoration(
-                    color: DundaColors.surfaceContainer,
-                    borderRadius: BorderRadius.circular(9999),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const PingDot(
-                        size: 6,
-                        color: DundaColors.primaryContainer,
-                      ),
-                      const SizedBox(width: 6),
-                      Flexible(
-                        child: Text(
-                          'Active VIP Listener',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: DundaTypography.labelSm(
-                            color: DundaColors.secondary,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    ],
+                ),
+                Container(
+                  width: 1,
+                  height: 26,
+                  color: DundaColors.surfaceDim,
+                ),
+                Expanded(
+                  child: _buildUserStat(
+                    value: '38h',
+                    label: 'Listened',
                   ),
                 ),
               ],
@@ -344,171 +403,422 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
     );
   }
 
-  Widget _buildActivePassCard() {
+  Widget _buildUserDetailLine({
+    required IconData icon,
+    required String label,
+  }) {
+    return Row(
+      children: [
+        Icon(icon, size: 16, color: DundaColors.onSurfaceVariant),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: DundaTypography.bodySm(
+              color: DundaColors.onSurface,
+            ).copyWith(fontWeight: FontWeight.w500),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildUserStat({
+    required String value,
+    required String label,
+  }) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          value,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: DundaTypography.titleSm(
+            color: DundaColors.secondary,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        const SizedBox(height: 1),
+        Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: DundaTypography.labelSm(
+            color: DundaColors.onSurfaceVariant,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPreferencesHeader() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      child: Text(
+        'Preferences & Account',
+        style: DundaTypography.headlineMd(
+          color: DundaColors.onSurface,
+        ).copyWith(fontWeight: FontWeight.w700),
+      ),
+    );
+  }
+
+  Widget _buildCardSectionHeader({
+    required IconData icon,
+    required String title,
+  }) {
+    return Row(
+      children: [
+        Icon(icon, size: 18, color: DundaColors.secondary),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: DundaTypography.titleSm(
+              color: DundaColors.onSurface,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildAudioPlaybackCard() {
+    final quality = _appState.cellularStreamingQuality;
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: DundaColors.surfaceContainer,
-        borderRadius: BorderRadius.circular(14),
-        boxShadow: DundaElevation.cardLow,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: _cardShadow,
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          _buildCardSectionHeader(
+            icon: Icons.equalizer_rounded,
+            title: 'Audio Quality & Playback',
+          ),
+          const SizedBox(height: 14),
+
+          // Data Saver Mode Toggle
+          _buildSwitchRow(
+            title: 'Data Saver Mode',
+            subtitle: 'Stream at 48kbps on mobile networks',
+            value: _appState.isLiteMode,
+            onChanged: (_) => _appState.toggleLiteMode(),
+          ),
+          _buildHairlineDivider(),
+
+          // Cellular Quality Picker
+          Text(
+            'Audio Quality (Mobile Data)',
+            style: DundaTypography.bodyMd(
+              color: DundaColors.onSurface,
+            ).copyWith(fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 8),
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 4,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: DundaColors.primary.withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(9999),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Container(
-                                width: 6,
-                                height: 6,
-                                decoration: const BoxDecoration(
-                                  color: DundaColors.primaryContainer,
-                                  shape: BoxShape.circle,
-                                ),
-                              ),
-                              const SizedBox(width: 5),
-                              Text(
-                                'ACTIVE',
-                                style: DundaTypography.labelSm(
-                                  color: DundaColors.primaryContainer,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Text(
-                          '• 3 days remaining',
-                          style: DundaTypography.bodySm(
-                            color: DundaColors.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      '7-Day Unlimited Commuter',
-                      style: DundaTypography.headlineMd(
-                        color: DundaColors.onSurface,
-                      ).copyWith(fontWeight: FontWeight.w700),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Zero-data offline vault & FM priority queue',
-                      style: DundaTypography.bodySm(
-                        color: DundaColors.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
+                child: _buildQualityChip(
+                  id: 'saver',
+                  label: 'Data Saver',
+                  sub: '48 kbps',
+                  selected: quality == 'saver',
                 ),
               ),
-              const SizedBox(width: 10),
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: DundaColors.primaryContainer.withValues(alpha: 0.15),
-                  shape: BoxShape.circle,
+              const SizedBox(width: 8),
+              Expanded(
+                child: _buildQualityChip(
+                  id: 'balanced',
+                  label: 'Balanced',
+                  sub: '128 kbps',
+                  selected: quality == 'balanced',
                 ),
-                child: const Icon(
-                  Icons.electric_bolt_rounded,
-                  color: DundaColors.primaryContainer,
-                  size: 22,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _buildQualityChip(
+                  id: 'studio',
+                  label: 'Studio',
+                  sub: 'FLAC Hi-Fi',
+                  selected: quality == 'studio',
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          _buildHairlineDivider(),
+
+          // Bass Boost
+          _buildSwitchRow(
+            title: 'Bus & Speaker Bass Boost',
+            subtitle: 'Boosts vocal & bass clarity in noisy spaces',
+            value: _minibusBassBoost,
+            onChanged: (v) => setState(() => _minibusBassBoost = v),
+          ),
+          _buildHairlineDivider(),
+
+          // Volume Normalization
+          _buildSwitchRow(
+            title: 'Keep Volume Even',
+            subtitle: 'Matches loudness across songs and live radio',
+            value: _liveFmVolumeMatch,
+            onChanged: (v) => setState(() => _liveFmVolumeMatch = v),
+          ),
+          _buildHairlineDivider(),
+
+          // Crossfade Slider
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Text(
+                  'Smooth Song Mixing',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: DundaTypography.bodyMd(
+                    color: DundaColors.onSurface,
+                  ).copyWith(fontWeight: FontWeight.w600),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                '${_crossfadeSeconds.round()}s',
+                style: DundaTypography.labelMd(
+                  color: DundaColors.secondary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+          SliderTheme(
+            data: SliderTheme.of(context).copyWith(
+              trackHeight: 4,
+              activeTrackColor: DundaColors.secondary,
+              inactiveTrackColor: DundaColors.surfaceDim,
+              thumbColor: DundaColors.secondary,
+              thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
+              overlayShape: const RoundSliderOverlayShape(overlayRadius: 12),
+            ),
+            child: Slider(
+              value: _crossfadeSeconds,
+              min: 0,
+              max: 12,
+              divisions: 12,
+              onChanged: (val) => setState(() => _crossfadeSeconds = val),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildQualityChip({
+    required String id,
+    required String label,
+    required String sub,
+    required bool selected,
+  }) {
+    return PressableScaleButton(
+      pressedScale: 0.96,
+      onTap: () => _appState.setCellularStreamingQuality(id),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 160),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 9),
+        decoration: BoxDecoration(
+          color: selected ? DundaColors.secondary : DundaColors.surface,
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Column(
+          children: [
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: DundaTypography.labelSm(
+                color: selected ? DundaColors.primary : DundaColors.onSurface,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 1),
+            Text(
+              sub,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: DundaTypography.labelSm(
+                color: selected
+                    ? Colors.white.withValues(alpha: 0.85)
+                    : DundaColors.onSurfaceVariant,
+              ).copyWith(fontSize: 10),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStorageDownloadsCard() {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: DundaColors.surfaceContainer,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: _cardShadow,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _buildCardSectionHeader(
+            icon: Icons.sd_card_outlined,
+            title: 'Storage & SD Stash',
+          ),
+          const SizedBox(height: 12),
+
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Text(
+                  '2.4 GB used',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: DundaTypography.bodyMd(
+                    color: DundaColors.onSurface,
+                  ).copyWith(fontWeight: FontWeight.w700),
+                ),
+              ),
+              Text(
+                '14.6 GB free',
+                style: DundaTypography.bodySm(
+                  color: DundaColors.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(9999),
+            child: SizedBox(
+              height: 8,
+              child: Row(
+                children: [
+                  Expanded(
+                    flex: 28,
+                    child: Container(color: DundaColors.secondary),
+                  ),
+                  Expanded(
+                    flex: 32,
+                    child: Container(color: DundaColors.primaryContainer),
+                  ),
+                  Expanded(
+                    flex: 40,
+                    child: Container(color: DundaColors.surfaceDim),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+
+          Row(
+            children: [
+              Expanded(
+                child: _buildStorageDriveChip(
+                  id: 'internal',
+                  icon: Icons.phone_android_rounded,
+                  title: 'Internal',
+                  subtitle: '1.0 GB used',
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _buildStorageDriveChip(
+                  id: 'sd',
+                  icon: Icons.sd_storage_outlined,
+                  title: 'SD Card',
+                  subtitle: '1.4 GB used',
+                ),
+              ),
+            ],
+          ),
+          _buildHairlineDivider(),
+
+          _buildSwitchRow(
+            title: 'Download on Wi-Fi Only',
+            subtitle: 'Saves your mobile data allowance',
+            value: _downloadWifiOnly,
+            onChanged: (v) => setState(() => _downloadWifiOnly = v),
+          ),
+          _buildHairlineDivider(),
+
+          _buildSwitchRow(
+            title: 'Save New Hits Overnight',
+            subtitle: 'Caches Top 10 & radio highlights on Wi-Fi',
+            value: _smartOvernightCache,
+            onChanged: (v) => setState(() => _smartOvernightCache = v),
+          ),
+          _buildHairlineDivider(),
+
           Row(
             children: [
               Expanded(
                 child: PressableScaleButton(
-                  pressedScale: 0.96,
-                  onTap: () => _showSnack('Plan renewal checkout opened'),
+                  pressedScale: 0.97,
+                  onTap: () => _showSnack('Cleared 840 MB temporary cache'),
                   child: Container(
-                    height: 44,
-                    decoration: BoxDecoration(
-                      color: DundaColors.primaryContainer,
-                      borderRadius: BorderRadius.circular(9999),
-                      boxShadow: DundaElevation.emeraldGlow(
-                        alpha: 0.25,
-                        blur: 12,
-                      ),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 9,
+                      horizontal: 10,
                     ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(
-                          Icons.autorenew_rounded,
-                          size: 18,
-                          color: DundaColors.onPrimaryContainer,
-                        ),
-                        const SizedBox(width: 6),
-                        Flexible(
-                          child: Text(
-                            'Extend Plan',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: DundaTypography.labelMd(
-                              color: DundaColors.onPrimaryContainer,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                      ],
+                    decoration: BoxDecoration(
+                      color: DundaColors.surface,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    alignment: Alignment.center,
+                    child: Text(
+                      'Clear Cache (840 MB)',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: DundaTypography.labelSm(
+                        color: DundaColors.onSurface,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ),
               ),
               const SizedBox(width: 8),
-              PressableScaleButton(
-                pressedScale: 0.96,
-                onTap: () => Navigator.of(context).pushNamed('/settings'),
-                child: Container(
-                  height: 44,
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                  decoration: BoxDecoration(
-                    color: DundaColors.surfaceContainerHigh,
-                    borderRadius: BorderRadius.circular(9999),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.settings_suggest_rounded,
-                        size: 18,
-                        color: DundaColors.onSurface,
+              Expanded(
+                child: PressableScaleButton(
+                  pressedScale: 0.97,
+                  onTap: () => _showSnack('Downloads folder up to date'),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 9,
+                      horizontal: 10,
+                    ),
+                    decoration: BoxDecoration(
+                      color: DundaColors.error.withValues(alpha: 0.10),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    alignment: Alignment.center,
+                    child: Text(
+                      'Delete Downloads',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: DundaTypography.labelSm(
+                        color: DundaColors.error,
+                        fontWeight: FontWeight.w700,
                       ),
-                      const SizedBox(width: 6),
-                      Text(
-                        'Manage',
-                        style: DundaTypography.labelMd(
-                          color: DundaColors.onSurface,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
               ),
@@ -519,59 +829,60 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
     );
   }
 
-  Widget _buildPassesTeaserRow() {
+  Widget _buildStorageDriveChip({
+    required String id,
+    required IconData icon,
+    required String title,
+    required String subtitle,
+  }) {
+    final isSelected = _preferredStorageDrive == id;
     return PressableScaleButton(
-      pressedScale: 0.98,
-      onTap: () => _showSnack('24h & 30-Day VIP Passes available'),
-      child: Container(
-        padding: const EdgeInsets.all(14),
+      pressedScale: 0.97,
+      onTap: () => setState(() => _preferredStorageDrive = id),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 160),
+        padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
-          color: DundaColors.surfaceContainerLow,
-          borderRadius: BorderRadius.circular(14),
+          color: isSelected ? DundaColors.secondary : DundaColors.surface,
+          borderRadius: BorderRadius.circular(10),
         ),
         child: Row(
           children: [
-            Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                color: DundaColors.surfaceContainerHigh,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: const Icon(
-                Icons.confirmation_number_outlined,
-                color: DundaColors.primaryContainer,
-                size: 20,
-              ),
+            Icon(
+              icon,
+              size: 18,
+              color: isSelected
+                  ? DundaColors.primary
+                  : DundaColors.onSurfaceVariant,
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 8),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Explore Passes & Add-ons',
+                    title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: DundaTypography.bodyMd(
-                      color: DundaColors.onSurface,
-                    ).copyWith(fontWeight: FontWeight.w600),
+                    style: DundaTypography.labelMd(
+                      color: isSelected
+                          ? Colors.white
+                          : DundaColors.onSurface,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                   Text(
-                    '24h party pass, 30-day VIP & mobile bundles',
+                    subtitle,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: DundaTypography.bodySm(
-                      color: DundaColors.onSurfaceVariant,
-                    ),
+                    style: DundaTypography.labelSm(
+                      color: isSelected
+                          ? Colors.white.withValues(alpha: 0.80)
+                          : DundaColors.onSurfaceVariant,
+                    ).copyWith(fontSize: 10),
                   ),
                 ],
               ),
-            ),
-            const Icon(
-              Icons.chevron_right_rounded,
-              color: DundaColors.onSurfaceVariant,
-              size: 20,
             ),
           ],
         ),
@@ -579,14 +890,210 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
     );
   }
 
-  Widget _buildPreferencesSection() {
+  Widget _buildNotificationsAndLanguageCard() {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: DundaColors.surfaceContainer,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: _cardShadow,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _buildCardSectionHeader(
+            icon: Icons.tune_rounded,
+            title: 'Alerts & Language',
+          ),
+          const SizedBox(height: 12),
+
+          _buildSwitchRow(
+            title: 'Studio DJ "ON AIR" Alerts',
+            subtitle: 'Notify when favorite radio hosts go live',
+            value: _djOnAirAlerts,
+            onChanged: (v) => setState(() => _djOnAirAlerts = v),
+          ),
+          _buildHairlineDivider(),
+
+          _buildSwitchRow(
+            title: 'New Song Alerts',
+            subtitle: 'New drops from artists you follow',
+            value: _localReleaseRadar,
+            onChanged: (v) => setState(() => _localReleaseRadar = v),
+          ),
+          _buildHairlineDivider(),
+
+          _buildSwitchRow(
+            title: 'Plan Renewal Reminder',
+            subtitle: 'Reminder before your subscription expires',
+            value: _momoExpiryHeadsUp,
+            onChanged: (v) => setState(() => _momoExpiryHeadsUp = v),
+          ),
+          _buildHairlineDivider(),
+
+          Text(
+            'Language & Radio Prompts',
+            style: DundaTypography.bodyMd(
+              color: DundaColors.onSurface,
+            ).copyWith(fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final lang in _languages)
+                PressableScaleButton(
+                  pressedScale: 0.96,
+                  onTap: () => setState(() => _selectedLanguage = lang),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 11,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: _selectedLanguage == lang
+                          ? DundaColors.secondary
+                          : DundaColors.surface,
+                      borderRadius: BorderRadius.circular(9999),
+                    ),
+                    child: Text(
+                      lang,
+                      style: DundaTypography.labelSm(
+                        color: _selectedLanguage == lang
+                            ? DundaColors.primary
+                            : DundaColors.onSurface,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSubscriptionCard() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4),
           child: Text(
-            'Preferences & Account',
+            'Subscription',
+            style: DundaTypography.headlineMd(
+              color: DundaColors.onSurface,
+            ).copyWith(fontWeight: FontWeight.w700),
+          ),
+        ),
+        const SizedBox(height: 10),
+        PressableScaleButton(
+          pressedScale: 0.985,
+          onTap: _openSubscriptionScreen,
+          child: Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: DundaColors.surfaceContainer,
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: _cardShadow,
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: const BoxDecoration(
+                    color: DundaColors.secondary,
+                    shape: BoxShape.circle,
+                  ),
+                  alignment: Alignment.center,
+                  child: const Icon(
+                    Icons.workspace_premium_rounded,
+                    color: DundaColors.primary,
+                    size: 22,
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 7,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: DundaColors.primaryContainer,
+                              borderRadius: BorderRadius.circular(9999),
+                            ),
+                            child: Text(
+                              'ACTIVE',
+                              style: DundaTypography.labelSm(
+                                color: DundaColors.secondary,
+                                fontWeight: FontWeight.w800,
+                              ).copyWith(fontSize: 9.5),
+                            ),
+                          ),
+                          Text(
+                            '${_appState.activePassExpiry} left',
+                            style: DundaTypography.bodySm(
+                              color: DundaColors.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        _appState.activePassName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: DundaTypography.titleSm(
+                          color: DundaColors.onSurface,
+                          fontWeight: FontWeight.w700,
+                        ).copyWith(fontSize: 15.5),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'View plan details, billing & upgrade options',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: DundaTypography.bodySm(
+                          color: DundaColors.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                const Icon(
+                  Icons.chevron_right_rounded,
+                  color: DundaColors.secondary,
+                  size: 22,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildLegalAndSupportSection() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Text(
+            'Rules & Legal Info',
             style: DundaTypography.headlineMd(
               color: DundaColors.onSurface,
             ).copyWith(fontWeight: FontWeight.w700),
@@ -595,88 +1102,42 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
         const SizedBox(height: 10),
         Container(
           decoration: BoxDecoration(
-            color: DundaColors.surfaceContainerLow,
-            borderRadius: BorderRadius.circular(14),
+            color: DundaColors.surfaceContainer,
+            borderRadius: BorderRadius.circular(16),
+            boxShadow: _cardShadow,
           ),
           clipBehavior: Clip.antiAlias,
           child: Column(
             children: [
-              Padding(
-                padding: const EdgeInsets.all(14),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(
-                        color: DundaColors.surfaceContainerHigh,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: const Icon(
-                        Icons.offline_bolt_rounded,
-                        color: DundaColors.primaryContainer,
-                        size: 20,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Data Saver Mode',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: DundaTypography.bodyMd(
-                              color: DundaColors.onSurface,
-                            ).copyWith(fontWeight: FontWeight.w600),
-                          ),
-                          Text(
-                            'Stream at 48kbps on mobile networks',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: DundaTypography.bodySm(
-                              color: DundaColors.onSurfaceVariant,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Switch(
-                      value: _dataSaverEnabled,
-                      onChanged: (val) =>
-                          setState(() => _dataSaverEnabled = val),
-                      activeThumbColor: DundaColors.onPrimaryContainer,
-                      activeTrackColor: DundaColors.primaryContainer,
-                    ),
-                  ],
-                ),
+              _buildActionRow(
+                icon: Icons.description_outlined,
+                title: 'Terms of Service',
+                subtitle: 'Updated March 2025 • Rules for using Dunda',
+                onTap: () => _showSnack('Terms of Service v2025.03'),
               ),
-              _buildPreferenceRow(
-                icon: Icons.equalizer_rounded,
-                title: 'Audio Quality',
-                subtitle: 'Hi-Fi Master (Opus / FLAC Auto)',
-                onTap: () => Navigator.of(context).pushNamed('/settings'),
-              ),
-              _buildPreferenceRow(
-                icon: Icons.sd_card_outlined,
-                title: 'Storage & SD Stash',
-                subtitle: '1.4 GB used of 8.0 GB SD Card',
-                onTap: () =>
-                    Navigator.of(context).pushReplacementNamed('/library'),
-              ),
-              _buildPreferenceRow(
-                icon: Icons.translate_rounded,
-                title: 'Radio & Audio Prompts',
-                subtitle: 'English (Global) & Regional Audio',
-                onTap: () => Navigator.of(context).pushNamed('/settings'),
-              ),
-              _buildPreferenceRow(
-                icon: Icons.security_rounded,
-                title: 'Account & Security',
-                subtitle: 'Mobile Money & Card Linked',
+              _buildInsetDivider(),
+              _buildActionRow(
+                icon: Icons.privacy_tip_outlined,
+                title: 'Privacy Policy & Data Protection',
+                subtitle: 'Data privacy & security controls',
                 onTap: () =>
                     Navigator.of(context).pushNamed('/privacy-policy'),
+              ),
+              _buildInsetDivider(),
+              _buildActionRow(
+                icon: Icons.copyright_rounded,
+                title: 'Music Rights & Artist Pay',
+                subtitle: 'Royalties, licensing & creator payouts',
+                onTap: () =>
+                    _showSnack('Direct artist payout transparency active'),
+              ),
+              _buildInsetDivider(),
+              _buildActionRow(
+                icon: Icons.chat_bubble_outline_rounded,
+                title: 'WhatsApp Help Concierge',
+                subtitle: '24/7 Instant Support',
+                trailingIcon: Icons.open_in_new_rounded,
+                onTap: () => _showSnack('Opening WhatsApp Help Concierge'),
               ),
             ],
           ),
@@ -685,10 +1146,97 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
     );
   }
 
-  Widget _buildPreferenceRow({
+  Widget _buildFooterSection() {
+    return Column(
+      children: [
+        PressableScaleButton(
+          pressedScale: 0.96,
+          onTap: () => Navigator.of(context).pushReplacementNamed('/login'),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 11),
+            decoration: BoxDecoration(
+              color: DundaColors.surfaceContainer,
+              borderRadius: BorderRadius.circular(9999),
+              boxShadow: _cardShadow,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.logout_rounded,
+                  size: 18,
+                  color: DundaColors.error,
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  'Log Out',
+                  style: DundaTypography.labelMd(
+                    color: DundaColors.error,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 10),
+        Text(
+          'Dunda Music & Radio • v2.4.1',
+          style: DundaTypography.labelSm(
+            color: DundaColors.onSurfaceVariant,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSwitchRow({
+    required String title,
+    required String subtitle,
+    required bool value,
+    required ValueChanged<bool> onChanged,
+  }) {
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: DundaTypography.bodyMd(
+                  color: DundaColors.onSurface,
+                ).copyWith(fontWeight: FontWeight.w600),
+              ),
+              Text(
+                subtitle,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: DundaTypography.bodySm(
+                  color: DundaColors.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 8),
+        Switch(
+          value: value,
+          onChanged: onChanged,
+          activeThumbColor: DundaColors.secondary,
+          activeTrackColor: DundaColors.primaryContainer,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildActionRow({
     required IconData icon,
     required String title,
     required String subtitle,
+    IconData trailingIcon = Icons.chevron_right_rounded,
     required VoidCallback onTap,
   }) {
     return InkWell(
@@ -701,13 +1249,13 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
               width: 36,
               height: 36,
               decoration: BoxDecoration(
-                color: DundaColors.surfaceContainerHigh,
+                color: DundaColors.surface,
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Icon(
                 icon,
-                color: DundaColors.onSurfaceVariant,
-                size: 20,
+                color: DundaColors.secondary,
+                size: 19,
               ),
             ),
             const SizedBox(width: 12),
@@ -734,10 +1282,11 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
                 ],
               ),
             ),
-            const Icon(
-              Icons.chevron_right_rounded,
+            const SizedBox(width: 6),
+            Icon(
+              trailingIcon,
               color: DundaColors.onSurfaceVariant,
-              size: 20,
+              size: 19,
             ),
           ],
         ),
@@ -745,110 +1294,22 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
     );
   }
 
-  Widget _buildSupportAndLogoutSection() {
-    return Column(
-      children: [
-        PressableScaleButton(
-          pressedScale: 0.98,
-          onTap: () => _showSnack('Opening WhatsApp Help Concierge'),
-          child: Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: DundaColors.surfaceContainerLow,
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    color: DundaColors.primaryContainer.withValues(alpha: 0.2),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: const Icon(
-                    Icons.chat_bubble_outline_rounded,
-                    color: DundaColors.primaryContainer,
-                    size: 19,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'WhatsApp Help Concierge',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: DundaTypography.bodyMd(
-                          color: DundaColors.onSurface,
-                        ).copyWith(fontWeight: FontWeight.w600),
-                      ),
-                      Text(
-                        '24/7 Instant Support',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: DundaTypography.bodySm(
-                          color: DundaColors.primaryContainer,
-                        ).copyWith(fontWeight: FontWeight.w500),
-                      ),
-                    ],
-                  ),
-                ),
-                const Icon(
-                  Icons.open_in_new_rounded,
-                  color: DundaColors.primaryContainer,
-                  size: 19,
-                ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 18),
-        PressableScaleButton(
-          pressedScale: 0.95,
-          onTap: () => Navigator.of(context).pushReplacementNamed('/login'),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
-            decoration: BoxDecoration(
-              color: DundaColors.surfaceContainer,
-              borderRadius: BorderRadius.circular(9999),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  Icons.logout_rounded,
-                  size: 18,
-                  color: DundaColors.error,
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  'Log Out',
-                  style: DundaTypography.labelMd(
-                    color: DundaColors.error,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          'Dunda Audio Engine v2.4.1',
-          style: DundaTypography.labelSm(
-            color: DundaColors.onSurfaceVariant,
-          ),
-        ),
-      ],
+  Widget _buildHairlineDivider() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: Divider(
+        height: 1,
+        color: DundaColors.surfaceDim.withValues(alpha: 0.9),
+      ),
     );
   }
 
-  Widget _buildFloatingMiniPlayer() {
-    return const DundaMiniPlayer(
-      padding: EdgeInsets.zero,
+  Widget _buildInsetDivider() {
+    return Divider(
+      height: 1,
+      indent: 62,
+      endIndent: 14,
+      color: DundaColors.surfaceDim.withValues(alpha: 0.9),
     );
   }
 
@@ -859,10 +1320,10 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
         child: Container(
           padding: EdgeInsets.only(bottom: bottomPadding),
           decoration: BoxDecoration(
-            color: DundaColors.surfaceContainerLowest.withValues(alpha: 0.90),
+            color: DundaColors.surfaceContainerLowest.withValues(alpha: 0.92),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.50),
+                color: Colors.black.withValues(alpha: 0.08),
                 blurRadius: 12,
                 offset: const Offset(0, -1),
               ),

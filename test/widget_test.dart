@@ -68,6 +68,7 @@ void main() {
     expect(find.text('Amapiano'), findsOneWidget);
     expect(find.text('Producers & Beatmakers'), findsOneWidget);
     expect(find.text('Ready Offline'), findsNothing);
+    expect(find.byIcon(Icons.person_outline_rounded), findsNothing);
     expect(find.text('Yo Maps - Aweah'), findsOneWidget);
   });
 
@@ -97,7 +98,8 @@ void main() {
     expect(find.text('Tip Yo Maps Directly'), findsNothing);
   });
 
-  testWidgets('Dunda Explore Screen renders search, charts, beatmakers & genres',
+  testWidgets(
+      'Dunda Explore Screen renders search, charts, beatmakers & genres',
       (WidgetTester tester) async {
     await tester.pumpWidget(
       const MaterialApp(
@@ -125,7 +127,8 @@ void main() {
     expect(find.text("What's playing near you?"), findsNothing);
   });
 
-  testWidgets('Dunda Library (Offline Vault) Screen renders and toggles Zero-Data',
+  testWidgets(
+      'Dunda Library (Offline Vault) Screen renders and toggles Zero-Data',
       (WidgetTester tester) async {
     await tester.pumpWidget(
       const MaterialApp(
@@ -153,7 +156,8 @@ void main() {
     expect(artistsY < playlistsY, isTrue);
   });
 
-  testWidgets('Dunda Profile Screen renders profile, passes, data guard & settings',
+  testWidgets(
+      'Dunda Profile & Settings Screen renders user info, organized settings, and subscription card below',
       (WidgetTester tester) async {
     await tester.pumpWidget(
       const MaterialApp(
@@ -162,19 +166,43 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 500));
 
+    expect(find.text('Profile & Settings'), findsOneWidget);
     expect(find.text('Chileshe Mwewa'), findsOneWidget);
     expect(find.text('@chileshe_beats'), findsOneWidget);
-    expect(find.text('7-Day Unlimited Commuter'), findsOneWidget);
-    expect(find.text('Extend Plan'), findsOneWidget);
-    expect(find.text('Explore Passes & Add-ons'), findsOneWidget);
+    expect(find.text('chileshe.mwewa@dunda.fm'), findsOneWidget);
+    expect(find.text('+260 97 412 8890'), findsOneWidget);
+    expect(find.text('Lusaka, Zambia • Member since 2024'), findsOneWidget);
+    expect(find.text('Active VIP Listener'), findsNothing);
+    expect(find.text('VIP'), findsNothing);
+    expect(find.text('Explore Passes & Add-ons'), findsNothing);
     expect(find.text('Preferences & Account'), findsOneWidget);
+    expect(find.text('Audio Quality & Playback'), findsOneWidget);
     expect(find.text('Data Saver Mode'), findsOneWidget);
-    expect(find.text('Audio Quality'), findsOneWidget);
     expect(find.text('Storage & SD Stash'), findsOneWidget);
+    expect(find.text('Alerts & Language'), findsOneWidget);
+    expect(find.text('Subscription'), findsOneWidget);
+    expect(find.text('7-Day Unlimited Commuter'), findsOneWidget);
+    expect(find.text('Rules & Legal Info'), findsOneWidget);
     expect(find.text('Log Out'), findsOneWidget);
+
+    // Subscription card is positioned below Preferences & Account
+    final prefsY = tester.getTopLeft(find.text('Preferences & Account')).dy;
+    final subY = tester.getTopLeft(find.text('Subscription')).dy;
+    expect(subY > prefsY, isTrue);
+
+    // Tapping Subscription card opens DundaSubscriptionScreen
+    await tester.ensureVisible(find.text('7-Day Unlimited Commuter'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('7-Day Unlimited Commuter'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Available Plans & Options'), findsOneWidget);
+    expect(find.text('30-Day Dunda Plus'), findsOneWidget);
+    expect(find.text('Payment & Billing'), findsOneWidget);
   });
 
-  testWidgets('Dunda Artist Profile Screen renders Yo Maps hub and toggles Follow',
+  testWidgets(
+      'Dunda Artist Profile Screen renders Yo Maps hub and toggles Follow',
       (WidgetTester tester) async {
     await tester.pumpWidget(
       const MaterialApp(
@@ -196,23 +224,22 @@ void main() {
     expect(find.text('Following (1.2M)'), findsOneWidget);
   });
 
-  testWidgets('Dunda Settings Screen renders audio, vault, dialects & legal rows',
+  testWidgets('Dunda Settings Screen delegates to unified Profile & Settings',
       (WidgetTester tester) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: DundaSettingsScreen(),
       ),
     );
+    await tester.pump(const Duration(milliseconds: 500));
 
+    expect(find.text('Profile & Settings'), findsOneWidget);
     expect(find.text('Terms of Service'), findsOneWidget);
     expect(find.text('Privacy Policy & Data Protection'), findsOneWidget);
-    expect(
-      find.text('Music Rights & Artist Pay'),
-      findsOneWidget,
-    );
+    expect(find.text('Music Rights & Artist Pay'), findsOneWidget);
     expect(find.text('Rules & Legal Info'), findsOneWidget);
-    expect(find.text('Dunda Music & Radio'), findsOneWidget);
-    expect(find.text('Sign Out of @chileshe_beats'), findsOneWidget);
+    expect(find.text('Dunda Music & Radio • v2.4.1'), findsOneWidget);
+    expect(find.text('Log Out'), findsOneWidget);
   });
 
   testWidgets(
@@ -440,8 +467,7 @@ void main() {
     expect(find.text('STEP 3 / 3'), findsOneWidget);
   });
 
-  testWidgets(
-      'Dunda Soundscape Step 1 Screen renders hero, value deck & CTA',
+  testWidgets('Dunda Soundscape Step 1 Screen renders hero, value deck & CTA',
       (WidgetTester tester) async {
     await tester.pumpWidget(
       const MaterialApp(
@@ -753,13 +779,15 @@ void main() {
     expect(find.text('1.2x'), findsOneWidget);
     expect(find.text('45m'), findsOneWidget);
 
-    await tester.drag(find.byType(SingleChildScrollView), const Offset(0, -350));
+    await tester.drag(
+        find.byType(SingleChildScrollView), const Offset(0, -350));
     await tester.pump();
     await tester.tap(find.text('1.2x'));
     await tester.pump();
     expect(find.text('1.5x'), findsOneWidget);
 
-    await tester.drag(find.byType(SingleChildScrollView), const Offset(0, -400));
+    await tester.drag(
+        find.byType(SingleChildScrollView), const Offset(0, -400));
     await tester.pump();
     expect(find.text('Episode Chapters'), findsOneWidget);
     expect(find.text('Live Transcript'), findsOneWidget);
@@ -819,19 +847,22 @@ void main() {
     // Header library toggle: starts in library (check) -> tap removes (+) -> tap re-adds (check)
     final headerToggle = find.byType(LibraryToggleButton);
     expect(
-      find.descendant(of: headerToggle, matching: find.byIcon(Icons.check_rounded)),
+      find.descendant(
+          of: headerToggle, matching: find.byIcon(Icons.check_rounded)),
       findsOneWidget,
     );
     await tester.tap(headerToggle);
     await tester.pumpAndSettle();
     expect(
-      find.descendant(of: headerToggle, matching: find.byIcon(Icons.add_rounded)),
+      find.descendant(
+          of: headerToggle, matching: find.byIcon(Icons.add_rounded)),
       findsOneWidget,
     );
     await tester.tap(headerToggle);
     await tester.pumpAndSettle();
     expect(
-      find.descendant(of: headerToggle, matching: find.byIcon(Icons.check_rounded)),
+      find.descendant(
+          of: headerToggle, matching: find.byIcon(Icons.check_rounded)),
       findsOneWidget,
     );
 
@@ -861,11 +892,12 @@ void main() {
     );
 
     // Playlist not yet in library (Drive Time Mix) shows '+' which disappears once added
-    final playlistAddIconsBefore =
-        tester.widgetList(find.descendant(
+    final playlistAddIconsBefore = tester
+        .widgetList(find.descendant(
           of: find.byType(AddToLibraryIcon),
           matching: find.byIcon(Icons.add_rounded),
-        )).length;
+        ))
+        .length;
     expect(playlistAddIconsBefore, 1);
     await tester.tap(
       find
@@ -900,19 +932,22 @@ void main() {
     // Header library toggle on Playlist Detail
     final headerToggle = find.byType(LibraryToggleButton);
     expect(
-      find.descendant(of: headerToggle, matching: find.byIcon(Icons.check_rounded)),
+      find.descendant(
+          of: headerToggle, matching: find.byIcon(Icons.check_rounded)),
       findsOneWidget,
     );
     await tester.tap(headerToggle);
     await tester.pumpAndSettle();
     expect(
-      find.descendant(of: headerToggle, matching: find.byIcon(Icons.add_rounded)),
+      find.descendant(
+          of: headerToggle, matching: find.byIcon(Icons.add_rounded)),
       findsOneWidget,
     );
     await tester.tap(headerToggle);
     await tester.pumpAndSettle();
     expect(
-      find.descendant(of: headerToggle, matching: find.byIcon(Icons.check_rounded)),
+      find.descendant(
+          of: headerToggle, matching: find.byIcon(Icons.check_rounded)),
       findsOneWidget,
     );
   });
@@ -951,7 +986,8 @@ void main() {
     expect(find.text('Aweah (Acoustic VIP)'), findsOneWidget);
 
     // Fling left -> next track
-    await tester.fling(find.byType(DundaMiniPlayer), const Offset(-200, 0), 900);
+    await tester.fling(
+        find.byType(DundaMiniPlayer), const Offset(-200, 0), 900);
     await tester.pumpAndSettle();
     expect(find.text('Fwedede'), findsOneWidget);
 
@@ -961,7 +997,8 @@ void main() {
     expect(find.text('Aweah (Acoustic VIP)'), findsOneWidget);
   });
 
-  testWidgets('Song rows support swipe-right to queue and swipe-left for library',
+  testWidgets(
+      'Song rows support swipe-right to queue and swipe-left for library',
       (WidgetTester tester) async {
     await tester.pumpWidget(
       const MaterialApp(
@@ -1063,5 +1100,36 @@ void main() {
       DundaStateController.instance.queuedSongTitles.length,
       greaterThan(1),
     );
+  });
+
+  testWidgets(
+      'Sliding Mini-Player up expands Now Playing and sliding Now Playing down collapses it',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: DundaLibrarySongsScreen(),
+      ),
+    );
+
+    expect(find.byType(DundaMiniPlayer), findsOneWidget);
+    expect(find.byType(DundaMusicPlayerScreen), findsNothing);
+
+    // Slide Mini-Player upward -> expands full-screen Now Playing
+    await tester.fling(
+      find.byType(DundaMiniPlayer),
+      const Offset(0, -160),
+      800,
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(DundaMusicPlayerScreen), findsOneWidget);
+
+    // Slide Now Playing downward -> collapses back to Mini-Player
+    await tester.drag(
+      find.byKey(const Key('now_playing_drag_handle')),
+      const Offset(0, 260),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(DundaMusicPlayerScreen), findsNothing);
+    expect(find.byType(DundaMiniPlayer), findsOneWidget);
   });
 }

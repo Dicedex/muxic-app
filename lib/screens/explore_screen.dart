@@ -568,26 +568,8 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
                         ],
                       ),
 
-                      // Right Profile Icon Button
-                      PressableScaleButton(
-                        pressedScale: 0.94,
-                        onTap: () {
-                          Navigator.of(context).pushNamed('/profile');
-                        },
-                        child: Container(
-                          width: 36,
-                          height: 36,
-                          decoration: const BoxDecoration(
-                            color: DundaColors.primaryContainer,
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(
-                            Icons.person_outline_rounded,
-                            size: 20,
-                            color: DundaColors.secondary,
-                          ),
-                        ),
-                      ),
+                      // Spacer to keep centered header balanced (profile logo lives only in Library)
+                      const SizedBox(width: 36, height: 36),
                     ],
                   ),
                 ],
@@ -1849,7 +1831,8 @@ class _ExploreBottomNavTabState extends State<_ExploreBottomNavTab> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
                 decoration: BoxDecoration(
                   color: widget.isActive
                       ? DundaColors.primaryContainer
