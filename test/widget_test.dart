@@ -116,7 +116,7 @@ void main() {
     await tester.drag(find.byType(CustomScrollView), const Offset(0, -600));
     await tester.pump();
     expect(find.text('Explore Genres & Vibes'), findsOneWidget);
-    expect(find.text("What's playing near you?"), findsOneWidget);
+    expect(find.text("What's playing near you?"), findsNothing);
   });
 
   testWidgets('Dunda Library (Offline Vault) Screen renders and toggles Zero-Data',
@@ -851,26 +851,20 @@ void main() {
     );
 
     // Songs not yet in library show a '+' icon that disappears once added
-    final addSongIconsBefore =
-        tester.widgetList(find.descendant(
-          of: find.byType(AddToLibraryIcon),
-          matching: find.byIcon(Icons.add_rounded),
-        )).length;
+    final addSongIconsFinder = find.descendant(
+      of: find.byType(AddToLibraryIcon),
+      matching: find.byIcon(Icons.add_rounded),
+    );
+    final addSongIconsBefore = tester.widgetList(addSongIconsFinder).length;
     expect(addSongIconsBefore, greaterThan(0));
-    await tester.tap(
-      find
-          .descendant(
-            of: find.byType(AddToLibraryIcon),
-            matching: find.byIcon(Icons.add_rounded),
-          )
-          .first,
+    await tester.drag(
+      find.byType(SingleChildScrollView).first,
+      const Offset(0, -350),
     );
     await tester.pumpAndSettle();
-    final addSongIconsAfter =
-        tester.widgetList(find.descendant(
-          of: find.byType(AddToLibraryIcon),
-          matching: find.byIcon(Icons.add_rounded),
-        )).length;
+    await tester.tap(addSongIconsFinder.first);
+    await tester.pumpAndSettle();
+    final addSongIconsAfter = tester.widgetList(addSongIconsFinder).length;
     expect(addSongIconsAfter, addSongIconsBefore - 1);
   });
 

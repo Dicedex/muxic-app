@@ -463,9 +463,6 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
 
                         // 4. BROWSE ALL GENRES & MOODS (2-COLUMN GRID)
                         _buildExploreGenresGridSection(),
-
-                        // 5. CURATED DISCOVERY CALLOUT / COMMUNITY RADAR
-                        _buildLocalFrequencyRadarSection(),
                       ]),
                     ),
                   ),
@@ -1241,110 +1238,6 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
             ),
           ],
         ],
-      ),
-    );
-  }
-
-  Widget _buildLocalFrequencyRadarSection() {
-    return Padding(
-      padding: const EdgeInsets.only(
-        left: 16, // px-gutter
-        right: 16,
-        bottom: 24, // pb-space-xl
-      ),
-      child: Container(
-        padding: const EdgeInsets.all(12), // p-space-md
-        decoration: BoxDecoration(
-          color: DundaColors.surfaceContainer,
-          borderRadius: BorderRadius.circular(12), // rounded-xl
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.25),
-              blurRadius: 6,
-              offset: const Offset(0, 3),
-            ),
-          ],
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.only(right: 8), // pr-space-sm
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        const Icon(
-                          Icons.cell_tower_rounded,
-                          size: 18,
-                          color: DundaColors.secondary,
-                        ),
-                        const SizedBox(width: 4), // gap-space-xs
-                        Text(
-                          'NEARBY RADIO & HANGOUTS',
-                          style: DundaTypography.labelSm(
-                            color: DundaColors.secondary,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 4), // mb-1
-                    Text(
-                      "What's playing near you?",
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: DundaTypography.titleSm(
-                        color: DundaColors.onSurface,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    Text(
-                      'See what people are listening to near you',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: DundaTypography.bodySm(
-                        color: DundaColors.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            PressableScaleButton(
-              pressedScale: 0.95,
-              onTap: () {
-                Navigator.of(context).pushNamed('/radio');
-              },
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12, // px-space-md
-                  vertical: 8, // py-2
-                ),
-                decoration: BoxDecoration(
-                  color: DundaColors.primaryContainer,
-                  borderRadius: BorderRadius.circular(9999),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.25),
-                      blurRadius: 6,
-                      offset: const Offset(0, 3),
-                    ),
-                  ],
-                ),
-                child: Text(
-                  'Tune In',
-                  style: DundaTypography.labelMd(
-                    color: DundaColors.onPrimaryContainer,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }
