@@ -33,6 +33,25 @@ class _DundaLibraryAlbumsScreenState extends State<DundaLibraryAlbumsScreen> {
     );
   }
 
+  void _playAlbum(DundaAlbumData album) {
+    _appState.playRelease(
+      releaseTitle: album.title,
+      trackTitles: album.tracks.map((t) => t.title).toList(),
+    );
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    messenger
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            'Playing "${album.title}" (${album.trackCount} ${album.isSingle ? 'track' : 'tracks'})',
+          ),
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 2),
+        ),
+      );
+  }
+
   @override
   void initState() {
     super.initState();
@@ -344,17 +363,33 @@ class _DundaLibraryAlbumsScreenState extends State<DundaLibraryAlbumsScreen> {
                             Positioned(
                               right: 8,
                               bottom: 8,
-                              child: Container(
-                                width: 32,
-                                height: 32,
-                                decoration: const BoxDecoration(
-                                  color: DundaColors.primaryContainer,
-                                  shape: BoxShape.circle,
-                                ),
-                                child: const Icon(
-                                  Icons.play_arrow_rounded,
-                                  color: DundaColors.secondary,
-                                  size: 20,
+                              child: Tooltip(
+                                message:
+                                    'Play entire ${album.isSingle ? 'single' : 'album'}',
+                                child: PressableScaleButton(
+                                  pressedScale: 0.90,
+                                  onTap: () => _playAlbum(album),
+                                  child: Container(
+                                    width: 34,
+                                    height: 34,
+                                    decoration: BoxDecoration(
+                                      color: DundaColors.secondary,
+                                      shape: BoxShape.circle,
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.black
+                                              .withValues(alpha: 0.28),
+                                          blurRadius: 8,
+                                          offset: const Offset(0, 3),
+                                        ),
+                                      ],
+                                    ),
+                                    child: const Icon(
+                                      Icons.play_arrow_rounded,
+                                      color: DundaColors.primary,
+                                      size: 20,
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),
@@ -473,17 +508,24 @@ class _DundaLibraryAlbumsScreenState extends State<DundaLibraryAlbumsScreen> {
               onAdd: () => _appState.addAlbumToLibrary(album.id),
             ),
             const SizedBox(width: 4),
-            Container(
-              width: 34,
-              height: 34,
-              decoration: const BoxDecoration(
-                color: DundaColors.primaryContainer,
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.play_arrow_rounded,
-                color: DundaColors.secondary,
-                size: 20,
+            Tooltip(
+              message: 'Play entire ${album.isSingle ? 'single' : 'album'}',
+              child: PressableScaleButton(
+                pressedScale: 0.90,
+                onTap: () => _playAlbum(album),
+                child: Container(
+                  width: 34,
+                  height: 34,
+                  decoration: const BoxDecoration(
+                    color: DundaColors.secondary,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.play_arrow_rounded,
+                    color: DundaColors.primary,
+                    size: 20,
+                  ),
+                ),
               ),
             ),
           ],

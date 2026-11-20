@@ -6,6 +6,7 @@ import '../services/radio_api_service.dart';
 import '../state/dunda_state_controller.dart';
 import '../widgets/dunda_mini_player.dart';
 import '../widgets/dunda_motion.dart';
+import 'album_detail_screen.dart';
 import 'radio_station_screen.dart';
 
 class DundaHomeScreen extends StatefulWidget {
@@ -401,6 +402,7 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
                     subtitle: 'Conversations, stories & culture',
                     icon: Icons.podcasts_rounded,
                     items: _podcastItems,
+                    isMusicReleaseShelf: false,
                     onSeeAllTap: () =>
                         Navigator.of(context).pushNamed('/podcasts'),
                   ),
@@ -434,6 +436,25 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
                     subtitle: 'Rising on the charts',
                     icon: Icons.trending_up_rounded,
                     items: _trendingItems,
+                  ),
+                  const SizedBox(height: 24),
+
+                  // Section 8: Albums
+                  _buildMusicShelfSection(
+                    title: 'Albums',
+                    subtitle: 'Full-length projects & LPs',
+                    icon: Icons.album_rounded,
+                    items: [
+                      for (final album in DundaAlbumData.catalog)
+                        _MusicCategoryItem(
+                          title: album.title,
+                          subtitle: '${album.artist} • ${album.year}',
+                          imageUrl: album.imageUrl,
+                        ),
+                    ],
+                    isMusicReleaseShelf: true,
+                    onSeeAllTap: () =>
+                        Navigator.of(context).pushNamed('/library-albums'),
                   ),
                   const SizedBox(height: 24),
 
@@ -1163,11 +1184,57 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
     );
   }
 
+  void _openReleaseForItem({
+    required String title,
+    required String subtitle,
+    required String imageUrl,
+  }) {
+    final release = DundaAlbumData.forRelease(
+      title: title,
+      artist: subtitle,
+      imageUrl: imageUrl,
+    );
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => DundaAlbumDetailScreen(album: release),
+      ),
+    );
+  }
+
+  void _playReleaseForItem({
+    required String title,
+    required String subtitle,
+    required String imageUrl,
+  }) {
+    final release = DundaAlbumData.forRelease(
+      title: title,
+      artist: subtitle,
+      imageUrl: imageUrl,
+    );
+    _appState.playRelease(
+      releaseTitle: release.title,
+      trackTitles: release.tracks.map((t) => t.title).toList(),
+    );
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    messenger
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            'Playing "${release.title}" (${release.trackCount} ${release.isSingle ? 'track' : 'tracks'})',
+          ),
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 2),
+        ),
+      );
+  }
+
   Widget _buildMusicShelfSection({
     required String title,
     required String subtitle,
     required IconData icon,
     required List<_MusicCategoryItem> items,
+    bool isMusicReleaseShelf = true,
     VoidCallback? onSeeAllTap,
   }) {
     return Column(
@@ -1237,8 +1304,14 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
               final item = items[index];
               return PressableScaleButton(
                 pressedScale: 0.96,
-                onTap: onSeeAllTap ??
-                    () => Navigator.of(context).pushNamed('/player'),
+                onTap: isMusicReleaseShelf
+                    ? () => _openReleaseForItem(
+                          title: item.title,
+                          subtitle: item.subtitle,
+                          imageUrl: item.imageUrl,
+                        )
+                    : (onSeeAllTap ??
+                        () => Navigator.of(context).pushNamed('/explore')),
                 child: SizedBox(
                   width: 138,
                   child: Column(
@@ -1253,9 +1326,52 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
                           boxShadow: DundaElevation.cardLow,
                         ),
                         clipBehavior: Clip.antiAlias,
-                        child: DundaNetworkImage(
-                          url: item.imageUrl,
-                          fit: BoxFit.cover,
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            DundaNetworkImage(
+                              url: item.imageUrl,
+                              fit: BoxFit.cover,
+                            ),
+                            if (isMusicReleaseShelf)
+                              Positioned(
+                                right: 8,
+                                bottom: 8,
+                                child: Tooltip(
+                                  message: 'Play entire release',
+                                  child: PressableScaleButton(
+                                    pressedScale: 0.90,
+                                    onTap: () => _playReleaseForItem(
+                                      title: item.title,
+                                      subtitle: item.subtitle,
+                                      imageUrl: item.imageUrl,
+                                    ),
+                                    child: Container(
+                                      width: 34,
+                                      height: 34,
+                                      decoration: BoxDecoration(
+                                        color: DundaColors.secondary,
+                                        shape: BoxShape.circle,
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: Colors.black
+                                                .withValues(alpha: 0.28),
+                                            blurRadius: 8,
+                                            offset: const Offset(0, 3),
+                                          ),
+                                        ],
+                                      ),
+                                      alignment: Alignment.center,
+                                      child: const Icon(
+                                        Icons.play_arrow_rounded,
+                                        size: 20,
+                                        color: DundaColors.primary,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -1858,8 +1974,16 @@ class _JumpBackGridCardState extends State<_JumpBackGridCard> {
         onTapUp: (_) => setState(() => _isPressed = false),
         onTapCancel: () => setState(() => _isPressed = false),
         onTap: () {
-          DundaStateController.instance.selectTrackByTitle(widget.item.title);
-          Navigator.of(context).pushNamed('/player');
+          final release = DundaAlbumData.forRelease(
+            title: widget.item.title,
+            artist: widget.item.subtitle,
+            imageUrl: widget.item.imageUrl,
+          );
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => DundaAlbumDetailScreen(album: release),
+            ),
+          );
         },
         child: AnimatedScale(
           scale: _isPressed ? 0.98 : 1.0,
@@ -1941,18 +2065,49 @@ class _JumpBackGridCardState extends State<_JumpBackGridCard> {
                     ],
                   ),
                 ),
-                if (widget.item.hasActiveIndicator)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 4), // pr-1
+                const SizedBox(width: 4),
+                Tooltip(
+                  message: 'Play entire release',
+                  child: PressableScaleButton(
+                    pressedScale: 0.90,
+                    onTap: () {
+                      final release = DundaAlbumData.forRelease(
+                        title: widget.item.title,
+                        artist: widget.item.subtitle,
+                        imageUrl: widget.item.imageUrl,
+                      );
+                      DundaStateController.instance.playRelease(
+                        releaseTitle: release.title,
+                        trackTitles:
+                            release.tracks.map((t) => t.title).toList(),
+                      );
+                      final messenger = ScaffoldMessenger.maybeOf(context);
+                      messenger
+                        ?..hideCurrentSnackBar()
+                        ..showSnackBar(
+                          SnackBar(
+                            content: Text('Playing "${release.title}"'),
+                            behavior: SnackBarBehavior.floating,
+                            duration: const Duration(seconds: 2),
+                          ),
+                        );
+                    },
                     child: Container(
-                      width: 8, // w-2
-                      height: 8, // h-2
+                      width: 28,
+                      height: 28,
                       decoration: const BoxDecoration(
-                        color: DundaColors.primary,
+                        color: DundaColors.secondary,
                         shape: BoxShape.circle,
+                      ),
+                      alignment: Alignment.center,
+                      child: const Icon(
+                        Icons.play_arrow_rounded,
+                        size: 17,
+                        color: DundaColors.primary,
                       ),
                     ),
                   ),
+                ),
               ],
             ),
           ),

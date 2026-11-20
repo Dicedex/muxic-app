@@ -6,6 +6,7 @@ import '../state/dunda_state_controller.dart';
 import '../widgets/dunda_mini_player.dart';
 import '../widgets/library_toggle_button.dart';
 import '../widgets/swipeable_song_row.dart';
+import 'album_detail_screen.dart';
 
 /// Represents a single song inside a playlist.
 class DundaPlaylistTrack {
@@ -854,12 +855,27 @@ class _DundaPlaylistDetailScreenState extends State<DundaPlaylistDetailScreen> {
     );
   }
 
+  void _openTrackRelease(DundaPlaylistTrack track) {
+    final release = DundaAlbumData.forRelease(
+      title: track.title,
+      artist: track.artist,
+      imageUrl: track.imageUrl,
+      albumTitle: track.albumTitle,
+      duration: track.duration,
+    );
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => DundaAlbumDetailScreen(album: release),
+      ),
+    );
+  }
+
   Widget _buildTrackRow(DundaPlaylistTrack track) {
     final isCurrent = _activeTrackId == track.id;
     final isPlayingCurrent = isCurrent && _appState.isPlaying;
 
     return InkWell(
-      onTap: () => _playTrack(track, openPlayer: true),
+      onTap: () => _openTrackRelease(track),
       child: Container(
         color: isCurrent
             ? DundaColors.primaryContainer.withValues(alpha: 0.18)

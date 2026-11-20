@@ -54,11 +54,13 @@ void main() {
     expect(find.text('Good Evening, Chileshe'), findsNothing);
     expect(find.text('LIVE NOW'), findsNothing);
     expect(find.text('LIVE FM'), findsOneWidget);
-    expect(find.text('Try Again (Deluxe)'), findsOneWidget);
+    expect(find.text('Try Again (Deluxe)'), findsWidgets);
     expect(find.text('Jump Back In'), findsOneWidget);
     expect(find.text('Must Listen'), findsOneWidget);
     expect(find.text('New Arrivals'), findsOneWidget);
     expect(find.text('Trending'), findsOneWidget);
+    expect(find.text('Albums'), findsOneWidget);
+    expect(find.text('Broke Nolunger'), findsOneWidget);
     expect(find.text('Genres & Sounds'), findsOneWidget);
     expect(find.text('Podcasts'), findsOneWidget);
     expect(find.text('Tech Pulse'), findsOneWidget);
@@ -1012,5 +1014,54 @@ void main() {
     await tester.tap(find.byIcon(Icons.close_fullscreen_rounded));
     await tester.pumpAndSettle();
     expect(find.byIcon(Icons.close_fullscreen_rounded), findsNothing);
+  });
+
+  testWidgets('Pressing a song opens its album or single release screen',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: DundaLibrarySongsScreen(),
+      ),
+    );
+
+    // Pressing "Aweah" opens its Album release screen (Try Again Deluxe)
+    await tester.tap(find.text('Aweah').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Try Again (Deluxe)'), findsWidgets);
+    expect(find.text('Play Album'), findsOneWidget);
+
+    // Go back and press a standalone single ("So Che")
+    await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('So Che'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('So Che'));
+    await tester.pumpAndSettle();
+    expect(find.text('SINGLE • 2025'), findsOneWidget);
+    expect(find.text('Play Single'), findsOneWidget);
+  });
+
+  testWidgets('Play icon button plays the entire album without opening detail',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: DundaLibraryAlbumsScreen(),
+      ),
+    );
+
+    final playAlbumBtn = find.byTooltip('Play entire album').first;
+    await tester.tap(playAlbumBtn);
+    await tester.pumpAndSettle();
+
+    expect(
+      DundaStateController.instance.activeReleaseTitle,
+      'Try Again (Deluxe)',
+    );
+    expect(DundaStateController.instance.isPlaying, isTrue);
+    expect(
+      DundaStateController.instance.queuedSongTitles.length,
+      greaterThan(1),
+    );
   });
 }

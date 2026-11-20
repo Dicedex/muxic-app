@@ -4,6 +4,7 @@ import '../main.dart';
 import '../state/dunda_state_controller.dart';
 import '../widgets/dunda_mini_player.dart';
 import '../widgets/swipeable_song_row.dart';
+import 'album_detail_screen.dart';
 
 class _SongVaultItem {
   final String id;
@@ -630,6 +631,21 @@ class _DundaLibrarySongsScreenState extends State<DundaLibrarySongsScreen> {
     );
   }
 
+  void _openSongRelease(_SongVaultItem song) {
+    final release = DundaAlbumData.forRelease(
+      title: song.title,
+      artist: song.artist,
+      imageUrl: song.imageUrl,
+      duration: song.duration,
+      genre: song.genre,
+    );
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => DundaAlbumDetailScreen(album: release),
+      ),
+    );
+  }
+
   Widget _buildSongRow(_SongVaultItem song) {
     final isCurrent = _activeSongId == song.id;
     final isPlayingCurrent = isCurrent && _appState.isPlaying;
@@ -638,7 +654,7 @@ class _DundaLibrarySongsScreenState extends State<DundaLibrarySongsScreen> {
       songKey: 'lib_${song.id}',
       songTitle: song.title,
       child: InkWell(
-        onTap: () => _playSong(song, openPlayer: true),
+        onTap: () => _openSongRelease(song),
         child: Container(
         color: isCurrent
             ? DundaColors.primaryContainer.withValues(alpha: 0.16)

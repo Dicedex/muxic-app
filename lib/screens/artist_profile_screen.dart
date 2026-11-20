@@ -5,6 +5,7 @@ import '../state/dunda_state_controller.dart';
 import '../widgets/dunda_mini_player.dart';
 import '../widgets/library_toggle_button.dart';
 import '../widgets/swipeable_song_row.dart';
+import 'album_detail_screen.dart';
 
 /// Screen 8: Dunda — Artist Hub & Producer Profile (Yo Maps)
 /// Exact 1:1 conversion of the shared HTML/Tailwind/JS mobile_stack code.
@@ -991,7 +992,16 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
                 child: _ArtistTrackRowItem(
                   track: _popularTracks[i],
                   onTap: () {
-                    Navigator.of(context).pushNamed('/player');
+                    final release = DundaAlbumData.forRelease(
+                      title: _popularTracks[i].title,
+                      artist: 'Yo Maps',
+                      imageUrl: _popularTracks[i].imageUrl,
+                    );
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => DundaAlbumDetailScreen(album: release),
+                      ),
+                    );
                   },
                 ),
               ),
@@ -1786,16 +1796,35 @@ class _ArtistTrackRowItemState extends State<_ArtistTrackRowItem> {
                     onAdd: () =>
                         DundaStateController.instance.addSongToLibrary(t.title),
                   ),
-                  SizedBox(
-                    width: 32, // w-8
-                    height: 32, // h-8
-                    child: IconButton(
-                      padding: EdgeInsets.zero,
-                      onPressed: () {},
-                      icon: const Icon(
-                        Icons.more_vert_rounded,
-                        size: 18,
-                        color: DundaColors.onSurfaceVariant,
+                  Tooltip(
+                    message: 'Play entire release',
+                    child: PressableScaleButton(
+                      pressedScale: 0.90,
+                      onTap: () {
+                        final release = DundaAlbumData.forRelease(
+                          title: t.title,
+                          artist: 'Yo Maps',
+                          imageUrl: t.imageUrl,
+                        );
+                        DundaStateController.instance.playRelease(
+                          releaseTitle: release.title,
+                          trackTitles:
+                              release.tracks.map((tr) => tr.title).toList(),
+                        );
+                      },
+                      child: Container(
+                        width: 30,
+                        height: 30,
+                        decoration: const BoxDecoration(
+                          color: DundaColors.secondary,
+                          shape: BoxShape.circle,
+                        ),
+                        alignment: Alignment.center,
+                        child: const Icon(
+                          Icons.play_arrow_rounded,
+                          size: 18,
+                          color: DundaColors.primary,
+                        ),
                       ),
                     ),
                   ),

@@ -59,6 +59,76 @@ class DundaAlbumData {
   });
 
   int get trackCount => tracks.length;
+  bool get isSingle => tracks.length == 1;
+
+  /// Resolves a song or release card to its matching catalog album, or builds
+  /// a Single release page when the song is a standalone single.
+  static DundaAlbumData forRelease({
+    required String title,
+    required String artist,
+    required String imageUrl,
+    String? albumTitle,
+    String? duration,
+    String? genre,
+  }) {
+    final cleanTitle =
+        title.replaceFirst(RegExp(r'^#\d+\s+'), '').trim();
+    final cleanArtist = artist.split('•').first.trim();
+    final normalizedTitle = cleanTitle.toLowerCase();
+    final normalizedAlbum = albumTitle?.trim().toLowerCase();
+
+    for (final album in catalog) {
+      if (normalizedAlbum != null &&
+          normalizedAlbum.isNotEmpty &&
+          album.title.toLowerCase() == normalizedAlbum) {
+        return album;
+      }
+      if (album.title.toLowerCase() == normalizedTitle) {
+        return album;
+      }
+      for (final track in album.tracks) {
+        final t = track.title.toLowerCase();
+        if (t == normalizedTitle ||
+            t.contains(normalizedTitle) ||
+            normalizedTitle.contains(t)) {
+          return album;
+        }
+      }
+    }
+
+    final slug = normalizedTitle
+        .replaceAll(RegExp(r'[^a-z0-9]+'), '_')
+        .replaceAll(RegExp(r'^_+|_+$'), '');
+    final singleDuration = (duration != null && duration.trim().isNotEmpty)
+        ? duration.trim()
+        : '3:24';
+
+    return DundaAlbumData(
+      id: 'single_${slug.isEmpty ? 'release' : slug}',
+      title: cleanTitle,
+      artist: cleanArtist.isEmpty ? 'Dunda Artist' : cleanArtist,
+      year: '2025',
+      releaseDate: 'February 14, 2025',
+      genre: (genre != null && genre.trim().isNotEmpty)
+          ? genre.trim()
+          : 'Afro-Pop • Single',
+      totalDuration: singleDuration,
+      label: 'Dunda Digital Release',
+      producerCredit: 'Produced for Dunda Music',
+      copyrightNotice:
+          '© 2025 ${cleanArtist.isEmpty ? 'Dunda Music' : cleanArtist} • ℗ 2025 Dunda Digital Distribution.',
+      imageUrl: imageUrl,
+      tracks: [
+        DundaAlbumTrack(
+          trackNumber: 1,
+          id: 'single_track_${slug.isEmpty ? '1' : slug}',
+          title: cleanTitle,
+          artist: cleanArtist.isEmpty ? 'Dunda Artist' : cleanArtist,
+          duration: singleDuration,
+        ),
+      ],
+    );
+  }
 
   /// Default catalog of saved albums shared across Library and Album Detail.
   static const List<DundaAlbumData> catalog = [
@@ -698,7 +768,7 @@ class _DundaAlbumDetailScreenState extends State<DundaAlbumDetailScreen> {
                 borderRadius: BorderRadius.circular(9999),
               ),
               child: Text(
-                'ALBUM • ${album.year}',
+                '${album.isSingle ? 'SINGLE' : 'ALBUM'} • ${album.year}',
                 style: DundaTypography.labelSm(
                   color: DundaColors.secondary,
                   fontWeight: FontWeight.w800,
@@ -731,7 +801,7 @@ class _DundaAlbumDetailScreenState extends State<DundaAlbumDetailScreen> {
             ),
             const SizedBox(height: 4),
             Text(
-              '${album.genre} • ${album.trackCount} songs • ${album.totalDuration}',
+              '${album.genre} • ${album.trackCount} ${album.isSingle ? 'song' : 'songs'} • ${album.totalDuration}',
               textAlign: TextAlign.center,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
@@ -745,17 +815,25 @@ class _DundaAlbumDetailScreenState extends State<DundaAlbumDetailScreen> {
     );
   }
 
+  void _playEntireRelease(DundaAlbumData album, {bool openPlayer = true}) {
+    if (album.tracks.isEmpty) return;
+    setState(() => _activeTrackId = album.tracks.first.id);
+    _appState.playRelease(
+      releaseTitle: album.title,
+      trackTitles: album.tracks.map((t) => t.title).toList(),
+    );
+    if (openPlayer) {
+      Navigator.of(context).pushNamed('/player');
+    }
+  }
+
   Widget _buildActionRow(DundaAlbumData album) {
     return Row(
       children: [
         Expanded(
           child: PressableScaleButton(
             pressedScale: 0.97,
-            onTap: () {
-              if (album.tracks.isNotEmpty) {
-                _playTrack(album.tracks.first, openPlayer: true);
-              }
-            },
+            onTap: () => _playEntireRelease(album, openPlayer: true),
             child: Container(
               height: 46,
               padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -775,7 +853,7 @@ class _DundaAlbumDetailScreenState extends State<DundaAlbumDetailScreen> {
                   const SizedBox(width: 6),
                   Flexible(
                     child: Text(
-                      'Play Album',
+                      album.isSingle ? 'Play Single' : 'Play Album',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: DundaTypography.titleSm(

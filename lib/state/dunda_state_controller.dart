@@ -182,6 +182,7 @@ class DundaStateController extends ChangeNotifier {
   Set<String>? _savedAlbumIds;
   Set<String>? _savedPlaylistIds;
   List<String>? _queuedSongTitles;
+  String? _activeReleaseTitle;
   int _likedSongsVaultCount = 142;
 
   Set<String> get _savedSongs =>
@@ -192,6 +193,7 @@ class DundaStateController extends ChangeNotifier {
       _savedPlaylistIds ??= Set<String>.from(_defaultSavedPlaylistIds);
   List<String> get _queuedSongs => _queuedSongTitles ??= <String>[];
   List<String> get queuedSongTitles => List<String>.unmodifiable(_queuedSongs);
+  String? get activeReleaseTitle => _activeReleaseTitle;
 
   static String _normalizeSongKey(String title) => title.trim().toLowerCase();
 
@@ -345,6 +347,31 @@ class DundaStateController extends ChangeNotifier {
     final trimmed = title.trim();
     if (trimmed.isEmpty) return;
     _queuedSongs.add(trimmed);
+    notifyListeners();
+  }
+
+  /// Plays an entire album or single release: starts the first track and
+  /// queues all remaining tracks in order.
+  void playRelease({
+    required String releaseTitle,
+    required List<String> trackTitles,
+  }) {
+    if (trackTitles.isEmpty) return;
+    _activeReleaseTitle = releaseTitle;
+    _queuedSongTitles =
+        trackTitles.length > 1 ? trackTitles.sublist(1) : <String>[];
+
+    final normalizedFirst = trackTitles.first.toLowerCase();
+    final idx = catalogTracks.indexWhere(
+      (t) =>
+          t.title.toLowerCase().contains(normalizedFirst) ||
+          normalizedFirst.contains(t.title.toLowerCase()),
+    );
+    if (idx != -1) {
+      _currentTrackIndex = idx;
+    }
+    _playbackProgress = 0.0;
+    _isPlaying = true;
     notifyListeners();
   }
 
@@ -522,6 +549,7 @@ class DundaStateController extends ChangeNotifier {
     _savedAlbumIds = Set<String>.from(_defaultSavedAlbumIds);
     _savedPlaylistIds = Set<String>.from(_defaultSavedPlaylistIds);
     _queuedSongTitles = <String>[];
+    _activeReleaseTitle = null;
     _likedSongsVaultCount = 142;
     _isLiteMode = true;
     _playerQualityBadge = 'Best';
