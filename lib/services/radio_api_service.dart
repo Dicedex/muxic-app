@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'package:audio_session/audio_session.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:just_audio/just_audio.dart';
@@ -230,6 +231,15 @@ class RadioApiService {
     }
     return trimmed;
   }
+
+  /// Wraps any stream URL through the worker's `/proxy?url=...` route as a
+  /// reliable HTTPS fallback when direct mobile connections fail.
+  String buildProxyUrl(String rawStreamUrl) {
+    final trimmed = rawStreamUrl.trim();
+    if (trimmed.isEmpty) return '';
+    if (trimmed.startsWith('$baseUrl/proxy')) return trimmed;
+    return '$baseUrl/proxy?url=${Uri.encodeComponent(trimmed)}';
+  }
 }
 
 /// Shared in-memory favorites state for radio stations (mirrors `RadioFavoritesNotifier`).
@@ -283,6 +293,7 @@ class RadioAudioState {
     bool? isLoading,
     bool? isError,
     String? errorMessage,
+    bool clearError = false,
     List<RadioStationModel>? playlist,
   }) {
     return RadioAudioState(
@@ -290,7 +301,7 @@ class RadioAudioState {
       isPlaying: isPlaying ?? this.isPlaying,
       isLoading: isLoading ?? this.isLoading,
       isError: isError ?? this.isError,
-      errorMessage: errorMessage ?? this.errorMessage,
+      errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
       playlist: playlist ?? this.playlist,
     );
   }
@@ -303,57 +314,150 @@ class RadioAudioController extends ChangeNotifier {
   RadioAudioController._();
   static final RadioAudioController instance = RadioAudioController._();
 
+  static const String _radioUserAgent =
+      'Mozilla/5.0 (Linux; Android 14) DundaRadio/1.0';
+  static const Duration _streamConnectTimeout = Duration(seconds: 12);
+
   final RadioApiService _apiService = const RadioApiService();
   AudioPlayer? _player;
   StreamSubscription<PlayerState>? _playerStateSub;
   StreamSubscription<PlaybackEvent>? _playbackEventSub;
   RadioAudioState _state = const RadioAudioState();
   double _volume = 0.8;
+  bool _audioSessionConfigured = false;
+  bool _isTryingCandidates = false;
+  int _playRequestId = 0;
 
   RadioAudioState get state => _state;
   double get volume => _volume;
+
+  Future<void> _configureAudioSession() async {
+    if (_audioSessionConfigured || kIsWeb || isFlutterTestEnv) return;
+    try {
+      final session = await AudioSession.instance;
+      await session.configure(const AudioSessionConfiguration.music());
+      _audioSessionConfigured = true;
+    } catch (e) {
+      debugPrint('Radio AudioSession configure warning: $e');
+    }
+  }
 
   AudioPlayer? _ensurePlayer() {
     if (_player != null) return _player;
     if (isFlutterTestEnv) {
       return null;
     }
-    try {
-      final player = AudioPlayer();
-      _playerStateSub = player.playerStateStream.listen((playerState) {
-        final isPlaying = playerState.playing;
-        final processing = playerState.processingState;
+    final player = AudioPlayer(
+      userAgent: _radioUserAgent,
+      useProxyForRequestHeaders: false,
+      handleAudioSessionActivation: true,
+      androidApplyAudioAttributes: true,
+      audioLoadConfiguration: const AudioLoadConfiguration(
+        androidLoadControl: AndroidLoadControl(
+          minBufferDuration: Duration(seconds: 5),
+          maxBufferDuration: Duration(seconds: 15),
+          bufferForPlaybackDuration: Duration(milliseconds: 1000),
+          bufferForPlaybackAfterRebufferDuration: Duration(seconds: 2),
+        ),
+      ),
+    );
+    _playerStateSub = player.playerStateStream.listen((playerState) {
+      if (_state.currentStation == null) return;
+      final isPlaying = playerState.playing;
+      final processing = playerState.processingState;
+
+      if (_isTryingCandidates) {
+        return;
+      }
+
+      if (processing == ProcessingState.ready) {
         _state = _state.copyWith(
           isPlaying: isPlaying,
-          isLoading: processing == ProcessingState.loading ||
-              (processing == ProcessingState.buffering && !isPlaying),
+          isLoading: false,
+          isError: false,
+          clearError: true,
         );
         notifyListeners();
-      });
-      _playbackEventSub = player.playbackEventStream.listen(
-        (_) {},
-        onError: (Object error, StackTrace _) {
-          debugPrint('Radio Stream Event Error: $error');
+        return;
+      }
+
+      if (processing == ProcessingState.loading ||
+          (processing == ProcessingState.buffering && !isPlaying)) {
+        _state = _state.copyWith(
+          isPlaying: isPlaying,
+          isLoading: true,
+        );
+        notifyListeners();
+        return;
+      }
+
+      if (processing == ProcessingState.completed) {
+        _state = _state.copyWith(
+          isPlaying: false,
+          isLoading: false,
+        );
+        notifyListeners();
+      }
+    });
+    _playbackEventSub = player.playbackEventStream.listen(
+      (_) {},
+      onError: (Object error, StackTrace _) {
+        final msg = error.toString();
+        if (_isTryingCandidates ||
+            error is PlayerInterruptedException ||
+            msg.contains('Connection aborted') ||
+            msg.contains('10000000')) {
+          return;
+        }
+        debugPrint('Radio Stream Event Error: $error');
+        if (_state.currentStation != null) {
           _state = _state.copyWith(
             isLoading: false,
             isPlaying: false,
             isError: true,
-            errorMessage: 'Stream unavailable',
+            errorMessage: 'Stream connection lost. Tap to retry.',
           );
           notifyListeners();
-        },
-      );
-      _player = player;
-      return player;
-    } on MissingPluginException {
-      return null;
-    } catch (_) {
-      return null;
-    }
+        }
+      },
+    );
+    _player = player;
+    return player;
   }
 
   String resolvePlaybackUrl(RadioStationModel station) {
     return _apiService.resolveStreamUrl(station.streamUrl);
+  }
+
+  /// Builds an ordered list of stream URL candidates for mobile playback:
+  /// 1) Primary resolved URL (proxied for `.m3u8`, direct otherwise)
+  /// 2) HTTPS upgrade if the original URL is cleartext `http://`
+  /// 3) Cloudflare Worker `/proxy?url=...` HTTPS fallback
+  List<String> buildCandidateStreamUrls(String rawStreamUrl) {
+    final trimmed = rawStreamUrl.trim();
+    if (trimmed.isEmpty) return const [];
+
+    final candidates = <String>[];
+    void addUnique(String url) {
+      if (url.isNotEmpty && !candidates.contains(url)) {
+        candidates.add(url);
+      }
+    }
+
+    addUnique(_apiService.resolveStreamUrl(trimmed));
+    if (trimmed.toLowerCase().startsWith('http://')) {
+      addUnique('https://${trimmed.substring(7)}');
+    }
+    addUnique(_apiService.buildProxyUrl(trimmed));
+    return candidates;
+  }
+
+  AudioSource _buildAudioSource(String url, {required bool isHls}) {
+    final uri = Uri.parse(url);
+    if (isHls || url.toLowerCase().contains('.m3u8')) {
+      return HlsAudioSource(uri);
+    }
+    return ProgressiveAudioSource(uri);
   }
 
   Future<void> play(
@@ -368,13 +472,15 @@ class RadioAudioController extends ChangeNotifier {
       return;
     }
 
+    final requestId = ++_playRequestId;
+
     _state = _state.copyWith(
       currentStation: station,
       playlist: playlist,
       isLoading: true,
       isPlaying: false,
       isError: false,
-      errorMessage: null,
+      clearError: true,
     );
     notifyListeners();
 
@@ -382,8 +488,9 @@ class RadioAudioController extends ChangeNotifier {
     if (playbackUrl.isEmpty) {
       _state = _state.copyWith(
         isLoading: false,
-        isPlaying: true,
-        isError: false,
+        isPlaying: false,
+        isError: true,
+        errorMessage: 'No stream URL configured for ${station.name}.',
       );
       notifyListeners();
       return;
@@ -394,22 +501,31 @@ class RadioAudioController extends ChangeNotifier {
         playbackUrl,
         _volume,
         onPlaying: () {
-          if (_state.currentStation?.id != station.id) return;
+          if (requestId != _playRequestId ||
+              _state.currentStation?.id != station.id) {
+            return;
+          }
           _state = _state.copyWith(
             isLoading: false,
             isPlaying: true,
             isError: false,
-            errorMessage: null,
+            clearError: true,
           );
           notifyListeners();
         },
         onWaiting: () {
-          if (_state.currentStation?.id != station.id) return;
+          if (requestId != _playRequestId ||
+              _state.currentStation?.id != station.id) {
+            return;
+          }
           _state = _state.copyWith(isLoading: true);
           notifyListeners();
         },
         onError: (message) {
-          if (_state.currentStation?.id != station.id) return;
+          if (requestId != _playRequestId ||
+              _state.currentStation?.id != station.id) {
+            return;
+          }
           _state = _state.copyWith(
             isLoading: false,
             isPlaying: false,
@@ -422,24 +538,108 @@ class RadioAudioController extends ChangeNotifier {
       return;
     }
 
-    final player = _ensurePlayer();
-    if (player == null) {
+    if (isFlutterTestEnv) {
       _state = _state.copyWith(
         isLoading: false,
         isPlaying: true,
         isError: false,
+        clearError: true,
+      );
+      notifyListeners();
+      return;
+    }
+
+    AudioPlayer? player;
+    try {
+      await _configureAudioSession();
+      player = _ensurePlayer();
+    } on MissingPluginException catch (e) {
+      debugPrint('Radio MissingPluginException: $e');
+      if (requestId == _playRequestId) {
+        _state = _state.copyWith(
+          isLoading: false,
+          isPlaying: false,
+          isError: true,
+          errorMessage: 'Audio engine not ready. Please restart the app.',
+        );
+        notifyListeners();
+      }
+      return;
+    } catch (e) {
+      debugPrint('Radio AudioPlayer Init Error: $e');
+      if (requestId == _playRequestId) {
+        _state = _state.copyWith(
+          isLoading: false,
+          isPlaying: false,
+          isError: true,
+          errorMessage: 'Audio player could not start. Tap to retry.',
+        );
+        notifyListeners();
+      }
+      return;
+    }
+
+    if (player == null) return;
+
+    final candidates = buildCandidateStreamUrls(station.streamUrl);
+    final isHls = station.streamUrl.toLowerCase().contains('.m3u8');
+    Object? lastError;
+    var loaded = false;
+
+    _isTryingCandidates = true;
+    try {
+      try {
+        await player.stop();
+      } catch (_) {}
+
+      for (final candidateUrl in candidates) {
+        if (requestId != _playRequestId) return;
+        try {
+          final source = _buildAudioSource(candidateUrl, isHls: isHls);
+          await player
+              .setAudioSource(source, preload: true)
+              .timeout(_streamConnectTimeout);
+          loaded = true;
+          break;
+        } on PlayerInterruptedException {
+          if (requestId != _playRequestId) return;
+          lastError = 'Connection interrupted';
+        } catch (e) {
+          lastError = e;
+          debugPrint('Radio candidate failed ($candidateUrl): $e');
+          try {
+            await player.stop();
+          } catch (_) {}
+        }
+      }
+    } finally {
+      if (requestId == _playRequestId) {
+        _isTryingCandidates = false;
+      }
+    }
+
+    if (requestId != _playRequestId) return;
+
+    if (!loaded) {
+      debugPrint('Radio Playback Error (${station.name}): $lastError');
+      _state = _state.copyWith(
+        isLoading: false,
+        isPlaying: false,
+        isError: true,
+        errorMessage:
+            'Stream offline or unreachable for ${station.name}. Tap to retry.',
       );
       notifyListeners();
       return;
     }
 
     try {
-      await player.setUrl(playbackUrl);
       await player.setVolume(_volume);
       unawaited(
         player.play().catchError((Object e) {
           debugPrint('Radio Play Error: $e');
-          if (_state.currentStation?.id == station.id) {
+          if (requestId == _playRequestId &&
+              _state.currentStation?.id == station.id) {
             _state = _state.copyWith(
               isLoading: false,
               isPlaying: false,
@@ -454,24 +654,20 @@ class RadioAudioController extends ChangeNotifier {
         isLoading: false,
         isPlaying: true,
         isError: false,
-      );
-      notifyListeners();
-    } on MissingPluginException {
-      _state = _state.copyWith(
-        isLoading: false,
-        isPlaying: true,
-        isError: false,
+        clearError: true,
       );
       notifyListeners();
     } catch (e) {
-      debugPrint('Radio Playback Error: $e');
-      _state = _state.copyWith(
-        isLoading: false,
-        isPlaying: false,
-        isError: true,
-        errorMessage: 'Could not play stream for ${station.name}.',
-      );
-      notifyListeners();
+      debugPrint('Radio Start Play Error: $e');
+      if (requestId == _playRequestId) {
+        _state = _state.copyWith(
+          isLoading: false,
+          isPlaying: false,
+          isError: true,
+          errorMessage: 'Could not start playback for ${station.name}.',
+        );
+        notifyListeners();
+      }
     }
   }
 
@@ -491,20 +687,34 @@ class RadioAudioController extends ChangeNotifier {
       notifyListeners();
       return;
     }
-    final player = _player;
-    if (player != null) {
-      try {
-        if (player.playing) {
-          player.pause();
-        } else {
-          player.play();
-        }
-      } on MissingPluginException {
-        // Fallback for headless tests
-      }
+    if (isFlutterTestEnv) {
+      _state = _state.copyWith(isPlaying: !_state.isPlaying);
+      notifyListeners();
+      return;
     }
-    _state = _state.copyWith(isPlaying: !_state.isPlaying);
-    notifyListeners();
+    final player = _player;
+    if (player == null) {
+      play(_state.currentStation!, _state.playlist);
+      return;
+    }
+    try {
+      if (player.playing) {
+        unawaited(player.pause());
+        _state = _state.copyWith(isPlaying: false, isLoading: false);
+        notifyListeners();
+      } else if (player.processingState == ProcessingState.idle ||
+          player.processingState == ProcessingState.completed) {
+        // Reconnect live stream if the connection closed while paused/idle.
+        play(_state.currentStation!, _state.playlist);
+      } else {
+        unawaited(player.play());
+        _state = _state.copyWith(isPlaying: true);
+        notifyListeners();
+      }
+    } on MissingPluginException {
+      _state = _state.copyWith(isPlaying: !_state.isPlaying);
+      notifyListeners();
+    }
   }
 
   void setVolume(double v) {
@@ -542,6 +752,8 @@ class RadioAudioController extends ChangeNotifier {
   }
 
   Future<void> stop() async {
+    _playRequestId++;
+    _isTryingCandidates = false;
     if (kIsWeb) {
       webAudioStop();
       _state = const RadioAudioState();
@@ -559,6 +771,7 @@ class RadioAudioController extends ChangeNotifier {
 
   @override
   void dispose() {
+    _playRequestId++;
     _playerStateSub?.cancel();
     _playbackEventSub?.cancel();
     _player?.dispose();

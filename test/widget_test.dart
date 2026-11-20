@@ -644,6 +644,15 @@ void main() {
       api.resolveStreamUrl('https://stream.example.com/audio.mp3'),
       'https://stream.example.com/audio.mp3',
     );
+    expect(
+      RadioAudioController.instance
+          .buildCandidateStreamUrls('http://stream.example.com/live.mp3'),
+      [
+        'http://stream.example.com/live.mp3',
+        'https://stream.example.com/live.mp3',
+        'https://onani-api-v2.kakindamwaanga.workers.dev/proxy?url=http%3A%2F%2Fstream.example.com%2Flive.mp3',
+      ],
+    );
 
     // SWR cache & favorites controller verification
     RadioApiService.clearCache();

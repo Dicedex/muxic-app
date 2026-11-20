@@ -396,7 +396,9 @@ class _DundaRadioStationScreenState extends State<DundaRadioStationScreen>
               ),
               const SizedBox(height: 10),
               Text(
-                widget.showTitle,
+                _radioAudio.state.currentStation != null
+                    ? _activeStation.subtitle
+                    : widget.showTitle,
                 textAlign: TextAlign.center,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
@@ -409,7 +411,9 @@ class _DundaRadioStationScreenState extends State<DundaRadioStationScreen>
               ),
               const SizedBox(height: 6),
               Text(
-                widget.hosts,
+                _radioAudio.state.currentStation != null
+                    ? _activeStation.frequency
+                    : widget.hosts,
                 textAlign: TextAlign.center,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -569,63 +573,96 @@ class _DundaRadioStationScreenState extends State<DundaRadioStationScreen>
                 },
               ),
               const SizedBox(height: 18),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 10,
-                ),
-                decoration: BoxDecoration(
-                  color: _isPlaying
-                      ? DundaColors.primary.withValues(alpha: 0.08)
-                      : DundaColors.surfaceContainerLow,
-                  borderRadius: BorderRadius.circular(12),
-                  boxShadow: DundaElevation.cardLow,
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 8,
-                      height: 8,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: _radioAudio.state.isLoading
-                            ? Colors.orange
-                            : _isPlaying
-                                ? DundaColors.primary
-                                : DundaColors.outline,
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        _radioAudio.state.isError
-                            ? (_radioAudio.state.errorMessage ??
-                                'Stream unavailable')
-                            : _radioAudio.state.isLoading
-                                ? 'Connecting…'
-                                : _isPlaying
-                                    ? 'Live Stream Active'
-                                    : 'Stream Paused',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: DundaTypography.bodySm(
+              GestureDetector(
+                onTap: _radioAudio.state.isError
+                    ? () {
+                        final queue = _radioAudio.state.playlist.isNotEmpty
+                            ? _radioAudio.state.playlist
+                            : (widget.playlist ?? [_activeStation]);
+                        _radioAudio.play(_activeStation, queue);
+                      }
+                    : null,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: _radioAudio.state.isError
+                        ? DundaColors.errorContainer
+                        : _isPlaying
+                            ? DundaColors.primary.withValues(alpha: 0.08)
+                            : DundaColors.surfaceContainerLow,
+                    borderRadius: BorderRadius.circular(12),
+                    boxShadow: DundaElevation.cardLow,
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 8,
+                        height: 8,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
                           color: _radioAudio.state.isError
                               ? DundaColors.error
-                              : _isPlaying
-                                  ? DundaColors.primary
-                                  : DundaColors.onSurfaceVariant,
-                        ).copyWith(fontWeight: FontWeight.w600),
-                      ),
-                    ),
-                    if (_isPlaying)
-                      Text(
-                        'LIVE',
-                        style: DundaTypography.labelSm(
-                          color: DundaColors.error,
-                          fontWeight: FontWeight.w800,
+                              : _radioAudio.state.isLoading
+                                  ? Colors.orange
+                                  : _isPlaying
+                                      ? DundaColors.primary
+                                      : DundaColors.outline,
                         ),
                       ),
-                  ],
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          _radioAudio.state.isError
+                              ? (_radioAudio.state.errorMessage ??
+                                  'Stream unavailable. Tap to retry.')
+                              : _radioAudio.state.isLoading
+                                  ? 'Connecting…'
+                                  : _isPlaying
+                                      ? 'Live Stream Active'
+                                      : 'Stream Paused',
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: DundaTypography.bodySm(
+                            color: _radioAudio.state.isError
+                                ? DundaColors.error
+                                : _isPlaying
+                                    ? DundaColors.secondary
+                                    : DundaColors.onSurfaceVariant,
+                          ).copyWith(fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                      if (_radioAudio.state.isError)
+                        Container(
+                          margin: const EdgeInsets.only(left: 8),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: DundaColors.error,
+                            borderRadius: BorderRadius.circular(9999),
+                          ),
+                          child: Text(
+                            'RETRY',
+                            style: DundaTypography.labelSm(
+                              color: DundaColors.onError,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        )
+                      else if (_isPlaying)
+                        Text(
+                          'LIVE',
+                          style: DundaTypography.labelSm(
+                            color: DundaColors.error,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ],
