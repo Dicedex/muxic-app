@@ -1132,4 +1132,68 @@ void main() {
     expect(find.byType(DundaMusicPlayerScreen), findsNothing);
     expect(find.byType(DundaMiniPlayer), findsOneWidget);
   });
+
+  testWidgets(
+      'Radio and Podcast players support slide-down collapse and full-screen transcript',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: Column(
+              children: [
+                TextButton(
+                  onPressed: () => Navigator.of(context)
+                      .push(DundaPodcastPlayerScreen.buildRoute()),
+                  child: const Text('Open Podcast'),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.of(context)
+                      .push(DundaRadioStationScreen.buildRoute()),
+                  child: const Text('Open Radio'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+
+    // Open Podcast Player, open full-screen transcript, close it, then slide down to collapse
+    await tester.tap(find.text('Open Podcast'));
+    await tester.pumpAndSettle();
+    expect(find.byType(DundaPodcastPlayerScreen), findsOneWidget);
+
+    final expandTranscript = find.byIcon(Icons.open_in_full_rounded);
+    await Scrollable.ensureVisible(
+      tester.element(expandTranscript),
+      alignment: 0.5,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(expandTranscript);
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.close_fullscreen_rounded), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.close_fullscreen_rounded));
+    await tester.pumpAndSettle();
+
+    await tester.drag(
+      find.byKey(const Key('podcast_player_drag_handle')),
+      const Offset(0, 260),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(DundaPodcastPlayerScreen), findsNothing);
+
+    // Open Radio Player, then slide down to collapse
+    await tester.tap(find.text('Open Radio'));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byType(DundaRadioStationScreen), findsOneWidget);
+
+    await tester.drag(
+      find.byKey(const Key('radio_player_drag_handle')),
+      const Offset(0, 260),
+    );
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byType(DundaRadioStationScreen), findsNothing);
+  });
 }

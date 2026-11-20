@@ -258,16 +258,20 @@ class DundaApp extends StatelessWidget {
         '/onboarding-step2': (context) => const DundaCommuteStep2Screen(),
         '/onboarding-step3': (context) => const DundaVibeStep3Screen(),
         '/radio': (context) => const DundaRadioScreen(),
-        '/radio-station': (context) => const DundaRadioStationScreen(),
         '/podcasts': (context) => const DundaPodcastScreen(),
         '/podcast-show': (context) => const DundaPodcastShowScreen(),
-        '/podcast-player': (context) => const DundaPodcastPlayerScreen(),
       },
       onGenerateRoute: (settings) {
-        if (settings.name == '/player') {
-          return DundaMusicPlayerScreen.buildRoute();
+        switch (settings.name) {
+          case '/player':
+            return DundaMusicPlayerScreen.buildRoute();
+          case '/radio-station':
+            return DundaRadioStationScreen.buildRoute();
+          case '/podcast-player':
+            return DundaPodcastPlayerScreen.buildRoute();
+          default:
+            return null;
         }
-        return null;
       },
     );
   }
