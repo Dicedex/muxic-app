@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../main.dart';
 import '../state/dunda_state_controller.dart';
 import '../widgets/dunda_mini_player.dart';
+import '../widgets/swipeable_song_row.dart';
 
 class _SongVaultItem {
   final String id;
@@ -633,9 +634,12 @@ class _DundaLibrarySongsScreenState extends State<DundaLibrarySongsScreen> {
     final isCurrent = _activeSongId == song.id;
     final isPlayingCurrent = isCurrent && _appState.isPlaying;
 
-    return InkWell(
-      onTap: () => _playSong(song, openPlayer: true),
-      child: Container(
+    return SwipeableSongRow(
+      songKey: 'lib_${song.id}',
+      songTitle: song.title,
+      child: InkWell(
+        onTap: () => _playSong(song, openPlayer: true),
+        child: Container(
         color: isCurrent
             ? DundaColors.primaryContainer.withValues(alpha: 0.16)
             : Colors.transparent,
@@ -751,6 +755,7 @@ class _DundaLibrarySongsScreenState extends State<DundaLibrarySongsScreen> {
           ],
         ),
       ),
+      ),
     );
   }
 
@@ -762,6 +767,7 @@ class _DundaLibrarySongsScreenState extends State<DundaLibrarySongsScreen> {
       subtitleOverride: active.artist,
       artworkUrlOverride: active.imageUrl,
       onNext: () => _playAdjacent(1),
+      onPrevious: () => _playAdjacent(-1),
     );
   }
 

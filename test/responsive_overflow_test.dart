@@ -16,7 +16,6 @@ import 'package:muxic_app/screens/profile_screen.dart';
 import 'package:muxic_app/screens/radio_screen.dart';
 import 'package:muxic_app/screens/radio_station_screen.dart';
 import 'package:muxic_app/screens/settings_screen.dart';
-import 'package:muxic_app/screens/share_lyric_card_screen.dart';
 import 'package:muxic_app/screens/signup_screen.dart';
 import 'package:muxic_app/screens/soundscape_step1_screen.dart';
 import 'package:muxic_app/screens/verify_otp_screen.dart';
@@ -32,7 +31,6 @@ void main() {
     '6. Library': () => const DundaLibraryScreen(),
     '7. Profile': () => const DundaProfileScreen(),
     '8. ArtistProfile': () => const DundaArtistProfileScreen(),
-    '9. ShareLyricCard': () => const DundaShareLyricCardScreen(),
     '10. Settings': () => const DundaSettingsScreen(),
     '11. PrivacyPolicy': () => const DundaPrivacyPolicyScreen(),
     '12. ForgotPassword': () => const DundaForgotPasswordScreen(),

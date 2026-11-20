@@ -21,14 +21,15 @@ import 'package:muxic_app/screens/profile_screen.dart';
 import 'package:muxic_app/screens/radio_screen.dart';
 import 'package:muxic_app/screens/radio_station_screen.dart';
 import 'package:muxic_app/screens/settings_screen.dart';
-import 'package:muxic_app/screens/share_lyric_card_screen.dart';
 import 'package:muxic_app/screens/signup_screen.dart';
 import 'package:muxic_app/screens/soundscape_step1_screen.dart';
 import 'package:muxic_app/screens/verify_otp_screen.dart';
 import 'package:muxic_app/screens/vibe_step3_screen.dart';
 import 'package:muxic_app/services/radio_api_service.dart';
 import 'package:muxic_app/state/dunda_state_controller.dart';
+import 'package:muxic_app/widgets/dunda_mini_player.dart';
 import 'package:muxic_app/widgets/library_toggle_button.dart';
+import 'package:muxic_app/widgets/swipeable_song_row.dart';
 
 void main() {
   setUp(() {
@@ -68,7 +69,7 @@ void main() {
     expect(find.text('Yo Maps - Aweah'), findsOneWidget);
   });
 
-  testWidgets('Dunda Music Player Screen renders track, offline status & lyrics',
+  testWidgets('Dunda Music Player Screen renders track & lyrics cleanly',
       (WidgetTester tester) async {
     await tester.pumpWidget(
       const MaterialApp(
@@ -79,9 +80,12 @@ void main() {
     expect(find.text('Aweah (Acoustic VIP)'), findsOneWidget);
     expect(find.text('Yo Maps'), findsOneWidget);
     expect(find.text('Prod. by Mr Stash (Kalandanya Music)'), findsOneWidget);
-    expect(find.text('Downloaded'), findsOneWidget);
     expect(find.text('Live Lyrics'), findsOneWidget);
 
+    expect(find.text('Downloaded'), findsNothing);
+    expect(find.text('DATA SAVER'), findsNothing);
+    expect(find.text('HI-FI AUDIO'), findsNothing);
+    expect(find.byIcon(Icons.speaker_group_outlined), findsNothing);
     expect(find.text('Now Playing Studio'), findsNothing);
     expect(find.text('Speaker'), findsNothing);
     expect(find.text('Best'), findsNothing);
@@ -188,27 +192,6 @@ void main() {
     await tester.tap(find.text('Follow (1.2M)'));
     await tester.pump(const Duration(milliseconds: 200));
     expect(find.text('Following (1.2M)'), findsOneWidget);
-  });
-
-  testWidgets('Dunda Share Lyric Card Screen renders canvas, themes & WhatsApp export',
-      (WidgetTester tester) async {
-    await tester.pumpWidget(
-      const MaterialApp(
-        home: DundaShareLyricCardScreen(),
-      ),
-    );
-
-    expect(find.text('Share Lyric Card'), findsOneWidget);
-    expect(find.text('9:16 Story'), findsOneWidget);
-    expect(find.text('1:1 Square'), findsOneWidget);
-    expect(find.text('DUNDA SOUNDCODE'), findsOneWidget);
-    expect(find.text('Pick Song Clip'), findsOneWidget);
-    expect(find.text('Card Visual Theme'), findsOneWidget);
-    expect(find.text('Golden Sunset'), findsOneWidget);
-    expect(find.text('Emerald Neon'), findsOneWidget);
-    expect(find.text('Chitenge Flow'), findsOneWidget);
-    expect(find.text('Studio Minimal'), findsOneWidget);
-    expect(find.text('Share to WhatsApp Status'), findsOneWidget);
   });
 
   testWidgets('Dunda Settings Screen renders audio, vault, dialects & legal rows',
@@ -930,5 +913,104 @@ void main() {
       find.descendant(of: headerToggle, matching: find.byIcon(Icons.check_rounded)),
       findsOneWidget,
     );
+  });
+
+  testWidgets('Now Playing artwork swipes left and right between songs',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: DundaMusicPlayerScreen(),
+      ),
+    );
+
+    expect(find.text('Aweah (Acoustic VIP)'), findsOneWidget);
+
+    // Swipe left on artwork PageView -> next track (Fwedede)
+    await tester.drag(find.byType(PageView), const Offset(-400, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('Fwedede'), findsOneWidget);
+
+    // Swipe right on artwork PageView -> back to previous track
+    await tester.drag(find.byType(PageView), const Offset(400, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('Aweah (Acoustic VIP)'), findsOneWidget);
+  });
+
+  testWidgets('Mini-Player swipes left and right to skip songs',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: Center(child: DundaMiniPlayer()),
+        ),
+      ),
+    );
+
+    expect(find.text('Aweah (Acoustic VIP)'), findsOneWidget);
+
+    // Fling left -> next track
+    await tester.fling(find.byType(DundaMiniPlayer), const Offset(-200, 0), 900);
+    await tester.pumpAndSettle();
+    expect(find.text('Fwedede'), findsOneWidget);
+
+    // Fling right -> previous track
+    await tester.fling(find.byType(DundaMiniPlayer), const Offset(200, 0), 900);
+    await tester.pumpAndSettle();
+    expect(find.text('Aweah (Acoustic VIP)'), findsOneWidget);
+  });
+
+  testWidgets('Song rows support swipe-right to queue and swipe-left for library',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: DundaLibrarySongsScreen(),
+      ),
+    );
+
+    final firstRow = find.byType(SwipeableSongRow).first;
+    expect(DundaStateController.instance.queuedSongTitles, isEmpty);
+    expect(DundaStateController.instance.isSongInLibrary('Aweah'), isTrue);
+
+    // Swipe right -> Add to Queue
+    await tester.drag(firstRow, const Offset(300, 0));
+    await tester.pumpAndSettle();
+    expect(DundaStateController.instance.queuedSongTitles, contains('Aweah'));
+
+    // Swipe left -> Remove from Library Songs
+    await tester.drag(firstRow, const Offset(-300, 0));
+    await tester.pumpAndSettle();
+    expect(DundaStateController.instance.isSongInLibrary('Aweah'), isFalse);
+
+    // Swipe left again -> Re-add to Library Songs
+    await tester.drag(firstRow, const Offset(-300, 0));
+    await tester.pumpAndSettle();
+    expect(DundaStateController.instance.isSongInLibrary('Aweah'), isTrue);
+  });
+
+  testWidgets('Lyrics card has subtle full-screen option that opens and closes',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: DundaMusicPlayerScreen(),
+      ),
+    );
+
+    final expandIcon = find.byIcon(Icons.open_in_full_rounded);
+    await tester.ensureVisible(expandIcon);
+    await tester.pumpAndSettle();
+    expect(expandIcon, findsOneWidget);
+
+    await tester.tap(expandIcon);
+    await tester.pumpAndSettle();
+
+    expect(find.byIcon(Icons.close_fullscreen_rounded), findsOneWidget);
+    expect(
+      find.text('Aweah, aweah — listen to the melody rise...'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.byIcon(Icons.close_fullscreen_rounded));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.close_fullscreen_rounded), findsNothing);
   });
 }

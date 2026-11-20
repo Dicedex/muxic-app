@@ -16,6 +16,7 @@ class DundaMiniPlayer extends StatelessWidget {
   final VoidCallback? onTap;
   final VoidCallback? onTogglePlayPause;
   final VoidCallback? onNext;
+  final VoidCallback? onPrevious;
 
   const DundaMiniPlayer({
     super.key,
@@ -28,6 +29,7 @@ class DundaMiniPlayer extends StatelessWidget {
     this.onTap,
     this.onTogglePlayPause,
     this.onNext,
+    this.onPrevious,
   });
 
   @override
@@ -52,10 +54,20 @@ class DundaMiniPlayer extends StatelessWidget {
           child: Center(
             child: ConstrainedBox(
               constraints: BoxConstraints(maxWidth: maxWidth),
-              child: PressableScaleButton(
-                pressedScale: 0.985,
-                onTap: onTap ?? () => Navigator.of(context).pushNamed('/player'),
-                child: Container(
+              child: GestureDetector(
+                onHorizontalDragEnd: (details) {
+                  final velocity = details.primaryVelocity ?? 0;
+                  if (velocity < -120) {
+                    (onNext ?? appState.nextTrack)();
+                  } else if (velocity > 120) {
+                    (onPrevious ?? appState.previousTrack)();
+                  }
+                },
+                child: PressableScaleButton(
+                  pressedScale: 0.985,
+                  onTap:
+                      onTap ?? () => Navigator.of(context).pushNamed('/player'),
+                  child: Container(
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
                       begin: Alignment.topLeft,
@@ -127,55 +139,72 @@ class DundaMiniPlayer extends StatelessWidget {
 
                             // Track Title + Live Status Subtitle
                             Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    displayTitle,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: DundaTypography.titleSm(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.w700,
-                                    ).copyWith(fontSize: 13.5, height: 1.2),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Row(
+                              child: AnimatedSwitcher(
+                                duration: const Duration(milliseconds: 180),
+                                switchInCurve: Curves.easeOutCubic,
+                                switchOutCurve: Curves.easeInCubic,
+                                layoutBuilder: (currentChild, previousChildren) {
+                                  return Stack(
+                                    alignment: Alignment.centerLeft,
                                     children: [
-                                      if (isPlaying) ...[
-                                        const Icon(
-                                          Icons.graphic_eq_rounded,
-                                          size: 13,
-                                          color: DundaColors.primary,
-                                        ),
-                                        const SizedBox(width: 4),
-                                      ] else ...[
-                                        Container(
-                                          width: 6,
-                                          height: 6,
-                                          decoration: BoxDecoration(
-                                            color: Colors.white
-                                                .withValues(alpha: 0.45),
-                                            shape: BoxShape.circle,
+                                      ...previousChildren,
+                                      if (currentChild != null) currentChild,
+                                    ],
+                                  );
+                                },
+                                child: Column(
+                                  key: ValueKey<String>(
+                                    '$displayTitle|$displaySubtitle',
+                                  ),
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      displayTitle,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: DundaTypography.titleSm(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.w700,
+                                      ).copyWith(fontSize: 13.5, height: 1.2),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Row(
+                                      children: [
+                                        if (isPlaying) ...[
+                                          const Icon(
+                                            Icons.graphic_eq_rounded,
+                                            size: 13,
+                                            color: DundaColors.primary,
+                                          ),
+                                          const SizedBox(width: 4),
+                                        ] else ...[
+                                          Container(
+                                            width: 6,
+                                            height: 6,
+                                            decoration: BoxDecoration(
+                                              color: Colors.white
+                                                  .withValues(alpha: 0.45),
+                                              shape: BoxShape.circle,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 5),
+                                        ],
+                                        Expanded(
+                                          child: Text(
+                                            displaySubtitle,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: DundaTypography.bodySm(
+                                              color: Colors.white
+                                                  .withValues(alpha: 0.80),
+                                            ).copyWith(fontSize: 11.5),
                                           ),
                                         ),
-                                        const SizedBox(width: 5),
                                       ],
-                                      Expanded(
-                                        child: Text(
-                                          displaySubtitle,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: DundaTypography.bodySm(
-                                            color: Colors.white
-                                                .withValues(alpha: 0.80),
-                                          ).copyWith(fontSize: 11.5),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                             const SizedBox(width: 6),
@@ -248,6 +277,7 @@ class DundaMiniPlayer extends StatelessWidget {
                     ],
                   ),
                 ),
+              ),
               ),
             ),
           ),

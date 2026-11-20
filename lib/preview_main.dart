@@ -15,7 +15,6 @@ import 'screens/profile_screen.dart';
 import 'screens/radio_screen.dart';
 import 'screens/radio_station_screen.dart';
 import 'screens/settings_screen.dart';
-import 'screens/share_lyric_card_screen.dart';
 import 'screens/signup_screen.dart';
 import 'screens/soundscape_step1_screen.dart';
 import 'screens/verify_otp_screen.dart';
@@ -106,13 +105,6 @@ class _DundaPreviewAppState extends State<DundaPreviewApp> {
       route: '/artist',
       icon: Icons.verified_rounded,
       builder: (_) => const DundaArtistProfileScreen(),
-    ),
-    _PreviewScreenConfig(
-      id: 'share_lyric',
-      label: '9. Share Lyric Card',
-      route: '/share-lyric',
-      icon: Icons.format_quote_rounded,
-      builder: (_) => const DundaShareLyricCardScreen(),
     ),
     _PreviewScreenConfig(
       id: 'settings',
@@ -249,8 +241,6 @@ class _DundaPreviewAppState extends State<DundaPreviewApp> {
                             '/profile': (_) => const DundaProfileScreen(),
                             '/artist': (_) =>
                                 const DundaArtistProfileScreen(),
-                            '/share-lyric': (_) =>
-                                const DundaShareLyricCardScreen(),
                             '/settings': (_) => const DundaSettingsScreen(),
                             '/privacy-policy': (_) =>
                                 const DundaPrivacyPolicyScreen(),

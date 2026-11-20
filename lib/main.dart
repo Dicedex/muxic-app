@@ -24,7 +24,6 @@ import 'screens/profile_screen.dart';
 import 'screens/radio_screen.dart';
 import 'screens/radio_station_screen.dart';
 import 'screens/settings_screen.dart';
-import 'screens/share_lyric_card_screen.dart';
 import 'screens/signup_screen.dart';
 import 'screens/soundscape_step1_screen.dart';
 import 'screens/verify_otp_screen.dart';
@@ -247,7 +246,6 @@ class DundaApp extends StatelessWidget {
             DundaPlaylistDetailScreen(playlist: DundaPlaylistData.catalog.first),
         '/profile': (context) => const DundaProfileScreen(),
         '/artist': (context) => const DundaArtistProfileScreen(),
-        '/share-lyric': (context) => const DundaShareLyricCardScreen(),
         '/settings': (context) => const DundaSettingsScreen(),
         '/privacy-policy': (context) => const DundaPrivacyPolicyScreen(),
         '/forgot-password': (context) => const DundaForgotPasswordScreen(),

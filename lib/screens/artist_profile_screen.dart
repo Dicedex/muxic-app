@@ -4,6 +4,7 @@ import '../main.dart';
 import '../state/dunda_state_controller.dart';
 import '../widgets/dunda_mini_player.dart';
 import '../widgets/library_toggle_button.dart';
+import '../widgets/swipeable_song_row.dart';
 
 /// Screen 8: Dunda — Artist Hub & Producer Profile (Yo Maps)
 /// Exact 1:1 conversion of the shared HTML/Tailwind/JS mobile_stack code.
@@ -982,11 +983,18 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
           const SizedBox(height: 12), // gap-space-md
           for (int i = 0; i < _popularTracks.length; i++) ...[
             if (i > 0) const SizedBox(height: 4), // gap-space-xs
-            _ArtistTrackRowItem(
-              track: _popularTracks[i],
-              onTap: () {
-                Navigator.of(context).pushNamed('/player');
-              },
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: SwipeableSongRow(
+                songKey: 'artist_${_popularTracks[i].rank}_${_popularTracks[i].title}',
+                songTitle: _popularTracks[i].title,
+                child: _ArtistTrackRowItem(
+                  track: _popularTracks[i],
+                  onTap: () {
+                    Navigator.of(context).pushNamed('/player');
+                  },
+                ),
+              ),
             ),
           ],
         ],

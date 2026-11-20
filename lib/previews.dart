@@ -12,7 +12,6 @@ import 'screens/music_player_screen.dart';
 import 'screens/privacy_policy_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/settings_screen.dart';
-import 'screens/share_lyric_card_screen.dart';
 import 'screens/signup_screen.dart';
 import 'screens/soundscape_step1_screen.dart';
 import 'screens/verify_otp_screen.dart';
@@ -104,7 +103,6 @@ class DundaDeviceFramePreview extends StatelessWidget {
                 '/library': (_) => const DundaLibraryScreen(),
                 '/profile': (_) => const DundaProfileScreen(),
                 '/artist': (_) => const DundaArtistProfileScreen(),
-                '/share-lyric': (_) => const DundaShareLyricCardScreen(),
                 '/settings': (_) => const DundaSettingsScreen(),
                 '/privacy-policy': (_) => const DundaPrivacyPolicyScreen(),
                 '/forgot-password': (_) => const DundaForgotPasswordScreen(),
@@ -158,12 +156,6 @@ Widget previewProfileScreen() => const DundaDeviceFramePreview(
 Widget previewArtistProfileScreen() => const DundaDeviceFramePreview(
       title: '8. Artist Hub (Yo Maps)',
       child: DundaArtistProfileScreen(),
-    );
-
-/// 9. Share Lyric Card (WhatsApp Status & SoundCode Studio) Screen Preview
-Widget previewShareLyricCardScreen() => const DundaDeviceFramePreview(
-      title: '9. Share Lyric Card',
-      child: DundaShareLyricCardScreen(),
     );
 
 /// 10. Settings & Legal (Dunda System Engine) Screen Preview
@@ -248,8 +240,6 @@ class DundaAllScreensGalleryPreview extends StatelessWidget {
               previewProfileScreen(),
               const SizedBox(width: 24),
               previewArtistProfileScreen(),
-              const SizedBox(width: 24),
-              previewShareLyricCardScreen(),
               const SizedBox(width: 24),
               previewSettingsScreen(),
               const SizedBox(width: 24),

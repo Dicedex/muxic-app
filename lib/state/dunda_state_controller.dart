@@ -181,6 +181,7 @@ class DundaStateController extends ChangeNotifier {
   Set<String>? _savedSongKeys;
   Set<String>? _savedAlbumIds;
   Set<String>? _savedPlaylistIds;
+  List<String>? _queuedSongTitles;
   int _likedSongsVaultCount = 142;
 
   Set<String> get _savedSongs =>
@@ -189,6 +190,8 @@ class DundaStateController extends ChangeNotifier {
       _savedAlbumIds ??= Set<String>.from(_defaultSavedAlbumIds);
   Set<String> get _savedPlaylists =>
       _savedPlaylistIds ??= Set<String>.from(_defaultSavedPlaylistIds);
+  List<String> get _queuedSongs => _queuedSongTitles ??= <String>[];
+  List<String> get queuedSongTitles => List<String>.unmodifiable(_queuedSongs);
 
   static String _normalizeSongKey(String title) => title.trim().toLowerCase();
 
@@ -235,6 +238,15 @@ class DundaStateController extends ChangeNotifier {
       if (autoPlay) _isPlaying = true;
       notifyListeners();
     }
+  }
+
+  void selectTrackByIndex(int index, {bool autoPlay = true}) {
+    if (index < 0 || index >= catalogTracks.length) return;
+    if (_currentTrackIndex == index && (!autoPlay || _isPlaying)) return;
+    _currentTrackIndex = index;
+    _playbackProgress = 0.0;
+    if (autoPlay) _isPlaying = true;
+    notifyListeners();
   }
 
   void selectTrackByTitle(String titleQuery, {bool autoPlay = true}) {
@@ -313,6 +325,26 @@ class DundaStateController extends ChangeNotifier {
       }
     }
     _likedSongsVaultCount++;
+    notifyListeners();
+  }
+
+  void removeSongFromLibrary(String title) {
+    final key = _normalizeSongKey(title);
+    if (key.isEmpty || !_savedSongs.contains(key)) return;
+    _savedSongs.remove(key);
+    for (final t in catalogTracks) {
+      if (_normalizeSongKey(t.title) == key) {
+        _likedTrackIds.remove(t.id);
+      }
+    }
+    _likedSongsVaultCount = (_likedSongsVaultCount - 1).clamp(0, 99999);
+    notifyListeners();
+  }
+
+  void addToQueue(String title) {
+    final trimmed = title.trim();
+    if (trimmed.isEmpty) return;
+    _queuedSongs.add(trimmed);
     notifyListeners();
   }
 
@@ -489,6 +521,7 @@ class DundaStateController extends ChangeNotifier {
     _savedSongKeys = Set<String>.from(_defaultSavedSongKeys);
     _savedAlbumIds = Set<String>.from(_defaultSavedAlbumIds);
     _savedPlaylistIds = Set<String>.from(_defaultSavedPlaylistIds);
+    _queuedSongTitles = <String>[];
     _likedSongsVaultCount = 142;
     _isLiteMode = true;
     _playerQualityBadge = 'Best';

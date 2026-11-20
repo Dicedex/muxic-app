@@ -5,6 +5,7 @@ import '../main.dart';
 import '../state/dunda_state_controller.dart';
 import '../widgets/dunda_mini_player.dart';
 import '../widgets/library_toggle_button.dart';
+import '../widgets/swipeable_song_row.dart';
 
 /// Represents a single song within an album tracklist.
 class DundaAlbumTrack {
@@ -848,7 +849,11 @@ class _DundaAlbumDetailScreenState extends State<DundaAlbumDetailScreen> {
       child: Column(
         children: [
           for (int i = 0; i < album.tracks.length; i++) ...[
-            _buildTrackRow(album.tracks[i]),
+            SwipeableSongRow(
+              songKey: 'album_${album.id}_${album.tracks[i].id}',
+              songTitle: album.tracks[i].title,
+              child: _buildTrackRow(album.tracks[i]),
+            ),
             if (i < album.tracks.length - 1)
               Divider(
                 height: 1,
