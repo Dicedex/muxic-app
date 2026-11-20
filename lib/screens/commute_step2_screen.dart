@@ -302,7 +302,7 @@ class _DundaCommuteStep2ScreenState extends State<DundaCommuteStep2Screen>
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: DundaTypography.labelSm(
-                        color: DundaColors.primary,
+                        color: DundaColors.secondary,
                         letterSpacing: 0.05 * 10, // tracking-wider
                       ),
                     ),
@@ -456,7 +456,7 @@ class _DundaCommuteStep2ScreenState extends State<DundaCommuteStep2Screen>
                                     child: Text(
                                       'RECOMMENDED • 70% LESS DATA',
                                       style: DundaTypography.labelSm(
-                                        color: DundaColors.primary,
+                                        color: DundaColors.secondary,
                                         fontWeight: FontWeight.w700,
                                       ),
                                     ),
@@ -888,7 +888,7 @@ class _DundaCommuteStep2ScreenState extends State<DundaCommuteStep2Screen>
                               Text(
                                 'SAVES PHONE SPACE',
                                 style: DundaTypography.labelSm(
-                                  color: DundaColors.primary,
+                                  color: DundaColors.secondary,
                                 ),
                               ),
                             ],
@@ -945,7 +945,7 @@ class _DundaCommuteStep2ScreenState extends State<DundaCommuteStep2Screen>
                         Text(
                           '14.2 GB Free',
                           style: DundaTypography.labelSm(
-                            color: DundaColors.primary,
+                            color: DundaColors.secondary,
                             fontWeight: FontWeight.w700,
                           ),
                         ),

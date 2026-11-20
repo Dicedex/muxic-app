@@ -377,7 +377,7 @@ class _DundaVerifyOtpScreenState extends State<DundaVerifyOtpScreen> {
                   child: Text(
                     'EDIT',
                     style: DundaTypography.labelSm(
-                      color: DundaColors.primary,
+                      color: DundaColors.secondary,
                       letterSpacing: 0.05 * 10,
                     ).copyWith(
                       decoration: TextDecoration.underline,
@@ -503,7 +503,7 @@ class _DundaVerifyOtpScreenState extends State<DundaVerifyOtpScreen> {
                                             TextSpan(
                                               text: '5824',
                                               style: DundaTypography.bodySm(
-                                                color: DundaColors.primary,
+                                                color: DundaColors.secondary,
                                               ).copyWith(
                                                 fontWeight: FontWeight.w700,
                                               ),
@@ -572,7 +572,7 @@ class _DundaVerifyOtpScreenState extends State<DundaVerifyOtpScreen> {
               Text(
                 _formattedTimer,
                 style: DundaTypography.labelMd(
-                  color: DundaColors.primary,
+                  color: DundaColors.secondary,
                   fontWeight: FontWeight.w700,
                 ).copyWith(letterSpacing: 0.10 * 12), // tracking-widest
               ),
@@ -617,7 +617,7 @@ class _DundaVerifyOtpScreenState extends State<DundaVerifyOtpScreen> {
       child: Text(
         digit,
         style: DundaTypography.displayLgMobile(
-          color: DundaColors.primary,
+          color: DundaColors.secondary,
         ).copyWith(fontWeight: FontWeight.w700),
       ),
     );
@@ -767,7 +767,7 @@ class _DundaVerifyOtpScreenState extends State<DundaVerifyOtpScreen> {
                   child: Text(
                     '@',
                     style: DundaTypography.headlineMd(
-                      color: DundaColors.primary,
+                      color: DundaColors.secondary,
                     ),
                   ),
                 ),

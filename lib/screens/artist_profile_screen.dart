@@ -176,7 +176,7 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
             child: Text(
               'OK',
               style: DundaTypography.labelMd(
-                color: DundaColors.primary,
+                color: DundaColors.secondary,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -204,7 +204,7 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
             child: Text(
               'OK',
               style: DundaTypography.labelMd(
-                color: DundaColors.primary,
+                color: DundaColors.secondary,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -339,21 +339,21 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
                     ],
                   ),
 
-                  // Center: Now Playing Studio
+                  // Center: Artist Profile
                   Expanded(
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 4, // px-space-xs
                       ),
                       child: Text(
-                        'Now Playing Studio',
+                        'Artist Profile',
                         textAlign: TextAlign.center,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: DundaTypography.headlineMd(
                           color: DundaColors.onSurface,
                         ).copyWith(
-                          fontWeight: FontWeight.w600,
+                          fontWeight: FontWeight.w700,
                           letterSpacing: -0.45,
                         ),
                       ),
@@ -481,7 +481,7 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: DundaTypography.labelSm(
-                                  color: DundaColors.primary,
+                                  color: DundaColors.secondary,
                                 ),
                               ),
                             ),
@@ -772,7 +772,7 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
                 child: Text(
                   'NEW DROP',
                   style: DundaTypography.labelSm(
-                    color: DundaColors.primary,
+                    color: DundaColors.secondary,
                   ),
                 ),
               ),
@@ -893,7 +893,7 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                           style: DundaTypography.labelSm(
-                                            color: DundaColors.primary,
+                                            color: DundaColors.secondary,
                                           ),
                                         ),
                                       ),
@@ -981,7 +981,7 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
                 child: Text(
                   'See All 42',
                   style: DundaTypography.labelMd(
-                    color: DundaColors.primary,
+                    color: DundaColors.secondary,
                   ),
                 ),
               ),
@@ -1211,7 +1211,7 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
           Text(
             beat.credit,
             style: DundaTypography.labelSm(
-              color: DundaColors.primary,
+              color: DundaColors.secondary,
             ),
           ),
         ],
@@ -1243,7 +1243,7 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
               Text(
                 'STADIUM TOUR',
                 style: DundaTypography.labelSm(
-                  color: DundaColors.primary,
+                  color: DundaColors.secondary,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -1325,7 +1325,7 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
                         Text(
                           'K100',
                           style: DundaTypography.labelFreq(
-                            color: DundaColors.primary,
+                            color: DundaColors.secondary,
                           ),
                         ),
                         Text(
@@ -1429,7 +1429,7 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
                       Text(
                         'VIP K250',
                         style: DundaTypography.labelSm(
-                          color: DundaColors.primary,
+                          color: DundaColors.secondary,
                         ),
                       ),
                     ],
@@ -1692,7 +1692,7 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
                                               style: DundaTypography.bodySm(
-                                                color: DundaColors.primary,
+                                                color: DundaColors.secondary,
                                               ),
                                             ),
                                           ),
@@ -1951,7 +1951,7 @@ class _ArtistTrackRowItemState extends State<_ArtistTrackRowItem> {
                       child: Text(
                         'HQ',
                         style: DundaTypography.labelSm(
-                          color: DundaColors.primary,
+                          color: DundaColors.secondary,
                         ).copyWith(fontSize: 10),
                       ),
                     ),

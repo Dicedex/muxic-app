@@ -139,44 +139,13 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
             height: 64,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Row(
+              child: Stack(
+                alignment: Alignment.center,
                 children: [
-                  PressableScaleButton(
-                    pressedScale: 0.94,
-                    onTap: () {
-                      if (Navigator.of(context).canPop()) {
-                        Navigator.of(context).pop();
-                      } else {
-                        Navigator.of(context).pushReplacementNamed('/home');
-                      }
-                    },
-                    child: const Padding(
-                      padding: EdgeInsets.all(6),
-                      child: Icon(
-                        Icons.arrow_back_rounded,
-                        color: DundaColors.primary,
-                        size: 22,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  SizedBox(
-                    height: 28,
-                    width: 28,
-                    child: Image.network(
-                      _dundaLogoUrl,
-                      fit: BoxFit.contain,
-                      errorBuilder: (_, __, ___) => const Icon(
-                        Icons.graphic_eq_rounded,
-                        color: DundaColors.primaryContainer,
-                        size: 22,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
+                  Center(
                     child: Text(
                       'Profile',
+                      textAlign: TextAlign.center,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: DundaTypography.headlineMd(
@@ -184,17 +153,66 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
                       ).copyWith(fontWeight: FontWeight.w700),
                     ),
                   ),
-                  PressableScaleButton(
-                    pressedScale: 0.94,
-                    onTap: () => Navigator.of(context).pushNamed('/settings'),
-                    child: const Padding(
-                      padding: EdgeInsets.all(8),
-                      child: Icon(
-                        Icons.settings_outlined,
-                        color: DundaColors.onSurfaceVariant,
-                        size: 22,
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          PressableScaleButton(
+                            pressedScale: 0.94,
+                            onTap: () {
+                              if (Navigator.of(context).canPop()) {
+                                Navigator.of(context).pop();
+                              } else {
+                                Navigator.of(context)
+                                    .pushReplacementNamed('/home');
+                              }
+                            },
+                            child: const Padding(
+                              padding: EdgeInsets.all(6),
+                              child: Icon(
+                                Icons.arrow_back_rounded,
+                                color: DundaColors.onSurface,
+                                size: 22,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          SizedBox(
+                            height: 28,
+                            width: 28,
+                            child: Image.network(
+                              _dundaLogoUrl,
+                              fit: BoxFit.contain,
+                              errorBuilder: (_, __, ___) => const Icon(
+                                Icons.graphic_eq_rounded,
+                                color: DundaColors.secondary,
+                                size: 22,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                    ),
+                      PressableScaleButton(
+                        pressedScale: 0.94,
+                        onTap: () =>
+                            Navigator.of(context).pushNamed('/settings'),
+                        child: Container(
+                          width: 36,
+                          height: 36,
+                          decoration: const BoxDecoration(
+                            color: DundaColors.primaryContainer,
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.settings_outlined,
+                            color: DundaColors.secondary,
+                            size: 20,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -223,10 +241,6 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
                 height: 64,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  border: Border.all(
-                    color: DundaColors.surfaceContainer,
-                    width: 2,
-                  ),
                   boxShadow: DundaElevation.emeraldGlow(alpha: 0.25, blur: 16),
                 ),
                 clipBehavior: Clip.antiAlias,
@@ -316,8 +330,8 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: DundaTypography.labelSm(
-                            color: DundaColors.primary,
-                            fontWeight: FontWeight.w600,
+                            color: DundaColors.secondary,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ),
@@ -897,13 +911,13 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
                                   vertical: 2,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: DundaColors.surfaceContainerLowest,
+                                  color: DundaColors.primaryContainer,
                                   borderRadius: BorderRadius.circular(4),
                                 ),
                                 child: Text(
                                   'HQ',
                                   style: DundaTypography.labelSm(
-                                    color: DundaColors.primary,
+                                    color: DundaColors.secondary,
                                     fontWeight: FontWeight.w700,
                                   ).copyWith(fontSize: 9),
                                 ),

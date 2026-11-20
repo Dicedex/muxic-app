@@ -328,7 +328,7 @@ class _DundaSignupScreenState extends State<DundaSignupScreen> {
                 Text(
                   'GLOBAL STREAM & LIVE FM',
                   style: DundaTypography.labelSm(
-                    color: DundaColors.primary,
+                    color: DundaColors.secondary,
                     letterSpacing: 0.05 * 10, // tracking-wider
                   ),
                 ),
@@ -758,7 +758,7 @@ class _DundaSignupScreenState extends State<DundaSignupScreen> {
                         text: 'Terms of Service',
                         recognizer: _termsRecognizer,
                         style: DundaTypography.bodySm(
-                          color: DundaColors.primary,
+                          color: DundaColors.secondary,
                         ).copyWith(height: 1.625),
                       ),
                       const TextSpan(text: ' & '),
@@ -766,7 +766,7 @@ class _DundaSignupScreenState extends State<DundaSignupScreen> {
                         text: 'Privacy Policy',
                         recognizer: _privacyRecognizer,
                         style: DundaTypography.bodySm(
-                          color: DundaColors.primary,
+                          color: DundaColors.secondary,
                         ).copyWith(height: 1.625),
                       ),
                       const TextSpan(text: '.'),
@@ -867,7 +867,7 @@ class _DundaSignupScreenState extends State<DundaSignupScreen> {
               child: Text(
                 'Sign In',
                 style: DundaTypography.headlineMd(
-                  color: DundaColors.primary,
+                  color: DundaColors.secondary,
                 ).copyWith(
                   fontWeight: FontWeight.w600,
                   decoration: _isSignInHovered

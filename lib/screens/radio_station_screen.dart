@@ -671,7 +671,7 @@ class _DundaRadioStationScreenState extends State<DundaRadioStationScreen>
                   child: Text(
                     _showAllQueue ? 'SHOW LESS' : 'VIEW ALL (${queue.length})',
                     style: DundaTypography.labelMd(
-                      color: DundaColors.primary,
+                      color: DundaColors.secondary,
                       fontWeight: FontWeight.w700,
                     ).copyWith(letterSpacing: 1.2),
                   ),
@@ -714,7 +714,7 @@ class _DundaRadioStationScreenState extends State<DundaRadioStationScreen>
                   child: Text(
                     'BROWSE',
                     style: DundaTypography.labelMd(
-                      color: DundaColors.primary,
+                      color: DundaColors.secondary,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
@@ -786,13 +786,13 @@ class _DundaRadioStationScreenState extends State<DundaRadioStationScreen>
                             vertical: 3,
                           ),
                           decoration: BoxDecoration(
-                            color: DundaColors.primary.withValues(alpha: 0.16),
+                            color: DundaColors.primaryContainer,
                             borderRadius: BorderRadius.circular(9999),
                           ),
                           child: Text(
                             'NOW',
                             style: DundaTypography.labelSm(
-                              color: DundaColors.primary,
+                              color: DundaColors.secondary,
                               fontWeight: FontWeight.w800,
                             ).copyWith(fontSize: 9),
                           ),

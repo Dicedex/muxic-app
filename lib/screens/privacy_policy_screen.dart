@@ -39,7 +39,7 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
         ),
         title: Text(
           title,
-          style: DundaTypography.headlineMd(color: DundaColors.primary),
+          style: DundaTypography.headlineMd(color: DundaColors.secondary),
         ),
         content: Text(
           message,
@@ -51,7 +51,7 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
             child: Text(
               'OK',
               style: DundaTypography.labelMd(
-                color: DundaColors.primary,
+                color: DundaColors.secondary,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -243,37 +243,40 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
                     ),
                   ),
 
-                  // Title (`Share Lyric Card` per shared HTML header)
+                  // Title
                   Expanded(
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 8, // px-space-sm
                       ),
                       child: Text(
-                        'Share Lyric Card',
+                        'Privacy Policy',
                         textAlign: TextAlign.center,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: DundaTypography.headlineMd(
                           color: DundaColors.onSurface,
-                        ).copyWith(letterSpacing: -0.025 * 18),
+                        ).copyWith(
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.025 * 18,
+                        ),
                       ),
                     ),
                   ),
 
-                  // Right Avatar Icon (`w-8 h-8 rounded-full bg-primary`)
+                  // Right Avatar Icon
                   Container(
-                    width: 32, // w-8
-                    height: 32, // h-8
+                    width: 36,
+                    height: 36,
                     decoration: const BoxDecoration(
-                      color: DundaColors.primary,
+                      color: DundaColors.primaryContainer,
                       shape: BoxShape.circle,
                     ),
                     alignment: Alignment.center,
                     child: const Icon(
                       Icons.person_rounded,
                       size: 18,
-                      color: DundaColors.onPrimary,
+                      color: DundaColors.secondary,
                     ),
                   ),
                 ],
@@ -323,7 +326,7 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
                     Text(
                       'GLOBAL DATA PROTECTION',
                       style: DundaTypography.labelSm(
-                        color: DundaColors.primary,
+                        color: DundaColors.secondary,
                         letterSpacing: 0.05 * 10,
                       ),
                     ),
@@ -520,7 +523,7 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: DundaTypography.labelSm(
-                                  color: DundaColors.primary,
+                                  color: DundaColors.secondary,
                                   letterSpacing: 0.05 * 10,
                                 ),
                               ),
@@ -678,7 +681,7 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
           Text(
             '6 Topics',
             style: DundaTypography.labelMd(
-              color: DundaColors.primary,
+              color: DundaColors.secondary,
             ),
           ),
         ],
@@ -1270,7 +1273,7 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
                       Text(
                         'dpo@dunda.co.zm',
                         style: DundaTypography.bodyMd(
-                          color: DundaColors.primary,
+                          color: DundaColors.secondary,
                         ).copyWith(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
@@ -1390,7 +1393,7 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: DundaTypography.labelMd(
-                          color: DundaColors.primary,
+                          color: DundaColors.secondary,
                           fontWeight: FontWeight.w600,
                         ),
                       ),

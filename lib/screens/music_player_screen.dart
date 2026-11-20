@@ -242,7 +242,8 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen>
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: DundaTypography.labelSm(
-                          color: DundaColors.primary,
+                          color: DundaColors.secondary,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                     ),
@@ -630,7 +631,7 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen>
               Text(
                 '02:18',
                 style: DundaTypography.labelSm(
-                  color: DundaColors.primary,
+                  color: DundaColors.secondary,
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -795,12 +796,12 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen>
                 Expanded(
                   child: _UtilityActionTile(
                     icon: Icons.check_circle_rounded,
-                    circleBg: DundaColors.primaryContainer.withValues(alpha: 0.15),
-                    iconColor: DundaColors.primaryContainer,
+                    circleBg: DundaColors.primaryContainer,
+                    iconColor: DundaColors.secondary,
                     title: 'Downloaded',
                     titleColor: DundaColors.onSurface,
                     subtitle: '4.2 MB saved',
-                    subtitleColor: DundaColors.primary,
+                    subtitleColor: DundaColors.secondary,
                     onTap: () {},
                   ),
                 ),
@@ -866,7 +867,7 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen>
                     Text(
                       'Live Lyrics',
                       style: DundaTypography.headlineMd(
-                        color: DundaColors.primary,
+                        color: DundaColors.secondary,
                       ).copyWith(fontWeight: FontWeight.w700),
                     ),
                     const SizedBox(width: 4), // gap-space-xs
@@ -952,14 +953,14 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen>
                                 const Icon(
                                   Icons.mic_rounded,
                                   size: 14,
-                                  color: DundaColors.primary,
+                                  color: DundaColors.secondary,
                                 ),
                                 const SizedBox(width: 4), // gap-1
                                 Text(
                                   'Yo Maps • Verse 2',
                                   style: DundaTypography.bodySm(
-                                    color: DundaColors.primary,
-                                  ).copyWith(fontWeight: FontWeight.w500),
+                                    color: DundaColors.secondary,
+                                  ).copyWith(fontWeight: FontWeight.w600),
                                 ),
                               ],
                             ),

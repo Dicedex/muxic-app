@@ -6,7 +6,11 @@ import 'package:muxic_app/screens/commute_step2_screen.dart';
 import 'package:muxic_app/screens/explore_screen.dart';
 import 'package:muxic_app/screens/forgot_password_screen.dart';
 import 'package:muxic_app/screens/home_screen.dart';
+import 'package:muxic_app/screens/library_albums_screen.dart';
+import 'package:muxic_app/screens/library_artists_screen.dart';
+import 'package:muxic_app/screens/library_playlists_screen.dart';
 import 'package:muxic_app/screens/library_screen.dart';
+import 'package:muxic_app/screens/library_songs_screen.dart';
 import 'package:muxic_app/screens/login_screen.dart';
 import 'package:muxic_app/screens/music_player_screen.dart';
 import 'package:muxic_app/screens/podcast_player_screen.dart';
@@ -122,16 +126,24 @@ void main() {
       ),
     );
 
-    expect(find.text('Saved Music'), findsOneWidget);
-    expect(find.text('Downloaded Only'), findsOneWidget);
-    expect(find.text('ZERO-DATA'), findsOneWidget);
-    expect(find.text('7-Day Offline Pass'), findsOneWidget);
-    expect(find.text('Auto-Commute Mix'), findsOneWidget);
-    expect(find.text('Liked Songs'), findsNWidgets(2));
-    expect(find.text('Global Hits 2025 Offline'), findsOneWidget);
-    expect(find.text('Drive Time Mix'), findsOneWidget);
-    expect(find.text('Amapiano Weekend Stash'), findsOneWidget);
-    expect(find.text('Auto-Save on Wi-Fi'), findsOneWidget);
+    expect(find.text('My Library'), findsOneWidget);
+    expect(find.text('Songs'), findsOneWidget);
+    expect(find.text('Albums'), findsOneWidget);
+    expect(find.text('Artists'), findsOneWidget);
+    expect(find.text('Playlists'), findsOneWidget);
+    expect(find.text('Liked Songs'), findsNothing);
+    expect(find.text('Downloaded Only'), findsNothing);
+    expect(find.text('Auto-Save on Wi-Fi'), findsNothing);
+    expect(find.text('Recently Added'), findsNothing);
+
+    // Verify category order: Songs -> Albums -> Artists -> Playlists
+    final songsY = tester.getTopLeft(find.text('Songs')).dy;
+    final albumsY = tester.getTopLeft(find.text('Albums')).dy;
+    final artistsY = tester.getTopLeft(find.text('Artists')).dy;
+    final playlistsY = tester.getTopLeft(find.text('Playlists')).dy;
+    expect(songsY < albumsY, isTrue);
+    expect(albumsY < artistsY, isTrue);
+    expect(artistsY < playlistsY, isTrue);
   });
 
   testWidgets('Dunda Profile Screen renders profile, passes, data guard & settings',
@@ -756,5 +768,37 @@ void main() {
     await tester.pump();
     expect(find.text('Episode Chapters'), findsOneWidget);
     expect(find.text('Live Transcript'), findsOneWidget);
+  });
+
+  testWidgets('Library sub-screens render Songs, Albums, Artists & Playlists',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: DundaLibrarySongsScreen()),
+    );
+    expect(find.text('All Songs'), findsOneWidget);
+    expect(find.text('Shuffle All (142)'), findsOneWidget);
+    expect(find.text('Zed Beats'), findsOneWidget);
+    expect(find.text('Aweah'), findsWidgets);
+    expect(find.text('Ku Wire'), findsOneWidget);
+
+    await tester.pumpWidget(
+      const MaterialApp(home: DundaLibraryAlbumsScreen()),
+    );
+    expect(find.text('Albums'), findsOneWidget);
+    expect(find.text('Try Again (Deluxe)'), findsOneWidget);
+
+    await tester.pumpWidget(
+      const MaterialApp(home: DundaLibraryArtistsScreen()),
+    );
+    expect(find.text('Artists'), findsOneWidget);
+    expect(find.text('Yo Maps'), findsWidgets);
+    expect(find.text('Chef 187'), findsOneWidget);
+
+    await tester.pumpWidget(
+      const MaterialApp(home: DundaLibraryPlaylistsScreen()),
+    );
+    expect(find.text('Playlists'), findsOneWidget);
+    expect(find.text('New Playlist'), findsOneWidget);
+    expect(find.text('Global Hits 2025 Offline'), findsOneWidget);
   });
 }

@@ -326,7 +326,7 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
     _CreatorSpotlightData(
       name: 'Mr Stash',
       badgeText: 'Beats',
-      badgeTextColor: DundaColors.primary,
+      badgeTextColor: DundaColors.secondary,
       hasGradientRing: true,
       imageUrl:
           'https://lh3.googleusercontent.com/aida-public/AB6AXuCQOdDB7ra_goL4j3kHOlhaG6cJsky7AvZ8xR5J9OQvQ1VX7nG9o4SGgkkg3YO9PNSIcZsOyPGJpuUO5lghQWluJNseNWeU7Reeo_pDkM6q12JUCKcU3b6MzMNWILCfMpc4ook5SeHVHQvNZzuk12aSKWaEv8HbsUNHFfFYGEx5dXtuF7r4KR1JJlmIGHW9zm_b2TVTCeGSKwAgOTqsSvpyKw_rc1GtSNSAK4jxohw',
@@ -499,75 +499,79 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
             height: 64, // h-16
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16), // px-gutter
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              child: Stack(
+                alignment: Alignment.center,
                 children: [
-                  // Brand Logo + DUNDA
+                  // Center Title: Home
+                  Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 160),
+                      child: Text(
+                        'Home',
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: DundaTypography.headlineMd(
+                          color: DundaColors.onSurface,
+                        ).copyWith(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                  ),
+
                   Row(
-                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      SizedBox(
-                        height: 32, // h-8
-                        width: 32,
-                        child: Image.network(
-                          _dundaLogoUrl,
-                          fit: BoxFit.contain,
-                          errorBuilder: (_, __, ___) => const Icon(
-                            Icons.graphic_eq_rounded,
+                      // Brand Logo + DUNDA
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          SizedBox(
+                            height: 32, // h-8
+                            width: 32,
+                            child: Image.network(
+                              _dundaLogoUrl,
+                              fit: BoxFit.contain,
+                              errorBuilder: (_, __, ___) => const Icon(
+                                Icons.graphic_eq_rounded,
+                                color: DundaColors.secondary,
+                                size: 24,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8), // gap-space-sm
+                          Text(
+                            'DUNDA',
+                            style: DundaTypography.headlineMd(
+                              color: DundaColors.secondary,
+                            ).copyWith(
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -0.4,
+                            ),
+                          ),
+                        ],
+                      ),
+
+                      // Right Profile Icon Button
+                      PressableScaleButton(
+                        pressedScale: 0.94,
+                        onTap: () {
+                          Navigator.of(context).pushNamed('/profile');
+                        },
+                        child: Container(
+                          width: 36,
+                          height: 36,
+                          decoration: const BoxDecoration(
                             color: DundaColors.primaryContainer,
-                            size: 24,
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.person_outline_rounded,
+                            size: 20,
+                            color: DundaColors.secondary,
                           ),
                         ),
                       ),
-                      const SizedBox(width: 8), // gap-space-sm
-                      Text(
-                        'DUNDA',
-                        style: DundaTypography.headlineMd(
-                          color: DundaColors.primaryContainer,
-                        ).copyWith(
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -0.4,
-                        ),
-                      ),
                     ],
-                  ),
-
-                  // Center Title: Home
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 140),
-                    child: Text(
-                      'Home',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: DundaTypography.headlineMd(
-                        color: DundaColors.onSurface,
-                      ),
-                    ),
-                  ),
-
-                  // Right Profile Icon Button
-                  PressableScaleButton(
-                    pressedScale: 0.94,
-                    onTap: () {
-                      Navigator.of(context).pushNamed('/profile');
-                    },
-                    child: Container(
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(
-                        color: DundaColors.surfaceContainerHigh,
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: DundaColors.outlineVariant
-                              .withValues(alpha: 0.45),
-                        ),
-                      ),
-                      child: const Icon(
-                        Icons.person_outline_rounded,
-                        size: 20,
-                        color: DundaColors.primary,
-                      ),
-                    ),
                   ),
                 ],
               ),
@@ -1088,7 +1092,7 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
                     const Icon(
                       Icons.history_rounded,
                       size: 20,
-                      color: DundaColors.primary,
+                      color: DundaColors.secondary,
                     ),
                     const SizedBox(width: 4), // gap-space-xs
                     Flexible(
@@ -1107,11 +1111,21 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
               const SizedBox(width: 8),
               GestureDetector(
                 onTap: () {},
-                child: Text(
-                  'RECENT (6)',
-                  style: DundaTypography.labelSm(
-                    color: DundaColors.primary,
-                    fontWeight: FontWeight.w700,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: DundaColors.primaryContainer,
+                    borderRadius: BorderRadius.circular(9999),
+                  ),
+                  child: Text(
+                    'RECENT (6)',
+                    style: DundaTypography.labelSm(
+                      color: DundaColors.secondary,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ),
@@ -1170,7 +1184,7 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
               Expanded(
                 child: Row(
                   children: [
-                    Icon(icon, size: 20, color: DundaColors.primary),
+                    Icon(icon, size: 20, color: DundaColors.secondary),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Column(
@@ -1205,7 +1219,7 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
                 child: Text(
                   'SEE ALL',
                   style: DundaTypography.labelSm(
-                    color: DundaColors.primary,
+                    color: DundaColors.secondary,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -1778,15 +1792,15 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
                   Container(
                     width: 36, // w-9
                     height: 36, // h-9
-                    decoration: BoxDecoration(
-                      color: DundaColors.primary.withValues(alpha: 0.10),
+                    decoration: const BoxDecoration(
+                      color: DundaColors.primaryContainer,
                       shape: BoxShape.circle,
                     ),
                     alignment: Alignment.center,
                     child: const Icon(
                       Icons.podcasts_rounded,
                       size: 20,
-                      color: DundaColors.primary,
+                      color: DundaColors.secondary,
                     ),
                   ),
                   const SizedBox(width: 8), // gap-space-sm
@@ -1825,13 +1839,13 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
                   vertical: 4, // py-1
                 ),
                 decoration: BoxDecoration(
-                  color: DundaColors.surfaceContainerHighest,
+                  color: DundaColors.primaryContainer,
                   borderRadius: BorderRadius.circular(9999),
                 ),
                 child: Text(
                   'MANAGE',
                   style: DundaTypography.labelSm(
-                    color: DundaColors.primary,
+                    color: DundaColors.secondary,
                     fontWeight: FontWeight.w700,
                   ).copyWith(fontSize: 11),
                 ),
@@ -1974,7 +1988,7 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
                                                 ),
                                                 decoration: BoxDecoration(
                                                   color: DundaColors
-                                                      .surfaceContainerLowest,
+                                                      .primaryContainer,
                                                   borderRadius:
                                                       BorderRadius.circular(4),
                                                 ),
@@ -1982,7 +1996,7 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
                                                   'HQ',
                                                   style:
                                                       DundaTypography.labelSm(
-                                                    color: DundaColors.primary,
+                                                    color: DundaColors.secondary,
                                                     fontWeight: FontWeight.w700,
                                                   ).copyWith(fontSize: 9),
                                                 ),
@@ -2356,7 +2370,7 @@ class _BottomNavTabState extends State<_BottomNavTab> {
   @override
   Widget build(BuildContext context) {
     final color = widget.isActive
-        ? DundaColors.primaryContainer
+        ? DundaColors.secondary
         : (_isHovered ? DundaColors.onSurface : DundaColors.onSurfaceVariant);
 
     return MouseRegion(
@@ -2372,18 +2386,26 @@ class _BottomNavTabState extends State<_BottomNavTab> {
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
-                widget.icon,
-                size: 24,
-                color: color,
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+                decoration: BoxDecoration(
+                  color: widget.isActive
+                      ? DundaColors.primaryContainer
+                      : Colors.transparent,
+                  borderRadius: BorderRadius.circular(9999),
+                ),
+                child: Icon(
+                  widget.icon,
+                  size: 22,
+                  color: color,
+                ),
               ),
               const SizedBox(height: 2), // mt-0.5
               Text(
                 widget.label,
                 style: DundaTypography.labelSm(
                   color: color,
-                  fontWeight:
-                      widget.isActive ? FontWeight.w600 : FontWeight.w700,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ],

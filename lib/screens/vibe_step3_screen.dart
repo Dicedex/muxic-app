@@ -333,7 +333,7 @@ class _DundaVibeStep3ScreenState extends State<DundaVibeStep3Screen> {
                 child: Text(
                   'STEP 3 / 3',
                   style: DundaTypography.labelSm(
-                    color: DundaColors.primary,
+                    color: DundaColors.secondary,
                     letterSpacing: 0.10 * 10, // tracking-widest
                   ),
                 ),
@@ -505,7 +505,7 @@ class _DundaVibeStep3ScreenState extends State<DundaVibeStep3Screen> {
                 Text(
                   'Trending Now',
                   style: DundaTypography.bodySm(
-                    color: DundaColors.primary,
+                    color: DundaColors.secondary,
                   ).copyWith(fontWeight: FontWeight.w600),
                 ),
               ],

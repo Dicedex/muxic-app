@@ -498,7 +498,7 @@ class _DundaForgotPasswordScreenState extends State<DundaForgotPasswordScreen>
                         Text(
                           'ZM',
                           style: DundaTypography.labelMd(
-                            color: DundaColors.primary,
+                            color: DundaColors.secondary,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -800,7 +800,7 @@ class _DundaForgotPasswordScreenState extends State<DundaForgotPasswordScreen>
                   Text(
                     'Sign In',
                     style: DundaTypography.titleSm(
-                      color: DundaColors.primary,
+                      color: DundaColors.secondary,
                       fontWeight: FontWeight.w600,
                     ),
                   ),

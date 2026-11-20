@@ -648,6 +648,7 @@ class _DundaPodcastScreenState extends State<DundaPodcastScreen> {
                   Expanded(
                     child: Text(
                       'DUNDA PODCASTS',
+                      textAlign: TextAlign.center,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: DundaTypography.headlineMd(
@@ -730,14 +731,13 @@ class _DundaPodcastScreenState extends State<DundaPodcastScreen> {
                           vertical: 4,
                         ),
                         decoration: BoxDecoration(
-                          color: DundaColors.surfaceContainerLowest
-                              .withValues(alpha: 0.85),
+                          color: DundaColors.primaryContainer,
                           borderRadius: BorderRadius.circular(9999),
                         ),
                         child: Text(
                           'NEW EPISODE • ${ep.publishedLabel.toUpperCase()}',
                           style: DundaTypography.labelSm(
-                            color: DundaColors.primary,
+                            color: DundaColors.secondary,
                             fontWeight: FontWeight.w800,
                           ).copyWith(fontSize: 9.5),
                         ),

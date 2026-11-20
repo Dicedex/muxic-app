@@ -223,35 +223,38 @@ class _DundaSettingsScreenState extends State<DundaSettingsScreen> {
                     ),
                   ),
 
-                  // Center Title (preserved verbatim from HTML header)
+                  // Center Title
                   Expanded(
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 8),
                       child: Text(
-                        'Share Lyric Card',
+                        'Settings',
                         textAlign: TextAlign.center,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: DundaTypography.headlineMd(
                           color: DundaColors.onSurface,
-                        ).copyWith(letterSpacing: -0.45),
+                        ).copyWith(
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.45,
+                        ),
                       ),
                     ),
                   ),
 
                   // Right Profile Icon Circle
                   Container(
-                    width: 32, // w-8
-                    height: 32, // h-8
+                    width: 36,
+                    height: 36,
                     decoration: const BoxDecoration(
-                      color: DundaColors.primary,
+                      color: DundaColors.primaryContainer,
                       shape: BoxShape.circle,
                     ),
                     alignment: Alignment.center,
                     child: const Icon(
                       Icons.person_rounded,
                       size: 18,
-                      color: DundaColors.onPrimary,
+                      color: DundaColors.secondary,
                     ),
                   ),
                 ],
@@ -279,7 +282,7 @@ class _DundaSettingsScreenState extends State<DundaSettingsScreen> {
             Text(
               'APP SETTINGS',
               style: DundaTypography.labelMd(
-                color: DundaColors.primary,
+                color: DundaColors.secondary,
               ),
             ),
           ],
@@ -363,7 +366,7 @@ class _DundaSettingsScreenState extends State<DundaSettingsScreen> {
                                 child: Text(
                                   'CM',
                                   style: DundaTypography.headlineMd(
-                                    color: DundaColors.primary,
+                                    color: DundaColors.secondary,
                                   ).copyWith(fontWeight: FontWeight.w700),
                                 ),
                               ),
@@ -516,7 +519,7 @@ class _DundaSettingsScreenState extends State<DundaSettingsScreen> {
                         child: Text(
                           'ACTIVE',
                           style: DundaTypography.labelSm(
-                            color: DundaColors.primary,
+                            color: DundaColors.secondary,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -627,7 +630,7 @@ class _DundaSettingsScreenState extends State<DundaSettingsScreen> {
                     child: Text(
                       _cellularQualityBadgeLabel,
                       style: DundaTypography.labelSm(
-                        color: DundaColors.primary,
+                        color: DundaColors.secondary,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -771,7 +774,7 @@ class _DundaSettingsScreenState extends State<DundaSettingsScreen> {
                   Text(
                     '${_crossfadeSeconds.round()} seconds',
                     style: DundaTypography.labelMd(
-                      color: DundaColors.primary,
+                      color: DundaColors.secondary,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -1356,7 +1359,7 @@ class _DundaSettingsScreenState extends State<DundaSettingsScreen> {
                     Text(
                       'DATA-FREE',
                       style: DundaTypography.labelSm(
-                        color: DundaColors.primary,
+                        color: DundaColors.secondary,
                         fontWeight: FontWeight.w700,
                       ),
                     ),

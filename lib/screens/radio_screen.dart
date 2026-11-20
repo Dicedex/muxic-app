@@ -462,6 +462,7 @@ class _DundaRadioScreenState extends State<DundaRadioScreen>
                   Expanded(
                     child: Text(
                       'Radio',
+                      textAlign: TextAlign.center,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: DundaTypography.headlineLg(
@@ -1213,7 +1214,7 @@ class _DundaRadioScreenState extends State<DundaRadioScreen>
                     Text(
                       '${grouped.length} Genres',
                       style: DundaTypography.labelMd(
-                        color: DundaColors.primary,
+                        color: DundaColors.secondary,
                         fontWeight: FontWeight.w700,
                       ),
                     ),

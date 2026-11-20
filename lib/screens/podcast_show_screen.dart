@@ -1182,13 +1182,13 @@ class _DundaPodcastShowScreenState extends State<DundaPodcastShowScreen> {
                               vertical: 2,
                             ),
                             decoration: BoxDecoration(
-                              color: DundaColors.surfaceContainer,
+                              color: DundaColors.primaryContainer,
                               borderRadius: BorderRadius.circular(4),
                             ),
                             child: Text(
                               'Cached',
                               style: DundaTypography.labelSm(
-                                color: DundaColors.primary,
+                                color: DundaColors.secondary,
                                 fontWeight: FontWeight.w700,
                               ).copyWith(fontSize: 9.5),
                             ),

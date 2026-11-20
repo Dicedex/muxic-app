@@ -520,76 +520,76 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
             height: 64, // h-16
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16), // px-gutter
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              child: Stack(
+                alignment: Alignment.center,
                 children: [
-                  // Brand Logo + DUNDA
+                  // Center Title: Explore
+                  Center(
+                    child: Text(
+                      'Explore',
+                      textAlign: TextAlign.center,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: DundaTypography.headlineMd(
+                        color: DundaColors.onSurface,
+                      ).copyWith(fontWeight: FontWeight.w700),
+                    ),
+                  ),
+
                   Row(
-                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      SizedBox(
-                        height: 32, // h-8
-                        width: 32,
-                        child: Image.network(
-                          _dundaLogoUrl,
-                          fit: BoxFit.contain,
-                          errorBuilder: (_, __, ___) => const Icon(
-                            Icons.graphic_eq_rounded,
+                      // Brand Logo + DUNDA
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          SizedBox(
+                            height: 32, // h-8
+                            width: 32,
+                            child: Image.network(
+                              _dundaLogoUrl,
+                              fit: BoxFit.contain,
+                              errorBuilder: (_, __, ___) => const Icon(
+                                Icons.graphic_eq_rounded,
+                                color: DundaColors.secondary,
+                                size: 24,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8), // gap-space-sm
+                          Text(
+                            'DUNDA',
+                            style: DundaTypography.headlineMd(
+                              color: DundaColors.secondary,
+                            ).copyWith(
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -0.4,
+                            ),
+                          ),
+                        ],
+                      ),
+
+                      // Right Profile Icon Button
+                      PressableScaleButton(
+                        pressedScale: 0.94,
+                        onTap: () {
+                          Navigator.of(context).pushNamed('/profile');
+                        },
+                        child: Container(
+                          width: 36,
+                          height: 36,
+                          decoration: const BoxDecoration(
                             color: DundaColors.primaryContainer,
-                            size: 24,
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.person_outline_rounded,
+                            size: 20,
+                            color: DundaColors.secondary,
                           ),
                         ),
                       ),
-                      const SizedBox(width: 8), // gap-space-sm
-                      Text(
-                        'DUNDA',
-                        style: DundaTypography.headlineMd(
-                          color: DundaColors.primaryContainer,
-                        ).copyWith(
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -0.4,
-                        ),
-                      ),
                     ],
-                  ),
-
-                  // Center Title: Explore
-                  Expanded(
-                    child: Center(
-                      child: Text(
-                        'Explore',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: DundaTypography.headlineMd(
-                          color: DundaColors.onSurface,
-                        ),
-                      ),
-                    ),
-                  ),
-
-                  // Right Profile Icon Button
-                  PressableScaleButton(
-                    pressedScale: 0.94,
-                    onTap: () {
-                      Navigator.of(context).pushNamed('/profile');
-                    },
-                    child: Container(
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(
-                        color: DundaColors.surfaceContainerHigh,
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: DundaColors.outlineVariant
-                              .withValues(alpha: 0.45),
-                        ),
-                      ),
-                      child: const Icon(
-                        Icons.person_outline_rounded,
-                        size: 20,
-                        color: DundaColors.primary,
-                      ),
-                    ),
                   ),
                 ],
               ),
@@ -736,7 +736,7 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
                           vertical: 2, // py-0.5
                         ),
                         decoration: BoxDecoration(
-                          color: DundaColors.primary.withValues(alpha: 0.10),
+                          color: DundaColors.primaryContainer,
                           borderRadius: BorderRadius.circular(9999),
                         ),
                         child: Row(
@@ -746,7 +746,7 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
                               width: 6, // w-1.5
                               height: 6, // h-1.5
                               decoration: const BoxDecoration(
-                                color: DundaColors.primary,
+                                color: DundaColors.secondary,
                                 shape: BoxShape.circle,
                               ),
                             ),
@@ -754,8 +754,8 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
                             Text(
                               '20m ago',
                               style: DundaTypography.labelSm(
-                                color: DundaColors.primary,
-                                fontWeight: FontWeight.w600,
+                                color: DundaColors.secondary,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
                           ],
@@ -773,7 +773,7 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
                   child: Text(
                     _chartsExpanded ? 'Show Less' : 'Show More',
                     style: DundaTypography.labelMd(
-                      color: DundaColors.primary,
+                      color: DundaColors.secondary,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -797,12 +797,12 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
                   glowColor: DundaColors.primary.withValues(alpha: 0.10),
                   badgeText: '#1 GLOBAL HEAT',
                   badgeBg: DundaColors.primaryContainer,
-                  badgeFg: DundaColors.onPrimaryContainer,
+                  badgeFg: DundaColors.secondary,
                   title: 'Top 20 Global',
                   subtitle: 'Top Global Radio Hits',
                   playBtnBg: DundaColors.primaryContainer,
-                  playBtnFg: DundaColors.onPrimaryContainer,
-                  rank1Color: DundaColors.primary,
+                  playBtnFg: DundaColors.secondary,
+                  rank1Color: DundaColors.secondary,
                   tracks: _top20ZambiaTracks,
                 ),
                 const SizedBox(width: 12), // gap-space-md
@@ -813,11 +813,11 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
                       DundaColors.secondaryContainer.withValues(alpha: 0.10),
                   badgeText: '#1 CAMPUS TRENDING',
                   badgeBg: DundaColors.secondary,
-                  badgeFg: DundaColors.onSecondary,
+                  badgeFg: DundaColors.primary,
                   title: 'Campus Hits',
                   subtitle: 'Student Favorites Top 10',
                   playBtnBg: DundaColors.secondaryContainer,
-                  playBtnFg: DundaColors.onSecondary,
+                  playBtnFg: DundaColors.primary,
                   rank1Color: DundaColors.secondary,
                   tracks: _campusHitsTracks,
                 ),
@@ -827,13 +827,13 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
                 _buildRegionalChartCard(
                   glowColor: DundaColors.primary.withValues(alpha: 0.10),
                   badgeText: 'HEAVY BASS',
-                  badgeBg: DundaColors.surfaceContainerHighest,
-                  badgeFg: DundaColors.primary,
+                  badgeBg: DundaColors.primaryContainer,
+                  badgeFg: DundaColors.secondary,
                   title: 'Heavy Bass Anthems',
                   subtitle: 'Non-Stop Street Hits',
                   playBtnBg: DundaColors.primaryContainer,
-                  playBtnFg: DundaColors.onPrimaryContainer,
-                  rank1Color: DundaColors.primary,
+                  playBtnFg: DundaColors.secondary,
+                  rank1Color: DundaColors.secondary,
                   tracks: _copperbeltAnthemsTracks,
                 ),
               ],
@@ -1003,7 +1003,7 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
       );
     } else {
       final isUp = track.rankDelta! > 0;
-      final deltaColor = isUp ? DundaColors.primary : DundaColors.error;
+      final deltaColor = isUp ? DundaColors.secondary : DundaColors.error;
       deltaWidget = Padding(
         padding: EdgeInsets.only(
           left: track.extraSubLabel != null ? 4 : 0,
@@ -1158,8 +1158,8 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
                 Text(
                   'Explore',
                   style: DundaTypography.labelMd(
-                    color: DundaColors.primary,
-                    fontWeight: FontWeight.w600,
+                    color: DundaColors.secondary,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ],
@@ -1273,13 +1273,13 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
                         const Icon(
                           Icons.cell_tower_rounded,
                           size: 18,
-                          color: DundaColors.primary,
+                          color: DundaColors.secondary,
                         ),
                         const SizedBox(width: 4), // gap-space-xs
                         Text(
                           'NEARBY RADIO & HANGOUTS',
                           style: DundaTypography.labelSm(
-                            color: DundaColors.primary,
+                            color: DundaColors.secondary,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -1471,7 +1471,7 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
                                                 ),
                                                 decoration: BoxDecoration(
                                                   color: DundaColors
-                                                      .surfaceContainerLowest,
+                                                      .primaryContainer,
                                                   borderRadius:
                                                       BorderRadius.circular(4),
                                                 ),
@@ -1479,7 +1479,7 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
                                                   'HQ',
                                                   style:
                                                       DundaTypography.labelSm(
-                                                    color: DundaColors.primary,
+                                                    color: DundaColors.secondary,
                                                     fontWeight: FontWeight.w700,
                                                   ).copyWith(fontSize: 9),
                                                 ),
@@ -2202,7 +2202,7 @@ class _ExploreBottomNavTabState extends State<_ExploreBottomNavTab> {
   @override
   Widget build(BuildContext context) {
     final color = widget.isActive
-        ? DundaColors.primaryContainer
+        ? DundaColors.secondary
         : (_isHovered ? DundaColors.onSurface : DundaColors.onSurfaceVariant);
 
     return MouseRegion(
@@ -2218,18 +2218,26 @@ class _ExploreBottomNavTabState extends State<_ExploreBottomNavTab> {
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
-                widget.icon,
-                size: 24,
-                color: color,
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+                decoration: BoxDecoration(
+                  color: widget.isActive
+                      ? DundaColors.primaryContainer
+                      : Colors.transparent,
+                  borderRadius: BorderRadius.circular(9999),
+                ),
+                child: Icon(
+                  widget.icon,
+                  size: 22,
+                  color: color,
+                ),
               ),
               const SizedBox(height: 2),
               Text(
                 widget.label,
                 style: DundaTypography.labelSm(
                   color: color,
-                  fontWeight:
-                      widget.isActive ? FontWeight.w600 : FontWeight.w700,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ],

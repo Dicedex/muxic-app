@@ -351,7 +351,7 @@ class _DundaShareLyricCardScreenState extends State<DundaShareLyricCardScreen>
               Text(
                 'STUDIO EXPORT',
                 style: DundaTypography.labelMd(
-                  color: DundaColors.primary,
+                  color: DundaColors.secondary,
                 ),
               ),
             ],
@@ -761,7 +761,7 @@ class _DundaShareLyricCardScreenState extends State<DundaShareLyricCardScreen>
                                               Text(
                                                 'BEMBA & ENGLISH',
                                                 style: DundaTypography.labelSm(
-                                                  color: DundaColors.primary,
+                                                  color: DundaColors.secondary,
                                                 ).copyWith(fontSize: 9),
                                               ),
                                             ],
@@ -907,7 +907,7 @@ class _DundaShareLyricCardScreenState extends State<DundaShareLyricCardScreen>
                                                     style:
                                                         DundaTypography.bodySm(
                                                       color:
-                                                          DundaColors.primary,
+                                                          DundaColors.secondary,
                                                     ).copyWith(
                                                       fontSize: 7,
                                                       height: 1.2,
@@ -1180,7 +1180,7 @@ class _DundaShareLyricCardScreenState extends State<DundaShareLyricCardScreen>
                               TextSpan(
                                 text: '15 seconds',
                                 style: DundaTypography.bodySm(
-                                  color: DundaColors.primary,
+                                  color: DundaColors.secondary,
                                 ).copyWith(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w600,
@@ -1521,7 +1521,7 @@ class _DundaShareLyricCardScreenState extends State<DundaShareLyricCardScreen>
                         ? 'Neon Track'
                         : 'Grotesk Bold'),
                 style: DundaTypography.labelSm(
-                  color: DundaColors.primary,
+                  color: DundaColors.secondary,
                 ).copyWith(fontSize: 11),
               ),
             ],
@@ -1764,7 +1764,7 @@ class _DundaShareLyricCardScreenState extends State<DundaShareLyricCardScreen>
                 child: Text(
                   '$_selectedLyricsCount/4 Selected',
                   style: DundaTypography.labelMd(
-                    color: DundaColors.primary,
+                    color: DundaColors.secondary,
                   ),
                 ),
               ),
@@ -2057,7 +2057,7 @@ class _DundaShareLyricCardScreenState extends State<DundaShareLyricCardScreen>
                       TextSpan(
                         text: '1.2 MB',
                         style: DundaTypography.bodySm(
-                          color: DundaColors.primary,
+                          color: DundaColors.secondary,
                         ).copyWith(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,

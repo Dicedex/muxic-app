@@ -334,7 +334,7 @@ class _DundaSoundscapeStep1ScreenState
                               Text(
                                 'READY TO PLAY',
                                 style: DundaTypography.labelSm(
-                                  color: DundaColors.primary,
+                                  color: DundaColors.secondary,
                                 ),
                               ),
                             ],
@@ -404,7 +404,7 @@ class _DundaSoundscapeStep1ScreenState
               Text(
                 'STEP 01 / 03',
                 style: DundaTypography.labelSm(
-                  color: DundaColors.primary,
+                  color: DundaColors.secondary,
                   letterSpacing: 0.10 * 10, // tracking-widest
                 ),
               ),
@@ -701,7 +701,7 @@ class _DundaSoundscapeStep1ScreenState
                       TextSpan(
                         text: 'Sign In',
                         style: DundaTypography.titleSm(
-                          color: DundaColors.primary,
+                          color: DundaColors.secondary,
                         ),
                       ),
                     ],
