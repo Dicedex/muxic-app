@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:muxic_app/screens/album_detail_screen.dart';
 import 'package:muxic_app/screens/artist_profile_screen.dart';
 import 'package:muxic_app/screens/commute_step2_screen.dart';
 import 'package:muxic_app/screens/explore_screen.dart';
@@ -8,6 +9,7 @@ import 'package:muxic_app/screens/home_screen.dart';
 import 'package:muxic_app/screens/library_screen.dart';
 import 'package:muxic_app/screens/login_screen.dart';
 import 'package:muxic_app/screens/music_player_screen.dart';
+import 'package:muxic_app/screens/playlist_detail_screen.dart';
 import 'package:muxic_app/screens/privacy_policy_screen.dart';
 import 'package:muxic_app/screens/profile_screen.dart';
 import 'package:muxic_app/screens/radio_screen.dart';
@@ -41,6 +43,10 @@ void main() {
     '18. VerifyOtp': () => const DundaVerifyOtpScreen(),
     '19. Radio': () => const DundaRadioScreen(),
     '20. Radio Station': () => const DundaRadioStationScreen(),
+    '21. Album Detail': () =>
+        DundaAlbumDetailScreen(album: DundaAlbumData.catalog.first),
+    '22. Playlist Detail': () =>
+        DundaPlaylistDetailScreen(playlist: DundaPlaylistData.catalog.first),
   };
 
   final viewports = <String, Size>{

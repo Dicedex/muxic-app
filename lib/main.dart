@@ -2,6 +2,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'screens/album_detail_screen.dart';
 import 'screens/artist_profile_screen.dart';
 import 'screens/commute_step2_screen.dart';
 import 'screens/explore_screen.dart';
@@ -14,6 +15,7 @@ import 'screens/library_screen.dart';
 import 'screens/library_songs_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/music_player_screen.dart';
+import 'screens/playlist_detail_screen.dart';
 import 'screens/podcast_player_screen.dart';
 import 'screens/podcast_screen.dart';
 import 'screens/podcast_show_screen.dart';
@@ -237,8 +239,12 @@ class DundaApp extends StatelessWidget {
         '/library': (context) => const DundaLibraryScreen(),
         '/library-songs': (context) => const DundaLibrarySongsScreen(),
         '/library-albums': (context) => const DundaLibraryAlbumsScreen(),
+        '/album': (context) =>
+            DundaAlbumDetailScreen(album: DundaAlbumData.catalog.first),
         '/library-artists': (context) => const DundaLibraryArtistsScreen(),
         '/library-playlists': (context) => const DundaLibraryPlaylistsScreen(),
+        '/playlist': (context) =>
+            DundaPlaylistDetailScreen(playlist: DundaPlaylistData.catalog.first),
         '/profile': (context) => const DundaProfileScreen(),
         '/artist': (context) => const DundaArtistProfileScreen(),
         '/share-lyric': (context) => const DundaShareLyricCardScreen(),

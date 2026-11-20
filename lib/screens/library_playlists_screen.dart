@@ -2,20 +2,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import '../main.dart';
 import '../state/dunda_state_controller.dart';
-
-class _SavedPlaylistData {
-  final String title;
-  final String subtitle;
-  final String sizeLabel;
-  final String imageUrl;
-
-  const _SavedPlaylistData({
-    required this.title,
-    required this.subtitle,
-    required this.sizeLabel,
-    required this.imageUrl,
-  });
-}
+import 'playlist_detail_screen.dart';
 
 /// Library Sub-Screen: Playlists
 class DundaLibraryPlaylistsScreen extends StatefulWidget {
@@ -34,36 +21,17 @@ class _DundaLibraryPlaylistsScreenState
   bool _isSearchOpen = false;
   String _searchQuery = '';
 
-  final List<_SavedPlaylistData> _playlists = [
-    const _SavedPlaylistData(
-      title: 'Global Hits 2025 Offline',
-      subtitle: '24 tracks • Yo Maps, Macky 2, Chile One',
-      sizeLabel: '68 MB',
-      imageUrl:
-          'https://lh3.googleusercontent.com/aida-public/AB6AXuBvoQOT9tZCL7zTWWsnCPmYtPtjRw4JuEpjVhxhX3J6OStScOB3Tkpswj3FrEIpN5VH4wWPL466jjNkUCwFzbd7_t9-Lh6bczpHsSK0VHOoFmahyXcSwUI653sdbYmr1wS5KYxdpiLBtSHY61HnbZBxRbZkbFSpRE1YRMyMlTFPWOm4cZUqbvjuHiXoS3YzKAv0VEmdFv-459dnovaxJEfhZ4fref0DUDneupS-TuU',
-    ),
-    const _SavedPlaylistData(
-      title: 'Auto-Commute Mix',
-      subtitle: '18 tracks • Updated daily for transit',
-      sizeLabel: '49 MB',
-      imageUrl:
-          'https://lh3.googleusercontent.com/aida-public/AB6AXuCX3sKwFT_RJerV9s56tlrus8hApvGFaLuI2pSuuY8Q7G3MOLMHyqra71iDpvvQj22MPOkyDrjpsH6T1-DFUW2XFC_kafPIQBhNRWg8skMEtwgQobWw2jx2CJNz4bvd5QtLGPZRWoFpz015LEtnUCveR0TtZhwU43gKrEg30v-x6iqPwdpyrbcDWJd3iJTF6o8i7OHasOX0j1R29UCwyG0m-qfZAjYyPGg2EL-3IXw',
-    ),
-    const _SavedPlaylistData(
-      title: 'Drive Time Mix',
-      subtitle: '16 tracks • Smooth Afrobeats & R&B',
-      sizeLabel: '44 MB',
-      imageUrl:
-          'https://lh3.googleusercontent.com/aida-public/AB6AXuCYrC5zbehIhn8RSMXZAbnEMmZiUl44E-_DuQ-Goc9X3kMlVnjkb026u8QYdyAgcTVEHjXhRE6GfskSP_DmozhnBbdx5xiGNSQIlDUKXjIkAPBRgHXa7gzGiIMtAd2OPEP8erkI60K9zeMmilheZ495R56k9NN-EbDJwQklbJ0utzBeriE7pXayvLVsfLF7C0dyHtYepmce5-Y2RxAzpLm5MynvGkDPp7LfmB7Rmx0',
-    ),
-    const _SavedPlaylistData(
-      title: 'Late Night Afrobeats',
-      subtitle: '20 tracks • Chill studio vibes',
-      sizeLabel: '54 MB',
-      imageUrl:
-          'https://lh3.googleusercontent.com/aida-public/AB6AXuAa_GmxGa-caVOJ0hKjETQFJgdcjHNPya4LrbsSm8vbr8xabrYRUKNLrq-6U3BdNSyBcrFClq-ZAxwuEG4C7TdPsDcu89LR95uVTXicReTksCcF6dCBJg9LFBOyyBXIJbYPvkpWl0S9tbTQbyRR3RKd-1oViJPsEULpr9ga4TQtYlnDwt26O72C7uFeKUEcSp6NkCm2N58SkPRfX1Kf52E1k1CO0A8OUgFzZ_l6S0U',
-    ),
-  ];
+  final List<DundaPlaylistData> _playlists = List<DundaPlaylistData>.of(
+    DundaPlaylistData.catalog,
+  );
+
+  void _openPlaylist(DundaPlaylistData playlist) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => DundaPlaylistDetailScreen(playlist: playlist),
+      ),
+    );
+  }
 
   @override
   void initState() {
@@ -82,13 +50,14 @@ class _DundaLibraryPlaylistsScreenState
     if (mounted) setState(() {});
   }
 
-  List<_SavedPlaylistData> get _filteredPlaylists {
+  List<DundaPlaylistData> get _filteredPlaylists {
     final q = _searchQuery.trim().toLowerCase();
     if (q.isEmpty) return _playlists;
     return _playlists
         .where((p) =>
             p.title.toLowerCase().contains(q) ||
-            p.subtitle.toLowerCase().contains(q))
+            p.subtitle.toLowerCase().contains(q) ||
+            p.creatorName.toLowerCase().contains(q))
         .toList();
   }
 
@@ -155,11 +124,23 @@ class _DundaLibraryPlaylistsScreenState
                     setState(() {
                       _playlists.insert(
                         0,
-                        _SavedPlaylistData(
+                        DundaPlaylistData(
+                          id: 'custom_${DateTime.now().millisecondsSinceEpoch}',
                           title: name,
-                          subtitle: '0 tracks • Created just now',
+                          subtitle: 'Created just now',
+                          description:
+                              'Custom personal playlist created in your Dunda offline library.',
+                          creatorName: 'Chileshe Mwewa',
+                          creatorHandle: '@chileshe_beats',
+                          curatorRole: 'Created by You',
+                          createdDate: 'Just now',
+                          updatedLabel: 'Updated just now',
+                          totalDuration: '0 min',
+                          moodTags: 'Custom • Personal Mix',
+                          visibility: 'Private • Offline Ready',
                           sizeLabel: '0 MB',
                           imageUrl: _appState.currentTrack.artworkUrl,
+                          tracks: const [],
                         ),
                       );
                     });
@@ -442,10 +423,10 @@ class _DundaLibraryPlaylistsScreenState
     );
   }
 
-  Widget _buildPlaylistRow(_SavedPlaylistData playlist) {
+  Widget _buildPlaylistRow(DundaPlaylistData playlist) {
     return PressableScaleButton(
       pressedScale: 0.985,
-      onTap: () => Navigator.of(context).pushNamed('/player'),
+      onTap: () => _openPlaylist(playlist),
       child: Container(
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
@@ -489,7 +470,7 @@ class _DundaLibraryPlaylistsScreenState
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    playlist.subtitle,
+                    'By ${playlist.creatorName} • ${playlist.trackCount} tracks',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: DundaTypography.bodySm(

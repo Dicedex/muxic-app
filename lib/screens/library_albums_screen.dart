@@ -2,22 +2,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import '../main.dart';
 import '../state/dunda_state_controller.dart';
-
-class _SavedAlbumData {
-  final String title;
-  final String artist;
-  final String year;
-  final int trackCount;
-  final String imageUrl;
-
-  const _SavedAlbumData({
-    required this.title,
-    required this.artist,
-    required this.year,
-    required this.trackCount,
-    required this.imageUrl,
-  });
-}
+import 'album_detail_screen.dart';
 
 /// Library Sub-Screen: Albums
 class DundaLibraryAlbumsScreen extends StatefulWidget {
@@ -36,56 +21,15 @@ class _DundaLibraryAlbumsScreenState extends State<DundaLibraryAlbumsScreen> {
   bool _isGridView = true;
   String _searchQuery = '';
 
-  static const List<_SavedAlbumData> _albums = [
-    _SavedAlbumData(
-      title: 'Try Again (Deluxe)',
-      artist: 'Yo Maps',
-      year: '2025',
-      trackCount: 14,
-      imageUrl:
-          'https://lh3.googleusercontent.com/aida-public/AB6AXuBKhbWAT3V-SxEd5-GkbUPrmXaQWMC5PxnYUC7WW2RzWEWASdu-eubP0iqdtZVDuYwFUANgnxVsFH0LvXFKSbQpAo6lvOxuz94pjTvvn35CBe57NnGJRTXy8UYJ0_qJwq8JF8LHUv2urtRIaoIei_REc3mDUvQEoQ8dUT9890Z6IRWV_1OlXJt4PgATmOEPSPP0jmGn1Nm0XGvUUWgEtXYN8sJFMklh9fGjhVrAhnM',
-    ),
-    _SavedAlbumData(
-      title: 'Amapiano Weekend Stash',
-      artist: 'Various Artists',
-      year: '2025',
-      trackCount: 22,
-      imageUrl:
-          'https://lh3.googleusercontent.com/aida-public/AB6AXuAa_GmxGa-caVOJ0hKjETQFJgdcjHNPya4LrbsSm8vbr8xabrYRUKNLrq-6U3BdNSyBcrFClq-ZAxwuEG4C7TdPsDcu89LR95uVTXicReTksCcF6dCBJg9LFBOyyBXIJbYPvkpWl0S9tbTQbyRR3RKd-1oViJPsEULpr9ga4TQtYlnDwt26O72C7uFeKUEcSp6NkCm2N58SkPRfX1Kf52E1k1CO0A8OUgFzZ_l6S0U',
-    ),
-    _SavedAlbumData(
-      title: 'Sunday Soul & Gospel',
-      artist: 'Abel Chungu & Friends',
-      year: '2024',
-      trackCount: 14,
-      imageUrl:
-          'https://lh3.googleusercontent.com/aida-public/AB6AXuC0y9MQCSR-W46A_wynoYHYY91JIoMfjqJJqWo-48N6Dwiilhvbl-a1Rnv761hC9lvqAfRc52p0v3lS11kiE3qvhUX83LS1UXaNag_lZ_268nyTjh0NfXKdENRriHG6qM6OD4XiwnhdOOctEfPyR4AEReyxIsWEaHXGlgT4vaL6Zl5o5I4IRtcTKY0FzYO6iiHPEWv_VaRHlAVbjNdS6HpfWn6QjZGfE7gYLt8llV8',
-    ),
-    _SavedAlbumData(
-      title: 'Broke Nolunger',
-      artist: 'Chef 187',
-      year: '2024',
-      trackCount: 16,
-      imageUrl:
-          'https://lh3.googleusercontent.com/aida-public/AB6AXuAMGhGqtfB4EDWNM5dJeDeouQA5WeuyYEd9APmPbj-_YcYeumFJu_UsVPhSSSiuNq9TvttFkt0LNyumLm_wCo0XkVpZQk-T9bmrOT1Et4Dvxz13Cficf2R6PZehJGbQfUHPfh6H-jDYRqBHjw0xlrwI87t3yvkeJzJ9waS6WTe6ACWnxEx48w72wGP_pC8fEGgRjeI_BwQzckc3Wb72vVKecb0s3LzPRahqPLKwFRs',
-    ),
-    _SavedAlbumData(
-      title: 'Komando (Live Sessions)',
-      artist: 'Yo Maps',
-      year: '2024',
-      trackCount: 12,
-      imageUrl:
-          'https://lh3.googleusercontent.com/aida-public/AB6AXuBaYj_aFRVmBoB7L7ojK84WxiQtf0Skk3gwcin4HT76PmwVZBfR31BGzpNCoQVil1p-H7Gos60ZKjZx3l_H-rbSkK4oITQjejPfQ1hwQdIAFePGeVcmnkBVUrMRuN6DTtvVomIPM4W-Wv4nFEIZxYWtYCBeco3ek3ppHjYPT198mxRVvU00Pco19yfBWV7DN0ECAwSJ4_6ixsB5ak-uEXm5LcMXRY3xxI10K-4ucM0',
-    ),
-    _SavedAlbumData(
-      title: 'Street Chronicles',
-      artist: 'Dizmo',
-      year: '2025',
-      trackCount: 11,
-      imageUrl:
-          'https://lh3.googleusercontent.com/aida-public/AB6AXuDwN__A6qe8rBHSg7DqWnoxJGWoAz3-Pqct9pyigqsVWOwiE5a_0alAPprwZH8-32vOxFJm2-MnZ2TDPayxp9AzkmhgiOSJQv_F7VvAkrDM7LW_uH0b-Yy8tug9jECdQoz6lafh6mSPKE3_8JPbR9mAPFivKHHTcR6fJ0ylFZd0yHarMoiCLL7NxgIT-gh03Rj_rjQIjz758E_YgOoboUc5PdnpzNYfLl8JeAeZXrY',
-    ),
-  ];
+  static const List<DundaAlbumData> _albums = DundaAlbumData.catalog;
+
+  void _openAlbum(DundaAlbumData album) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => DundaAlbumDetailScreen(album: album),
+      ),
+    );
+  }
 
   @override
   void initState() {
@@ -104,7 +48,7 @@ class _DundaLibraryAlbumsScreenState extends State<DundaLibraryAlbumsScreen> {
     if (mounted) setState(() {});
   }
 
-  List<_SavedAlbumData> get _filteredAlbums {
+  List<DundaAlbumData> get _filteredAlbums {
     final q = _searchQuery.trim().toLowerCase();
     if (q.isEmpty) return _albums;
     return _albums
@@ -349,7 +293,7 @@ class _DundaLibraryAlbumsScreenState extends State<DundaLibraryAlbumsScreen> {
     );
   }
 
-  Widget _buildAlbumGrid(List<_SavedAlbumData> albums) {
+  Widget _buildAlbumGrid(List<DundaAlbumData> albums) {
     return LayoutBuilder(
       builder: (context, constraints) {
         final int cols = constraints.maxWidth >= 600 ? 3 : 2;
@@ -366,7 +310,7 @@ class _DundaLibraryAlbumsScreenState extends State<DundaLibraryAlbumsScreen> {
                 width: width,
                 child: PressableScaleButton(
                   pressedScale: 0.97,
-                  onTap: () => Navigator.of(context).pushNamed('/player'),
+                  onTap: () => _openAlbum(album),
                   child: Container(
                     decoration: BoxDecoration(
                       color: DundaColors.surfaceContainer,
@@ -451,10 +395,10 @@ class _DundaLibraryAlbumsScreenState extends State<DundaLibraryAlbumsScreen> {
     );
   }
 
-  Widget _buildAlbumListRow(_SavedAlbumData album) {
+  Widget _buildAlbumListRow(DundaAlbumData album) {
     return PressableScaleButton(
       pressedScale: 0.985,
-      onTap: () => Navigator.of(context).pushNamed('/player'),
+      onTap: () => _openAlbum(album),
       child: Container(
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(

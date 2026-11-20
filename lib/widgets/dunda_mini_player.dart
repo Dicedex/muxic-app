@@ -1,0 +1,257 @@
+import 'package:flutter/material.dart';
+import '../main.dart';
+import '../state/dunda_state_controller.dart';
+
+/// Shared redesigned floating Now Playing popup bar docked across Dunda screens.
+/// Uses a high-contrast Royal Indigo (`DundaColors.secondary`) capsule with crisp
+/// Acid Yellow (`DundaColors.primary`) accents, live artwork, progress bar, and
+/// tactile play/pause + skip controls.
+class DundaMiniPlayer extends StatelessWidget {
+  final EdgeInsetsGeometry padding;
+  final double maxWidth;
+  final bool useShortTitle;
+  final String? titleOverride;
+  final String? subtitleOverride;
+  final String? artworkUrlOverride;
+  final VoidCallback? onTap;
+  final VoidCallback? onTogglePlayPause;
+  final VoidCallback? onNext;
+
+  const DundaMiniPlayer({
+    super.key,
+    this.padding = const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+    this.maxWidth = 512,
+    this.useShortTitle = false,
+    this.titleOverride,
+    this.subtitleOverride,
+    this.artworkUrlOverride,
+    this.onTap,
+    this.onTogglePlayPause,
+    this.onNext,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final appState = DundaStateController.instance;
+
+    return ListenableBuilder(
+      listenable: appState,
+      builder: (context, _) {
+        final track = appState.currentTrack;
+        final isPlaying = appState.isPlaying;
+        final progress = appState.playbackProgress.clamp(0.04, 1.0);
+
+        final displayTitle = titleOverride ??
+            (useShortTitle ? track.shortMiniPlayerTitle : track.title);
+        final displaySubtitle = subtitleOverride ??
+            (useShortTitle ? track.genreStationSubtitle : track.artist);
+        final displayArt = artworkUrlOverride ?? track.artworkUrl;
+
+        return Padding(
+          padding: padding,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: maxWidth),
+              child: PressableScaleButton(
+                pressedScale: 0.985,
+                onTap: onTap ?? () => Navigator.of(context).pushNamed('/player'),
+                child: Container(
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        DundaColors.secondary,
+                        Color(0xFF261796),
+                      ],
+                    ),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.14),
+                      width: 1,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: DundaColors.secondary.withValues(alpha: 0.30),
+                        blurRadius: 20,
+                        offset: const Offset(0, 8),
+                      ),
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.14),
+                        blurRadius: 10,
+                        offset: const Offset(0, 3),
+                      ),
+                    ],
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+                        child: Row(
+                          children: [
+                            // Track Artwork Thumbnail with Playing Ring
+                            Container(
+                              width: 44,
+                              height: 44,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(11),
+                                border: Border.all(
+                                  color: isPlaying
+                                      ? DundaColors.primary
+                                          .withValues(alpha: 0.85)
+                                      : Colors.white.withValues(alpha: 0.18),
+                                  width: 1.5,
+                                ),
+                              ),
+                              clipBehavior: Clip.antiAlias,
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(9.5),
+                                child: Image.network(
+                                  displayArt,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, __, ___) => Container(
+                                    color: DundaColors.primaryContainer,
+                                    alignment: Alignment.center,
+                                    child: const Icon(
+                                      Icons.music_note_rounded,
+                                      color: DundaColors.secondary,
+                                      size: 22,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 11),
+
+                            // Track Title + Live Status Subtitle
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    displayTitle,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: DundaTypography.titleSm(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.w700,
+                                    ).copyWith(fontSize: 13.5, height: 1.2),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Row(
+                                    children: [
+                                      if (isPlaying) ...[
+                                        const PingDot(
+                                          size: 6,
+                                          color: DundaColors.primary,
+                                        ),
+                                        const SizedBox(width: 5),
+                                      ] else ...[
+                                        Container(
+                                          width: 6,
+                                          height: 6,
+                                          decoration: BoxDecoration(
+                                            color: Colors.white
+                                                .withValues(alpha: 0.45),
+                                            shape: BoxShape.circle,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 5),
+                                      ],
+                                      Expanded(
+                                        child: Text(
+                                          displaySubtitle,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: DundaTypography.bodySm(
+                                            color: Colors.white
+                                                .withValues(alpha: 0.80),
+                                          ).copyWith(fontSize: 11.5),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+
+                            // Skip Next Control
+                            PressableScaleButton(
+                              pressedScale: 0.90,
+                              onTap: onNext ?? appState.nextTrack,
+                              child: Container(
+                                width: 34,
+                                height: 34,
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withValues(alpha: 0.12),
+                                  shape: BoxShape.circle,
+                                ),
+                                alignment: Alignment.center,
+                                child: const Icon(
+                                  Icons.skip_next_rounded,
+                                  color: Colors.white,
+                                  size: 20,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+
+                            // Play / Pause Accent Button
+                            PressableScaleButton(
+                              pressedScale: 0.92,
+                              onTap:
+                                  onTogglePlayPause ?? appState.togglePlayPause,
+                              child: Container(
+                                width: 38,
+                                height: 38,
+                                decoration: const BoxDecoration(
+                                  color: DundaColors.primary,
+                                  shape: BoxShape.circle,
+                                ),
+                                alignment: Alignment.center,
+                                child: Icon(
+                                  isPlaying
+                                      ? Icons.pause_rounded
+                                      : Icons.play_arrow_rounded,
+                                  color: DundaColors.secondary,
+                                  size: 22,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      // Flush Bottom Progress Track
+                      Container(
+                        height: 3,
+                        width: double.infinity,
+                        color: Colors.white.withValues(alpha: 0.18),
+                        alignment: Alignment.centerLeft,
+                        child: FractionallySizedBox(
+                          widthFactor: progress,
+                          child: Container(
+                            decoration: const BoxDecoration(
+                              color: DundaColors.primary,
+                              borderRadius: BorderRadius.horizontal(
+                                right: Radius.circular(9999),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}

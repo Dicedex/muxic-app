@@ -63,7 +63,7 @@ void main() {
     expect(find.text('Afrobeats'), findsOneWidget);
     expect(find.text('Amapiano'), findsOneWidget);
     expect(find.text('Producers & Beatmakers'), findsOneWidget);
-    expect(find.text('Ready Offline'), findsOneWidget);
+    expect(find.text('Ready Offline'), findsNothing);
     expect(find.text('Yo Maps - Aweah'), findsOneWidget);
   });
 
@@ -809,5 +809,46 @@ void main() {
     expect(find.text('Playlists'), findsOneWidget);
     expect(find.text('New Playlist'), findsOneWidget);
     expect(find.text('Global Hits 2025 Offline'), findsOneWidget);
+  });
+
+  testWidgets(
+      'Tapping an album opens DundaAlbumDetailScreen with cover, songs & footnote',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: DundaLibraryAlbumsScreen()),
+    );
+
+    await tester.tap(find.text('Try Again (Deluxe)'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('ALBUM • 2025'), findsOneWidget);
+    expect(find.text('Play Album'), findsOneWidget);
+    expect(find.text('Shuffle'), findsOneWidget);
+    expect(find.text('Aweah (Acoustic VIP)'), findsWidgets);
+    expect(find.text('Try Again'), findsOneWidget);
+    expect(find.text('ALBUM INFORMATION'), findsOneWidget);
+    expect(find.text('March 14, 2025'), findsOneWidget);
+    expect(find.text('Olios Records / Kalandanya Music'), findsOneWidget);
+  });
+
+  testWidgets(
+      'Tapping a playlist opens DundaPlaylistDetailScreen with creator, songs & footnote',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: DundaLibraryPlaylistsScreen()),
+    );
+
+    expect(find.text('By Dunda Editorial • 6 tracks'), findsOneWidget);
+    await tester.tap(find.text('Global Hits 2025 Offline'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Created by Dunda Editorial'), findsOneWidget);
+    expect(find.text('Play Playlist'), findsOneWidget);
+    expect(find.text('Shuffle'), findsOneWidget);
+    expect(find.text('Aweah (Acoustic VIP)'), findsWidgets);
+    expect(find.text('So Che'), findsOneWidget);
+    expect(find.text('PLAYLIST INFORMATION'), findsOneWidget);
+    expect(find.text('Dunda Editorial (@dunda_curators)'), findsOneWidget);
+    expect(find.text('Official Editorial Playlist'), findsOneWidget);
   });
 }
