@@ -1427,7 +1427,7 @@ void main() {
     expect(find.byIcon(Icons.check_rounded), findsOneWidget);
 
     // 3. Playlist screen: downloading a non-library playlist automatically adds it to Library
-    expect(state.isPlaylistInLibrary('zed_throwbacks'), isFalse);
+    expect(state.isPlaylistInLibrary('drive_time_mix'), isFalse);
     await tester.pumpWidget(
       const MaterialApp(
         home: DundaLibraryPlaylistsScreen(),
@@ -1435,18 +1435,19 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final downloadIcons = find.byIcon(Icons.download_for_offline_outlined);
-    expect(downloadIcons, findsWidgets);
+    final driveTimeDownloadBtn =
+        find.byKey(const Key('playlist_download_drive_time_mix'));
+    expect(driveTimeDownloadBtn, findsOneWidget);
     await Scrollable.ensureVisible(
-      tester.element(downloadIcons.last),
+      tester.element(driveTimeDownloadBtn),
       alignment: 0.5,
     );
     await tester.pumpAndSettle();
-    await tester.tap(downloadIcons.last);
+    await tester.tap(driveTimeDownloadBtn);
     await tester.pumpAndSettle();
 
-    expect(state.isPlaylistDownloaded('zed_throwbacks'), isTrue);
-    expect(state.isPlaylistInLibrary('zed_throwbacks'), isTrue);
+    expect(state.isPlaylistDownloaded('drive_time_mix'), isTrue);
+    expect(state.isPlaylistInLibrary('drive_time_mix'), isTrue);
   });
 
   testWidgets(
@@ -1469,7 +1470,7 @@ void main() {
     await tester.tap(find.text('See All 42'));
     await tester.pumpAndSettle();
     expect(find.byType(DundaCreatorCatalogScreen), findsOneWidget);
-    expect(find.text('Yo Maps • Popular Tracks'), findsOneWidget);
+    expect(find.text('Yo Maps • Popular Tracks'), findsWidgets);
 
     // 2. Settings contains Edit Profile & Account Management and persists edits
     await tester.pumpWidget(

@@ -407,7 +407,7 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
         _isAudioIdSpinning = false;
         _audioIdAttempt++;
       });
-      final tracks = DundaStateController.catalogTracks;
+      const tracks = DundaStateController.catalogTracks;
       final matched = tracks[(_audioIdAttempt - 1) % tracks.length];
       showModalBottomSheet<void>(
         context: context,
@@ -1154,7 +1154,7 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
                           title: 'Producers & Beatmakers',
                           subtitle: 'The minds behind the signature sound',
                           entries: [
-                            for (final t in _globalChartTracks)
+                            for (final t in _top20ZambiaTracks)
                               DundaCatalogEntry(
                                 title: t.title,
                                 subtitle: t.artist,
@@ -2052,7 +2052,7 @@ class _SongRecognitionSheetState extends State<_SongRecognitionSheet> {
                       ),
                       const SizedBox(height: 3),
                       Text(
-                        '${_matched.albumTitle} • ${_matched.producerCredit}',
+                        '${_matched.genreStationSubtitle} • ${_matched.producerCredit}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: DundaTypography.bodySm(

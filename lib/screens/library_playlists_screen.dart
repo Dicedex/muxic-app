@@ -508,6 +508,7 @@ class _DundaLibraryPlaylistsScreenState
             ),
             const SizedBox(width: 4),
             DownloadOfflineIcon(
+              key: Key('playlist_download_${playlist.id}'),
               size: 19,
               buttonSize: 30,
               isDownloaded: _appState.isPlaylistDownloaded(playlist.id),

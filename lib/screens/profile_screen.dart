@@ -1644,28 +1644,31 @@ class _DundaEditProfileScreenState extends State<DundaEditProfileScreen> {
                               controller: _phoneCtrl,
                             ),
                             const SizedBox(height: 12),
-                            ListTile(
-                              contentPadding: EdgeInsets.zero,
-                              onTap: _openPasswordSheet,
-                              leading: const Icon(
-                                Icons.lock_outline_rounded,
-                                color: DundaColors.secondary,
-                              ),
-                              title: Text(
-                                'Password & Active Devices',
-                                style: DundaTypography.bodyMd(
-                                  color: DundaColors.onSurface,
-                                ).copyWith(fontWeight: FontWeight.w600),
-                              ),
-                              subtitle: Text(
-                                'Manage login security & sessions',
-                                style: DundaTypography.bodySm(
+                            Material(
+                              type: MaterialType.transparency,
+                              child: ListTile(
+                                contentPadding: EdgeInsets.zero,
+                                onTap: _openPasswordSheet,
+                                leading: const Icon(
+                                  Icons.lock_outline_rounded,
+                                  color: DundaColors.secondary,
+                                ),
+                                title: Text(
+                                  'Password & Active Devices',
+                                  style: DundaTypography.bodyMd(
+                                    color: DundaColors.onSurface,
+                                  ).copyWith(fontWeight: FontWeight.w600),
+                                ),
+                                subtitle: Text(
+                                  'Manage login security & sessions',
+                                  style: DundaTypography.bodySm(
+                                    color: DundaColors.onSurfaceVariant,
+                                  ),
+                                ),
+                                trailing: const Icon(
+                                  Icons.chevron_right_rounded,
                                   color: DundaColors.onSurfaceVariant,
                                 ),
-                              ),
-                              trailing: const Icon(
-                                Icons.chevron_right_rounded,
-                                color: DundaColors.onSurfaceVariant,
                               ),
                             ),
                           ],
@@ -1782,7 +1785,7 @@ class _DundaEditProfileScreenState extends State<DundaEditProfileScreen> {
                 const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: DundaColors.surfaceDim),
+              borderSide: const BorderSide(color: DundaColors.surfaceDim),
             ),
           ),
         ),

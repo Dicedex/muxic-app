@@ -349,7 +349,7 @@ class _DundaPaymentCheckoutSheetState
             fillColor: DundaColors.surface,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: DundaColors.surfaceDim),
+              borderSide: const BorderSide(color: DundaColors.surfaceDim),
             ),
           ),
         ),
@@ -503,7 +503,7 @@ class _DundaPaymentCheckoutSheetState
               Container(
                 width: 48,
                 height: 48,
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   color: DundaColors.primaryContainer,
                   shape: BoxShape.circle,
                 ),
