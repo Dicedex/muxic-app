@@ -2,6 +2,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import '../main.dart';
 import '../state/dunda_state_controller.dart';
+import '../widgets/dunda_mini_player.dart';
 import 'album_detail_screen.dart';
 
 /// Library Sub-Screen: Albums
@@ -473,93 +474,8 @@ class _DundaLibraryAlbumsScreenState extends State<DundaLibraryAlbumsScreen> {
   }
 
   Widget _buildMiniPlayer() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      child: PressableScaleButton(
-        pressedScale: 0.985,
-        onTap: () => Navigator.of(context).pushNamed('/player'),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-          decoration: BoxDecoration(
-            color: DundaColors.surfaceContainer,
-            borderRadius: BorderRadius.circular(14),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.14),
-                blurRadius: 18,
-                offset: const Offset(0, 6),
-              ),
-            ],
-          ),
-          child: Row(
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: SizedBox(
-                  width: 40,
-                  height: 40,
-                  child: Image.network(
-                    _appState.currentTrack.artworkUrl,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => Container(
-                      color: DundaColors.primaryContainer,
-                      child: const Icon(
-                        Icons.music_note_rounded,
-                        color: DundaColors.secondary,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      _appState.currentTrack.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: DundaTypography.labelMd(
-                        color: DundaColors.onSurface,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    Text(
-                      _appState.currentTrack.artist,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: DundaTypography.bodySm(
-                        color: DundaColors.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              PressableScaleButton(
-                pressedScale: 0.92,
-                onTap: _appState.togglePlayPause,
-                child: Container(
-                  width: 34,
-                  height: 34,
-                  decoration: const BoxDecoration(
-                    color: DundaColors.secondary,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    _appState.isPlaying
-                        ? Icons.pause_rounded
-                        : Icons.play_arrow_rounded,
-                    color: DundaColors.primary,
-                    size: 20,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+    return const DundaMiniPlayer(
+      padding: EdgeInsets.symmetric(horizontal: 12),
     );
   }
 }

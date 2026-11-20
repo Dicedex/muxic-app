@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../main.dart';
 import '../state/dunda_state_controller.dart';
 import '../widgets/dunda_motion.dart';
+import '../widgets/library_toggle_button.dart';
 
 class DundaMusicPlayerScreen extends StatefulWidget {
   const DundaMusicPlayerScreen({super.key});
@@ -264,8 +265,28 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen>
 
           const SizedBox(width: 6),
 
-          // Balanced spacer to keep title centered
-          const SizedBox(width: 40),
+          // Add / Remove from Library Toggle (+ / ✓)
+          LibraryToggleButton(
+            isInLibrary: _appState.isCurrentTrackLiked,
+            onToggle: () {
+              final wasInLibrary = _appState.isCurrentTrackLiked;
+              final trackTitle = _appState.currentTrack.title;
+              _appState.toggleLikeCurrentTrack();
+              ScaffoldMessenger.of(context)
+                ..hideCurrentSnackBar()
+                ..showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      wasInLibrary
+                          ? 'Removed "$trackTitle" from Library'
+                          : 'Added "$trackTitle" to Library',
+                    ),
+                    behavior: SnackBarBehavior.floating,
+                    duration: const Duration(seconds: 2),
+                  ),
+                );
+            },
+          ),
         ],
       ),
     );

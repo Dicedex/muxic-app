@@ -6,6 +6,7 @@ import 'package:muxic_app/screens/commute_step2_screen.dart';
 import 'package:muxic_app/screens/explore_screen.dart';
 import 'package:muxic_app/screens/forgot_password_screen.dart';
 import 'package:muxic_app/screens/home_screen.dart';
+import 'package:muxic_app/screens/library_artists_screen.dart';
 import 'package:muxic_app/screens/library_screen.dart';
 import 'package:muxic_app/screens/login_screen.dart';
 import 'package:muxic_app/screens/music_player_screen.dart';
@@ -47,6 +48,7 @@ void main() {
         DundaAlbumDetailScreen(album: DundaAlbumData.catalog.first),
     '22. Playlist Detail': () =>
         DundaPlaylistDetailScreen(playlist: DundaPlaylistData.catalog.first),
+    '23. Library Artists Grid': () => const DundaLibraryArtistsScreen(),
   };
 
   final viewports = <String, Size>{

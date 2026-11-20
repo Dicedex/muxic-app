@@ -2,6 +2,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import '../main.dart';
 import '../state/dunda_state_controller.dart';
+import '../widgets/dunda_mini_player.dart';
 
 class _SongVaultItem {
   final String id;
@@ -755,167 +756,12 @@ class _DundaLibrarySongsScreenState extends State<DundaLibrarySongsScreen> {
 
   Widget _buildDockedMiniPlayer() {
     final active = _activeSong;
-    return Padding(
+    return DundaMiniPlayer(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-      child: PressableScaleButton(
-        pressedScale: 0.985,
-        onTap: () => Navigator.of(context).pushNamed('/player'),
-        child: Container(
-          decoration: BoxDecoration(
-            color: DundaColors.surfaceContainer,
-            borderRadius: BorderRadius.circular(14),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.14),
-                blurRadius: 18,
-                offset: const Offset(0, 6),
-              ),
-            ],
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Progress Bar
-              Container(
-                height: 3,
-                width: double.infinity,
-                color: DundaColors.surfaceDim,
-                alignment: Alignment.centerLeft,
-                child: FractionallySizedBox(
-                  widthFactor: _appState.playbackProgress.clamp(0.05, 1.0),
-                  child: Container(color: DundaColors.primaryContainer),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 8,
-                ),
-                child: Row(
-                  children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(8),
-                      child: SizedBox(
-                        width: 40,
-                        height: 40,
-                        child: Image.network(
-                          active.imageUrl,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => Container(
-                            color: DundaColors.primaryContainer,
-                            child: const Icon(
-                              Icons.music_note_rounded,
-                              color: DundaColors.secondary,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Row(
-                            children: [
-                              Flexible(
-                                child: Text(
-                                  active.title,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: DundaTypography.labelMd(
-                                    color: DundaColors.onSurface,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 6),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 5,
-                                  vertical: 1.5,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: DundaColors.primaryContainer,
-                                  borderRadius: BorderRadius.circular(4),
-                                ),
-                                child: Text(
-                                  'OFFLINE',
-                                  style: DundaTypography.labelSm(
-                                    color: DundaColors.secondary,
-                                    fontWeight: FontWeight.w700,
-                                  ).copyWith(fontSize: 8.5),
-                                ),
-                              ),
-                            ],
-                          ),
-                          Text(
-                            '${active.artist} • Zambian Hits Vol. 1',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: DundaTypography.bodySm(
-                              color: DundaColors.onSurfaceVariant,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    PressableScaleButton(
-                      pressedScale: 0.90,
-                      onTap: () => _playAdjacent(-1),
-                      child: const SizedBox(
-                        width: 30,
-                        height: 30,
-                        child: Icon(
-                          Icons.skip_previous_rounded,
-                          size: 20,
-                          color: DundaColors.onSurface,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 2),
-                    PressableScaleButton(
-                      pressedScale: 0.92,
-                      onTap: _appState.togglePlayPause,
-                      child: Container(
-                        width: 34,
-                        height: 34,
-                        decoration: const BoxDecoration(
-                          color: DundaColors.secondary,
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(
-                          _appState.isPlaying
-                              ? Icons.pause_rounded
-                              : Icons.play_arrow_rounded,
-                          color: DundaColors.primary,
-                          size: 20,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 2),
-                    PressableScaleButton(
-                      pressedScale: 0.90,
-                      onTap: () => _playAdjacent(1),
-                      child: const SizedBox(
-                        width: 30,
-                        height: 30,
-                        child: Icon(
-                          Icons.skip_next_rounded,
-                          size: 20,
-                          color: DundaColors.onSurface,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+      titleOverride: active.title,
+      subtitleOverride: active.artist,
+      artworkUrlOverride: active.imageUrl,
+      onNext: () => _playAdjacent(1),
     );
   }
 

@@ -1,7 +1,7 @@
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import '../main.dart';
-import '../state/dunda_state_controller.dart';
+import '../widgets/dunda_mini_player.dart';
 import '../widgets/dunda_motion.dart';
 
 class DundaProfileScreen extends StatefulWidget {
@@ -12,9 +12,7 @@ class DundaProfileScreen extends StatefulWidget {
 }
 
 class _DundaProfileScreenState extends State<DundaProfileScreen> {
-  final DundaStateController _appState = DundaStateController.instance;
   bool _dataSaverEnabled = true;
-  bool _isMiniFavorited = false;
 
   static const String _dundaLogoUrl =
       'https://lh3.googleusercontent.com/aida/ALJJyrDLff_A9eCZrCVifmM0GmNZ-VIIYY6p5EMnL-D4CvmskUf1c2HW_GCgUrTKFKI0PZS3Cjki_Sk3kLSvxHYSazhF7u6MpepGGYTcaHZvQ6yszGaS-JMlJrVUQmx3dVVWIUegmwMATSJ1XWdk7GffZd7qf4UrGQ-OiDdzFMbQZRdvZEpfrKVQUQJe8SeycE3ZHCRPZIiHJgSktzrwkWg8MvocC-uWKw7mk_Gym08chUbe';
@@ -849,136 +847,8 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
   }
 
   Widget _buildFloatingMiniPlayer() {
-    return ListenableBuilder(
-      listenable: _appState,
-      builder: (context, _) {
-        final track = _appState.currentTrack;
-        return ClipRRect(
-          borderRadius: BorderRadius.circular(14),
-          child: BackdropFilter(
-            filter: ui.ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-            child: Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: DundaColors.surfaceContainerHigh.withValues(alpha: 0.92),
-                borderRadius: BorderRadius.circular(14),
-                boxShadow: DundaElevation.cardHigh,
-              ),
-              child: Row(
-                children: [
-                  GestureDetector(
-                    onTap: () => Navigator.of(context).pushNamed('/player'),
-                    child: Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        color: DundaColors.surfaceContainerLowest,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: const Icon(
-                        Icons.album_rounded,
-                        color: DundaColors.primary,
-                        size: 24,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: () => Navigator.of(context).pushNamed('/player'),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Row(
-                            children: [
-                              Flexible(
-                                child: Text(
-                                  '${track.artist} - ${track.title}',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: DundaTypography.labelMd(
-                                    color: DundaColors.onSurface,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 6),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 5,
-                                  vertical: 2,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: DundaColors.primaryContainer,
-                                  borderRadius: BorderRadius.circular(4),
-                                ),
-                                child: Text(
-                                  'HQ',
-                                  style: DundaTypography.labelSm(
-                                    color: DundaColors.secondary,
-                                    fontWeight: FontWeight.w700,
-                                  ).copyWith(fontSize: 9),
-                                ),
-                              ),
-                            ],
-                          ),
-                          Text(
-                            'Afro-Pop • Live Radio FM',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: DundaTypography.bodySm(
-                              color: DundaColors.onSurfaceVariant,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  IconButton(
-                    onPressed: () {
-                      setState(() => _isMiniFavorited = !_isMiniFavorited);
-                    },
-                    icon: Icon(
-                      _isMiniFavorited
-                          ? Icons.favorite_rounded
-                          : Icons.favorite_border_rounded,
-                      color: _isMiniFavorited
-                          ? DundaColors.secondary
-                          : DundaColors.onSurfaceVariant,
-                      size: 20,
-                    ),
-                  ),
-                  PressableScaleButton(
-                    pressedScale: 0.92,
-                    onTap: _appState.togglePlayPause,
-                    child: Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: DundaColors.primaryContainer,
-                        shape: BoxShape.circle,
-                        boxShadow: DundaElevation.emeraldGlow(
-                          alpha: 0.35,
-                          blur: 14,
-                        ),
-                      ),
-                      child: Icon(
-                        _appState.isPlaying
-                            ? Icons.pause_rounded
-                            : Icons.play_arrow_rounded,
-                        color: DundaColors.onPrimaryContainer,
-                        size: 24,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
-      },
+    return const DundaMiniPlayer(
+      padding: EdgeInsets.zero,
     );
   }
 

@@ -144,11 +144,12 @@ class DundaMiniPlayer extends StatelessWidget {
                                   Row(
                                     children: [
                                       if (isPlaying) ...[
-                                        const PingDot(
-                                          size: 6,
+                                        const Icon(
+                                          Icons.graphic_eq_rounded,
+                                          size: 13,
                                           color: DundaColors.primary,
                                         ),
-                                        const SizedBox(width: 5),
+                                        const SizedBox(width: 4),
                                       ] else ...[
                                         Container(
                                           width: 6,

@@ -153,8 +153,31 @@ class DundaStateController extends ChangeNotifier {
   bool _isShuffleEnabled = false;
   bool _isRepeatEnabled = false;
   double _playbackProgress = 0.40; // 40% default on Mini-Player
+  static const List<String> _defaultSavedAlbumIds = [
+    'try_again_deluxe',
+    'amapiano_weekend_stash',
+    'sunday_soul_gospel',
+    'broke_nolunger',
+    'komando_live_sessions',
+    'street_chronicles',
+  ];
+
+  static const List<String> _defaultSavedPlaylistIds = [
+    'global_hits_2025',
+    'auto_commute_mix',
+    'drive_time_mix',
+    'late_night_afrobeats',
+  ];
+
   final Set<String> _likedTrackIds = {'aweah_vip'};
+  Set<String>? _savedAlbumIds;
+  Set<String>? _savedPlaylistIds;
   int _likedSongsVaultCount = 142;
+
+  Set<String> get _savedAlbums =>
+      _savedAlbumIds ??= Set<String>.from(_defaultSavedAlbumIds);
+  Set<String> get _savedPlaylists =>
+      _savedPlaylistIds ??= Set<String>.from(_defaultSavedPlaylistIds);
 
   DundaTrack get currentTrack => catalogTracks[_currentTrackIndex];
   int get currentTrackIndex => _currentTrackIndex;
@@ -166,6 +189,9 @@ class DundaStateController extends ChangeNotifier {
 
   bool isTrackLiked(String trackId) => _likedTrackIds.contains(trackId);
   bool get isCurrentTrackLiked => _likedTrackIds.contains(currentTrack.id);
+  bool isAlbumInLibrary(String albumId) => _savedAlbums.contains(albumId);
+  bool isPlaylistInLibrary(String playlistId) =>
+      _savedPlaylists.contains(playlistId);
 
   String get formattedCurrentPosition {
     final currentSecs =
@@ -251,6 +277,26 @@ class DundaStateController extends ChangeNotifier {
     } else {
       _likedTrackIds.add(trackId);
       _likedSongsVaultCount++;
+    }
+    notifyListeners();
+  }
+
+  void toggleAlbumInLibrary(String albumId) {
+    final albums = _savedAlbums;
+    if (albums.contains(albumId)) {
+      albums.remove(albumId);
+    } else {
+      albums.add(albumId);
+    }
+    notifyListeners();
+  }
+
+  void togglePlaylistInLibrary(String playlistId) {
+    final playlists = _savedPlaylists;
+    if (playlists.contains(playlistId)) {
+      playlists.remove(playlistId);
+    } else {
+      playlists.add(playlistId);
     }
     notifyListeners();
   }
@@ -393,6 +439,8 @@ class DundaStateController extends ChangeNotifier {
     _likedTrackIds
       ..clear()
       ..add('aweah_vip');
+    _savedAlbumIds = Set<String>.from(_defaultSavedAlbumIds);
+    _savedPlaylistIds = Set<String>.from(_defaultSavedPlaylistIds);
     _likedSongsVaultCount = 142;
     _isLiteMode = true;
     _playerQualityBadge = 'Best';

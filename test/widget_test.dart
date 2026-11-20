@@ -829,6 +829,16 @@ void main() {
     expect(find.text('ALBUM INFORMATION'), findsOneWidget);
     expect(find.text('March 14, 2025'), findsOneWidget);
     expect(find.text('Olios Records / Kalandanya Music'), findsOneWidget);
+
+    // Header library toggle: starts in library (check) -> tap removes (+) -> tap re-adds (check)
+    expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.add_rounded), findsNothing);
+    await tester.tap(find.byIcon(Icons.check_rounded));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.add_rounded), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.add_rounded));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.check_rounded), findsOneWidget);
   });
 
   testWidgets(
@@ -850,5 +860,14 @@ void main() {
     expect(find.text('PLAYLIST INFORMATION'), findsOneWidget);
     expect(find.text('Dunda Editorial (@dunda_curators)'), findsOneWidget);
     expect(find.text('Official Editorial Playlist'), findsOneWidget);
+
+    // Header library toggle on Playlist Detail
+    expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.check_rounded));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.add_rounded), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.add_rounded));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.check_rounded), findsOneWidget);
   });
 }

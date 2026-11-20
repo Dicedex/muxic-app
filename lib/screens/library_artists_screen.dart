@@ -2,6 +2,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import '../main.dart';
 import '../state/dunda_state_controller.dart';
+import '../widgets/dunda_mini_player.dart';
 
 class _SavedArtistData {
   final String name;
@@ -151,11 +152,8 @@ class _DundaLibraryArtistsScreenState extends State<DundaLibraryArtistsScreen> {
                         color: DundaColors.onSurfaceVariant,
                       ),
                     ),
-                    const SizedBox(height: 12),
-                    for (int i = 0; i < artists.length; i++) ...[
-                      if (i > 0) const SizedBox(height: 10),
-                      _buildArtistRow(artists[i]),
-                    ],
+                    const SizedBox(height: 14),
+                    _buildArtistGrid(artists),
                   ],
                 ),
               ),
@@ -297,79 +295,155 @@ class _DundaLibraryArtistsScreenState extends State<DundaLibraryArtistsScreen> {
     );
   }
 
-  Widget _buildArtistRow(_SavedArtistData artist) {
-    final isFollowing = _followedNames.contains(artist.name);
-
-    return PressableScaleButton(
-      pressedScale: 0.985,
-      onTap: () => Navigator.of(context).pushNamed('/artist'),
-      child: Container(
-        padding: const EdgeInsets.all(10),
+  Widget _buildArtistGrid(List<_SavedArtistData> artists) {
+    if (artists.isEmpty) {
+      return Container(
+        padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(
           color: DundaColors.surfaceContainer,
           borderRadius: BorderRadius.circular(16),
           boxShadow: _cardShadow,
         ),
-        child: Row(
+        child: Center(
+          child: Text(
+            'No artists match your search.',
+            style: DundaTypography.bodyMd(color: DundaColors.onSurfaceVariant),
+          ),
+        ),
+      );
+    }
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final int cols = constraints.maxWidth >= 600 ? 3 : 2;
+        const double spacing = 12;
+        final double cardWidth =
+            (constraints.maxWidth - (cols - 1) * spacing) / cols;
+        final double avatarSize = (cardWidth * 0.56).clamp(68.0, 108.0);
+
+        return Wrap(
+          spacing: spacing,
+          runSpacing: 14,
           children: [
-            ClipOval(
-              child: SizedBox(
-                width: 56,
-                height: 56,
-                child: Image.network(
-                  artist.imageUrl,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => Container(
-                    color: DundaColors.primaryContainer,
+            for (final artist in artists)
+              SizedBox(
+                width: cardWidth,
+                child: _buildArtistGridCard(artist, avatarSize),
+              ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildArtistGridCard(_SavedArtistData artist, double avatarSize) {
+    final isFollowing = _followedNames.contains(artist.name);
+
+    return PressableScaleButton(
+      pressedScale: 0.97,
+      onTap: () => Navigator.of(context).pushNamed('/artist'),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(12, 16, 12, 14),
+        decoration: BoxDecoration(
+          color: DundaColors.surfaceContainer,
+          borderRadius: BorderRadius.circular(18),
+          boxShadow: _cardShadow,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Container(
+                  width: avatarSize,
+                  height: avatarSize,
+                  padding: const EdgeInsets.all(2.5),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: isFollowing
+                          ? DundaColors.secondary
+                          : DundaColors.surfaceDim,
+                      width: 2,
+                    ),
+                  ),
+                  child: ClipOval(
+                    child: Image.network(
+                      artist.imageUrl,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => Container(
+                        color: DundaColors.primaryContainer,
+                        child: const Icon(
+                          Icons.person_rounded,
+                          color: DundaColors.secondary,
+                          size: 36,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  right: 0,
+                  bottom: 0,
+                  child: Container(
+                    width: 22,
+                    height: 22,
+                    decoration: BoxDecoration(
+                      color: DundaColors.surfaceContainer,
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.12),
+                          blurRadius: 4,
+                        ),
+                      ],
+                    ),
+                    alignment: Alignment.center,
                     child: const Icon(
-                      Icons.person_rounded,
+                      Icons.verified_rounded,
+                      size: 16,
                       color: DundaColors.secondary,
                     ),
                   ),
                 ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Text(
+              artist.name,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: DundaTypography.titleSm(
+                color: DundaColors.onSurface,
+                fontWeight: FontWeight.w700,
               ),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Flexible(
-                        child: Text(
-                          artist.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: DundaTypography.titleSm(
-                            color: DundaColors.onSurface,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 4),
-                      const Icon(
-                        Icons.verified_rounded,
-                        size: 15,
-                        color: DundaColors.secondary,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    '${artist.genre} • ${artist.stats}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: DundaTypography.bodySm(
-                      color: DundaColors.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
+            const SizedBox(height: 2),
+            Text(
+              artist.genre,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: DundaTypography.bodySm(
+                color: DundaColors.onSurfaceVariant,
+              ).copyWith(fontSize: 11.5),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(height: 2),
+            Text(
+              artist.stats,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: DundaTypography.labelSm(
+                color: DundaColors.secondary,
+                fontWeight: FontWeight.w700,
+              ).copyWith(fontSize: 10),
+            ),
+            const SizedBox(height: 10),
             PressableScaleButton(
-              pressedScale: 0.95,
+              pressedScale: 0.94,
               onTap: () {
                 setState(() {
                   if (isFollowing) {
@@ -381,7 +455,7 @@ class _DundaLibraryArtistsScreenState extends State<DundaLibraryArtistsScreen> {
               },
               child: Container(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
+                  horizontal: 10,
                   vertical: 6,
                 ),
                 decoration: BoxDecoration(
@@ -390,14 +464,31 @@ class _DundaLibraryArtistsScreenState extends State<DundaLibraryArtistsScreen> {
                       : DundaColors.secondary,
                   borderRadius: BorderRadius.circular(9999),
                 ),
-                child: Text(
-                  isFollowing ? 'Following' : 'Follow',
-                  style: DundaTypography.labelSm(
-                    color: isFollowing
-                        ? DundaColors.secondary
-                        : DundaColors.primary,
-                    fontWeight: FontWeight.w700,
-                  ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      isFollowing ? Icons.check_rounded : Icons.add_rounded,
+                      size: 13,
+                      color: isFollowing
+                          ? DundaColors.secondary
+                          : DundaColors.primary,
+                    ),
+                    const SizedBox(width: 4),
+                    Flexible(
+                      child: Text(
+                        isFollowing ? 'Following' : 'Follow',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: DundaTypography.labelSm(
+                          color: isFollowing
+                              ? DundaColors.secondary
+                              : DundaColors.primary,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -408,93 +499,8 @@ class _DundaLibraryArtistsScreenState extends State<DundaLibraryArtistsScreen> {
   }
 
   Widget _buildMiniPlayer() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      child: PressableScaleButton(
-        pressedScale: 0.985,
-        onTap: () => Navigator.of(context).pushNamed('/player'),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-          decoration: BoxDecoration(
-            color: DundaColors.surfaceContainer,
-            borderRadius: BorderRadius.circular(14),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.14),
-                blurRadius: 18,
-                offset: const Offset(0, 6),
-              ),
-            ],
-          ),
-          child: Row(
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: SizedBox(
-                  width: 40,
-                  height: 40,
-                  child: Image.network(
-                    _appState.currentTrack.artworkUrl,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => Container(
-                      color: DundaColors.primaryContainer,
-                      child: const Icon(
-                        Icons.music_note_rounded,
-                        color: DundaColors.secondary,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      _appState.currentTrack.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: DundaTypography.labelMd(
-                        color: DundaColors.onSurface,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    Text(
-                      _appState.currentTrack.artist,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: DundaTypography.bodySm(
-                        color: DundaColors.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              PressableScaleButton(
-                pressedScale: 0.92,
-                onTap: _appState.togglePlayPause,
-                child: Container(
-                  width: 34,
-                  height: 34,
-                  decoration: const BoxDecoration(
-                    color: DundaColors.secondary,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    _appState.isPlaying
-                        ? Icons.pause_rounded
-                        : Icons.play_arrow_rounded,
-                    color: DundaColors.primary,
-                    size: 20,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+    return const DundaMiniPlayer(
+      padding: EdgeInsets.symmetric(horizontal: 12),
     );
   }
 }

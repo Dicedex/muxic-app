@@ -2,6 +2,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import '../main.dart';
 import '../state/dunda_state_controller.dart';
+import '../widgets/dunda_mini_player.dart';
 
 /// Dunda — Spotify & Apple Music inspired Library Screen
 class DundaLibraryScreen extends StatefulWidget {
@@ -17,9 +18,6 @@ class _DundaLibraryScreenState extends State<DundaLibraryScreen> {
 
   bool _isSearchOpen = false;
   String _searchQuery = '';
-
-  bool get _isMiniPlayerPlaying => _appState.isPlaying;
-  bool get _isMiniPlayerFavorited => _appState.isCurrentTrackLiked;
 
   static const List<({IconData icon, String label, String route, String count})>
       _appleQuickCategories = [
@@ -322,106 +320,8 @@ class _DundaLibraryScreenState extends State<DundaLibraryScreen> {
   }
 
   Widget _buildFloatingMiniPlayer() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      child: PressableScaleButton(
-        pressedScale: 0.985,
-        onTap: () => Navigator.of(context).pushNamed('/player'),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-          decoration: BoxDecoration(
-            color: DundaColors.surfaceContainer,
-            borderRadius: BorderRadius.circular(14),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.14),
-                blurRadius: 18,
-                offset: const Offset(0, 6),
-              ),
-            ],
-          ),
-          child: Row(
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: SizedBox(
-                  width: 42,
-                  height: 42,
-                  child: Image.network(
-                    _appState.currentTrack.artworkUrl,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => Container(
-                      color: DundaColors.surfaceDim,
-                      child: const Icon(
-                        Icons.music_note_rounded,
-                        color: DundaColors.onSurface,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      _appState.currentTrack.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: DundaTypography.labelMd(
-                        color: DundaColors.onSurface,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    Text(
-                      _appState.currentTrack.artist,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: DundaTypography.bodySm(
-                        color: DundaColors.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              IconButton(
-                onPressed: _appState.toggleLikeCurrentTrack,
-                icon: Icon(
-                  _isMiniPlayerFavorited
-                      ? Icons.favorite_rounded
-                      : Icons.favorite_border_rounded,
-                  color: _isMiniPlayerFavorited
-                      ? DundaColors.secondary
-                      : DundaColors.onSurfaceVariant,
-                  size: 20,
-                ),
-                visualDensity: VisualDensity.compact,
-              ),
-              PressableScaleButton(
-                pressedScale: 0.92,
-                onTap: _appState.togglePlayPause,
-                child: Container(
-                  width: 34,
-                  height: 34,
-                  decoration: const BoxDecoration(
-                    color: DundaColors.onSurface,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    _isMiniPlayerPlaying
-                        ? Icons.pause_rounded
-                        : Icons.play_arrow_rounded,
-                    color: DundaColors.primary,
-                    size: 20,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+    return const DundaMiniPlayer(
+      padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
     );
   }
 

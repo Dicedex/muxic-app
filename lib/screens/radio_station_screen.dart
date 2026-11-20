@@ -476,10 +476,10 @@ class _DundaRadioStationScreenState extends State<DundaRadioStationScreen>
                           padding: EdgeInsets.all(iconPad),
                           child: Icon(
                             _radioFavorites.isFavorite(_activeStation.id)
-                                ? Icons.favorite_rounded
-                                : Icons.favorite_border_rounded,
+                                ? Icons.check_circle_rounded
+                                : Icons.add_circle_outline_rounded,
                             color: _radioFavorites.isFavorite(_activeStation.id)
-                                ? DundaColors.primary
+                                ? DundaColors.secondary
                                 : DundaColors.onSurfaceVariant,
                             size: sideIconSize,
                           ),

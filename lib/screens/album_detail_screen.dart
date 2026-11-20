@@ -3,6 +3,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import '../main.dart';
 import '../state/dunda_state_controller.dart';
+import '../widgets/dunda_mini_player.dart';
+import '../widgets/library_toggle_button.dart';
 
 /// Represents a single song within an album tracklist.
 class DundaAlbumTrack {
@@ -322,8 +324,7 @@ class DundaAlbumData {
       totalDuration: '41 min 30 sec',
       label: 'Olios Records Live',
       producerCredit: 'Maps Beats & Lusaka Live Ensemble',
-      copyrightNotice:
-          '© 2024 Olios Records • ℗ 2024 Yo Maps Live Recordings.',
+      copyrightNotice: '© 2024 Olios Records • ℗ 2024 Yo Maps Live Recordings.',
       imageUrl:
           'https://lh3.googleusercontent.com/aida-public/AB6AXuBaYj_aFRVmBoB7L7ojK84WxiQtf0Skk3gwcin4HT76PmwVZBfR31BGzpNCoQVil1p-H7Gos60ZKjZx3l_H-rbSkK4oITQjejPfQ1hwQdIAFePGeVcmnkBVUrMRuN6DTtvVomIPM4W-Wv4nFEIZxYWtYCBeco3ek3ppHjYPT198mxRVvU00Pco19yfBWV7DN0ECAwSJ4_6ixsB5ak-uEXm5LcMXRY3xxI10K-4ucM0',
       tracks: [
@@ -622,18 +623,26 @@ class _DundaAlbumDetailScreenState extends State<DundaAlbumDetailScreen> {
                           ),
                         ),
                       ),
-                      PressableScaleButton(
-                        pressedScale: 0.92,
-                        onTap: () => Navigator.of(context).pushNamed('/player'),
-                        child: const SizedBox(
-                          width: 40,
-                          height: 40,
-                          child: Icon(
-                            Icons.queue_music_rounded,
-                            color: DundaColors.secondary,
-                            size: 22,
-                          ),
-                        ),
+                      LibraryToggleButton(
+                        isInLibrary: _appState.isAlbumInLibrary(album.id),
+                        onToggle: () {
+                          final wasInLibrary =
+                              _appState.isAlbumInLibrary(album.id);
+                          _appState.toggleAlbumInLibrary(album.id);
+                          ScaffoldMessenger.of(context)
+                            ..hideCurrentSnackBar()
+                            ..showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  wasInLibrary
+                                      ? 'Removed "${album.title}" from Library'
+                                      : 'Added "${album.title}" to Library',
+                                ),
+                                behavior: SnackBarBehavior.floating,
+                                duration: const Duration(seconds: 2),
+                              ),
+                            );
+                        },
                       ),
                     ],
                   ),
@@ -963,9 +972,8 @@ class _DundaAlbumDetailScreenState extends State<DundaAlbumDetailScreen> {
                       ? Icons.pause_rounded
                       : Icons.play_arrow_rounded,
                   size: 18,
-                  color: isCurrent
-                      ? DundaColors.primary
-                      : DundaColors.onSurface,
+                  color:
+                      isCurrent ? DundaColors.primary : DundaColors.onSurface,
                 ),
               ),
             ),
@@ -1069,93 +1077,8 @@ class _DundaAlbumDetailScreenState extends State<DundaAlbumDetailScreen> {
   }
 
   Widget _buildMiniPlayer() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      child: PressableScaleButton(
-        pressedScale: 0.985,
-        onTap: () => Navigator.of(context).pushNamed('/player'),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-          decoration: BoxDecoration(
-            color: DundaColors.surfaceContainer,
-            borderRadius: BorderRadius.circular(14),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.14),
-                blurRadius: 18,
-                offset: const Offset(0, 6),
-              ),
-            ],
-          ),
-          child: Row(
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: SizedBox(
-                  width: 40,
-                  height: 40,
-                  child: Image.network(
-                    _appState.currentTrack.artworkUrl,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => Container(
-                      color: DundaColors.primaryContainer,
-                      child: const Icon(
-                        Icons.music_note_rounded,
-                        color: DundaColors.secondary,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      _appState.currentTrack.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: DundaTypography.labelMd(
-                        color: DundaColors.onSurface,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    Text(
-                      _appState.currentTrack.artist,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: DundaTypography.bodySm(
-                        color: DundaColors.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              PressableScaleButton(
-                pressedScale: 0.92,
-                onTap: _appState.togglePlayPause,
-                child: Container(
-                  width: 34,
-                  height: 34,
-                  decoration: const BoxDecoration(
-                    color: DundaColors.secondary,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    _appState.isPlaying
-                        ? Icons.pause_rounded
-                        : Icons.play_arrow_rounded,
-                    color: DundaColors.primary,
-                    size: 20,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+    return const DundaMiniPlayer(
+      padding: EdgeInsets.symmetric(horizontal: 12),
     );
   }
 }

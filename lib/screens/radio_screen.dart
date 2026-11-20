@@ -1502,10 +1502,10 @@ class _DundaRadioScreenState extends State<DundaRadioScreen>
                   padding: const EdgeInsets.all(6),
                   child: Icon(
                     isFav
-                        ? Icons.favorite_rounded
-                        : Icons.favorite_border_rounded,
+                        ? Icons.check_circle_rounded
+                        : Icons.add_circle_outline_rounded,
                     color: isFav
-                        ? DundaColors.primary
+                        ? DundaColors.secondary
                         : DundaColors.onSurface,
                     size: 20,
                   ),
