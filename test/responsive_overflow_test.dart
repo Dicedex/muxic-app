@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:muxic_app/screens/album_detail_screen.dart';
 import 'package:muxic_app/screens/artist_profile_screen.dart';
 import 'package:muxic_app/screens/commute_step2_screen.dart';
+import 'package:muxic_app/screens/creator_catalog_screen.dart';
 import 'package:muxic_app/screens/explore_screen.dart';
 import 'package:muxic_app/screens/forgot_password_screen.dart';
 import 'package:muxic_app/screens/home_screen.dart';
@@ -52,6 +53,25 @@ void main() {
     '24. Subscription': () => const DundaSubscriptionScreen(),
     '25. TermsOfService': () => const DundaTermsOfServiceScreen(),
     '26. MusicRights': () => const DundaMusicRightsScreen(),
+    '27. EditProfile': () => const DundaEditProfileScreen(),
+    '28. CreatorCatalog': () => const DundaCreatorCatalogScreen(
+          title: 'Creator Catalog',
+          entries: [
+            DundaCatalogEntry(
+              title: 'Aweah',
+              subtitle: 'Yo Maps • Essential Cut',
+              imageUrl: '',
+            ),
+          ],
+          creators: [
+            DundaCreatorCatalogEntry(
+              name: 'Mr Stash',
+              role: 'Beats',
+              creditsLabel: 'Verified Creator',
+              imageUrl: '',
+            ),
+          ],
+        ),
   };
 
   final viewports = <String, Size>{

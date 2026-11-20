@@ -19,6 +19,14 @@ class DundaProfileScreen extends StatefulWidget {
 class _DundaProfileScreenState extends State<DundaProfileScreen> {
   final DundaStateController _appState = DundaStateController.instance;
 
+  void _openEditAccountManagement() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const DundaEditProfileScreen(),
+      ),
+    );
+  }
+
   // Audio & Playback
   bool _minibusBassBoost = true;
   bool _liveFmVolumeMatch = true;
@@ -123,12 +131,17 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
                       ),
                       const SizedBox(height: 22),
 
-                      // 2. Preferences & Account (Audio, Storage, Alerts & Language)
+                      // 2. Preferences & Account (Account Edit + Audio, Storage, Alerts & Language)
                       DundaStaggeredEntrance(
                         delay: const Duration(milliseconds: 80),
                         child: _buildPreferencesHeader(),
                       ),
                       const SizedBox(height: 10),
+                      DundaStaggeredEntrance(
+                        delay: const Duration(milliseconds: 95),
+                        child: _buildAccountManagementCard(),
+                      ),
+                      const SizedBox(height: 14),
                       DundaStaggeredEntrance(
                         delay: const Duration(milliseconds: 110),
                         child: _buildAudioPlaybackCard(),
@@ -304,7 +317,7 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
                       children: [
                         Flexible(
                           child: Text(
-                            'Chileshe Mwewa',
+                            _appState.userName,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: DundaTypography.headlineMd(
@@ -322,7 +335,7 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '@chileshe_beats',
+                      _appState.userHandle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: DundaTypography.bodySm(
@@ -331,7 +344,7 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      'Lusaka, Zambia • Member since 2024',
+                      '${_appState.userLocation} • Member since 2024',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: DundaTypography.bodySm(
@@ -339,6 +352,29 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
                       ),
                     ),
                   ],
+                ),
+              ),
+              PressableScaleButton(
+                key: const Key('edit_profile_button'),
+                pressedScale: 0.94,
+                onTap: _openEditAccountManagement,
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: DundaColors.surface,
+                    borderRadius: BorderRadius.circular(9999),
+                    border: Border.all(
+                      color: DundaColors.surfaceDim.withValues(alpha: 0.9),
+                    ),
+                  ),
+                  child: Text(
+                    'Edit',
+                    style: DundaTypography.labelSm(
+                      color: DundaColors.onSurface,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -351,12 +387,12 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
           const SizedBox(height: 12),
           _buildUserDetailLine(
             icon: Icons.email_outlined,
-            label: 'chileshe.mwewa@dunda.fm',
+            label: _appState.userEmail,
           ),
           const SizedBox(height: 6),
           _buildUserDetailLine(
             icon: Icons.phone_outlined,
-            label: '+260 97 412 8890',
+            label: _appState.userPhone,
           ),
           const SizedBox(height: 14),
           Container(
@@ -486,6 +522,34 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildAccountManagementCard() {
+    return Container(
+      decoration: BoxDecoration(
+        color: DundaColors.surfaceContainer,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: _cardShadow,
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        children: [
+          _buildActionRow(
+            icon: Icons.manage_accounts_outlined,
+            title: 'Edit Profile & Account',
+            subtitle: '${_appState.userName} • ${_appState.userPhone}',
+            onTap: _openEditAccountManagement,
+          ),
+          _buildInsetDivider(),
+          _buildActionRow(
+            icon: Icons.security_rounded,
+            title: 'Password & Devices',
+            subtitle: '1 active device • OTP verified',
+            onTap: _openEditAccountManagement,
+          ),
+        ],
+      ),
     );
   }
 
@@ -1391,6 +1455,338 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Edit Profile & Account Management sub-screen integrated directly into Settings.
+class DundaEditProfileScreen extends StatefulWidget {
+  const DundaEditProfileScreen({super.key});
+
+  @override
+  State<DundaEditProfileScreen> createState() => _DundaEditProfileScreenState();
+}
+
+class _DundaEditProfileScreenState extends State<DundaEditProfileScreen> {
+  final DundaStateController _appState = DundaStateController.instance;
+  late final TextEditingController _nameCtrl;
+  late final TextEditingController _handleCtrl;
+  late final TextEditingController _emailCtrl;
+  late final TextEditingController _phoneCtrl;
+  late final TextEditingController _locationCtrl;
+  late final TextEditingController _bioCtrl;
+
+  @override
+  void initState() {
+    super.initState();
+    _nameCtrl = TextEditingController(text: _appState.userName);
+    _handleCtrl = TextEditingController(text: _appState.userHandle);
+    _emailCtrl = TextEditingController(text: _appState.userEmail);
+    _phoneCtrl = TextEditingController(text: _appState.userPhone);
+    _locationCtrl = TextEditingController(text: _appState.userLocation);
+    _bioCtrl = TextEditingController(text: _appState.userBio);
+  }
+
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    _handleCtrl.dispose();
+    _emailCtrl.dispose();
+    _phoneCtrl.dispose();
+    _locationCtrl.dispose();
+    _bioCtrl.dispose();
+    super.dispose();
+  }
+
+  void _saveProfile() {
+    _appState.updateUserProfile(
+      name: _nameCtrl.text,
+      handle: _handleCtrl.text,
+      email: _emailCtrl.text,
+      phone: _phoneCtrl.text,
+      location: _locationCtrl.text,
+      bio: _bioCtrl.text,
+    );
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    Navigator.of(context).pop();
+    messenger
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(
+          content: Text('Profile & account details updated'),
+          behavior: SnackBarBehavior.floating,
+          duration: Duration(seconds: 2),
+        ),
+      );
+  }
+
+  void _openPasswordSheet() {
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: DundaColors.surfaceContainerHigh,
+        title: Text(
+          'Password & 2FA Status',
+          style: DundaTypography.headlineMd(color: DundaColors.onSurface)
+              .copyWith(fontWeight: FontWeight.w800),
+        ),
+        content: Text(
+          'Your account (${_appState.userPhone}) uses SMS OTP & password sign-in. Active devices: 1 Android / Mobile.',
+          style: DundaTypography.bodyMd(color: DundaColors.onSurfaceVariant),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: Text(
+              'Done',
+              style: DundaTypography.labelMd(
+                color: DundaColors.onSurface,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final topPadding = MediaQuery.paddingOf(context).top;
+    final bottomPadding = MediaQuery.paddingOf(context).bottom;
+
+    return Scaffold(
+      backgroundColor: DundaColors.surface,
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              padding: EdgeInsets.only(
+                top: topPadding + 74,
+                bottom: bottomPadding + 32,
+                left: 16,
+                right: 16,
+              ),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 640),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: DundaColors.surfaceContainer,
+                          borderRadius: BorderRadius.circular(16),
+                          boxShadow: DundaElevation.cardLow,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text(
+                              'Profile Information',
+                              style: DundaTypography.titleSm(
+                                color: DundaColors.onSurface,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            const SizedBox(height: 14),
+                            _field(
+                              label: 'Full Name',
+                              controller: _nameCtrl,
+                              fieldKey: const Key('edit_profile_name_field'),
+                            ),
+                            const SizedBox(height: 12),
+                            _field(
+                              label: 'Username Handle',
+                              controller: _handleCtrl,
+                            ),
+                            const SizedBox(height: 12),
+                            _field(
+                              label: 'Bio',
+                              controller: _bioCtrl,
+                            ),
+                            const SizedBox(height: 12),
+                            _field(
+                              label: 'City / Location',
+                              controller: _locationCtrl,
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: DundaColors.surfaceContainer,
+                          borderRadius: BorderRadius.circular(16),
+                          boxShadow: DundaElevation.cardLow,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text(
+                              'Account Contact & Security',
+                              style: DundaTypography.titleSm(
+                                color: DundaColors.onSurface,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            const SizedBox(height: 14),
+                            _field(
+                              label: 'Email Address',
+                              controller: _emailCtrl,
+                            ),
+                            const SizedBox(height: 12),
+                            _field(
+                              label: 'Mobile Number',
+                              controller: _phoneCtrl,
+                            ),
+                            const SizedBox(height: 12),
+                            ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              onTap: _openPasswordSheet,
+                              leading: const Icon(
+                                Icons.lock_outline_rounded,
+                                color: DundaColors.secondary,
+                              ),
+                              title: Text(
+                                'Password & Active Devices',
+                                style: DundaTypography.bodyMd(
+                                  color: DundaColors.onSurface,
+                                ).copyWith(fontWeight: FontWeight.w600),
+                              ),
+                              subtitle: Text(
+                                'Manage login security & sessions',
+                                style: DundaTypography.bodySm(
+                                  color: DundaColors.onSurfaceVariant,
+                                ),
+                              ),
+                              trailing: const Icon(
+                                Icons.chevron_right_rounded,
+                                color: DundaColors.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      PressableScaleButton(
+                        key: const Key('save_profile_changes_button'),
+                        pressedScale: 0.97,
+                        onTap: _saveProfile,
+                        child: Container(
+                          height: 48,
+                          decoration: BoxDecoration(
+                            color: DundaColors.secondary,
+                            borderRadius: BorderRadius.circular(9999),
+                          ),
+                          alignment: Alignment.center,
+                          child: Text(
+                            'Save Profile Changes',
+                            style: DundaTypography.titleSm(
+                              color: DundaColors.primary,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: ClipRect(
+              child: BackdropFilter(
+                filter: ui.ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+                child: Container(
+                  padding: EdgeInsets.only(top: topPadding),
+                  decoration: BoxDecoration(
+                    color: DundaColors.surface.withValues(alpha: 0.92),
+                    boxShadow: DundaElevation.cardLow,
+                  ),
+                  child: SizedBox(
+                    height: 60,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: Row(
+                        children: [
+                          PressableScaleButton(
+                            pressedScale: 0.92,
+                            onTap: () => Navigator.of(context).pop(),
+                            child: const SizedBox(
+                              width: 40,
+                              height: 40,
+                              child: Icon(
+                                Icons.arrow_back_rounded,
+                                color: DundaColors.onSurface,
+                                size: 24,
+                              ),
+                            ),
+                          ),
+                          Expanded(
+                            child: Text(
+                              'Edit Profile & Account',
+                              textAlign: TextAlign.center,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: DundaTypography.headlineMd(
+                                color: DundaColors.onSurface,
+                              ).copyWith(fontWeight: FontWeight.w800),
+                            ),
+                          ),
+                          const SizedBox(width: 40),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _field({
+    required String label,
+    required TextEditingController controller,
+    Key? fieldKey,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: DundaTypography.labelMd(
+            color: DundaColors.onSurfaceVariant,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: 5),
+        TextField(
+          key: fieldKey,
+          controller: controller,
+          style: DundaTypography.bodyMd(color: DundaColors.onSurface),
+          decoration: InputDecoration(
+            filled: true,
+            fillColor: DundaColors.surface,
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide(color: DundaColors.surfaceDim),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

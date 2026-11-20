@@ -698,6 +698,7 @@ class _DundaAlbumDetailScreenState extends State<DundaAlbumDetailScreen> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           DownloadOfflineIcon(
+                            key: const Key('album_download_button'),
                             size: 22,
                             buttonSize: 40,
                             color: DundaColors.onSurface,

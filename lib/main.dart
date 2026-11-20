@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'screens/album_detail_screen.dart';
 import 'screens/artist_profile_screen.dart';
 import 'screens/commute_step2_screen.dart';
+import 'screens/creator_catalog_screen.dart';
 import 'screens/explore_screen.dart';
 import 'screens/forgot_password_screen.dart';
 import 'screens/home_screen.dart';
@@ -247,7 +248,10 @@ class DundaApp extends StatelessWidget {
         '/playlist': (context) =>
             DundaPlaylistDetailScreen(playlist: DundaPlaylistData.catalog.first),
         '/profile': (context) => const DundaProfileScreen(),
+        '/edit-profile': (context) => const DundaEditProfileScreen(),
         '/subscription': (context) => const DundaSubscriptionScreen(),
+        '/creator-catalog': (context) =>
+            const DundaCreatorCatalogScreen(title: 'Creator Catalog'),
         '/artist': (context) => const DundaArtistProfileScreen(),
         '/settings': (context) => const DundaSettingsScreen(),
         '/privacy-policy': (context) => const DundaPrivacyPolicyScreen(),

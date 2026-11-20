@@ -4,6 +4,7 @@ import 'package:muxic_app/main.dart';
 import 'package:muxic_app/screens/album_detail_screen.dart';
 import 'package:muxic_app/screens/artist_profile_screen.dart';
 import 'package:muxic_app/screens/commute_step2_screen.dart';
+import 'package:muxic_app/screens/creator_catalog_screen.dart';
 import 'package:muxic_app/screens/explore_screen.dart';
 import 'package:muxic_app/screens/forgot_password_screen.dart';
 import 'package:muxic_app/screens/home_screen.dart';
@@ -25,6 +26,7 @@ import 'package:muxic_app/screens/radio_station_screen.dart';
 import 'package:muxic_app/screens/settings_screen.dart';
 import 'package:muxic_app/screens/signup_screen.dart';
 import 'package:muxic_app/screens/soundscape_step1_screen.dart';
+import 'package:muxic_app/screens/subscription_screen.dart';
 import 'package:muxic_app/screens/verify_otp_screen.dart';
 import 'package:muxic_app/screens/vibe_step3_screen.dart';
 import 'package:muxic_app/services/radio_api_service.dart';
@@ -1415,7 +1417,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byIcon(Icons.download_for_offline_outlined).first);
+    await tester.tap(find.byKey(const Key('album_download_button')));
     await tester.pumpAndSettle();
 
     expect(state.isAlbumDownloaded(release.id), isTrue);
@@ -1445,5 +1447,111 @@ void main() {
 
     expect(state.isPlaylistDownloaded('zed_throwbacks'), isTrue);
     expect(state.isPlaylistInLibrary('zed_throwbacks'), isTrue);
+  });
+
+  testWidgets(
+      'Settings Edit Profile, Creator Catalog, interactive Payment Checkout, no MoMo Tip, and Song Recognition Result UI',
+      (WidgetTester tester) async {
+    // 1. Artist Profile no longer contains any Tip MoMo UI & opens Creator Catalog on See All 42
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: DundaArtistProfileScreen(),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Tip MoMo'), findsNothing);
+
+    await Scrollable.ensureVisible(
+      tester.element(find.text('See All 42')),
+      alignment: 0.5,
+    );
+    await tester.pump();
+    await tester.tap(find.text('See All 42'));
+    await tester.pumpAndSettle();
+    expect(find.byType(DundaCreatorCatalogScreen), findsOneWidget);
+    expect(find.text('Yo Maps • Popular Tracks'), findsOneWidget);
+
+    // 2. Settings contains Edit Profile & Account Management and persists edits
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: DundaProfileScreen(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Edit Profile & Account'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('edit_profile_button')));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(DundaEditProfileScreen), findsOneWidget);
+    await tester.enterText(
+      find.byKey(const Key('edit_profile_name_field')),
+      'Chileshe Kunda',
+    );
+    await Scrollable.ensureVisible(
+      tester.element(find.byKey(const Key('save_profile_changes_button'))),
+      alignment: 0.5,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('save_profile_changes_button')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Chileshe Kunda'), findsAtLeastNWidgets(1));
+
+    // 3. Interactive payment checkout: Phone Number -> Confirmation -> Receipt
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: DundaSubscriptionScreen(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await Scrollable.ensureVisible(
+      tester.element(find.text('30-Day Dunda Plus')),
+      alignment: 0.5,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('30-Day Dunda Plus'));
+    await tester.pumpAndSettle();
+
+    await Scrollable.ensureVisible(
+      tester.element(find.text('Switch to Selected Plan')),
+      alignment: 0.5,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Switch to Selected Plan'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Payment Details'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('checkout_continue_button')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Confirm Payment'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('checkout_confirm_pay_button')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Payment Confirmed'), findsOneWidget);
+    expect(find.text('Payment Receipt'), findsOneWidget);
+    expect(DundaStateController.instance.activePassName, '30-Day Dunda Plus');
+
+    await tester.tap(find.byKey(const Key('checkout_done_button')));
+    await tester.pumpAndSettle();
+
+    // 4. Explore Song Recognition ("Find That Song") opens result UI card
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: DundaExploreScreen(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.graphic_eq_rounded).first);
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
+
+    expect(find.text('98% AUDIO MATCH'), findsOneWidget);
+    expect(find.text('Play Track'), findsOneWidget);
+    expect(find.text('Open Release'), findsOneWidget);
+    expect(find.text('Listen Again'), findsOneWidget);
   });
 }
