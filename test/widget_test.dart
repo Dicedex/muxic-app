@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:muxic_app/main.dart';
+import 'package:muxic_app/screens/album_detail_screen.dart';
 import 'package:muxic_app/screens/artist_profile_screen.dart';
 import 'package:muxic_app/screens/commute_step2_screen.dart';
 import 'package:muxic_app/screens/explore_screen.dart';
 import 'package:muxic_app/screens/forgot_password_screen.dart';
 import 'package:muxic_app/screens/home_screen.dart';
+import 'package:muxic_app/screens/legal_screens.dart';
 import 'package:muxic_app/screens/library_albums_screen.dart';
 import 'package:muxic_app/screens/library_artists_screen.dart';
 import 'package:muxic_app/screens/library_playlists_screen.dart';
@@ -28,6 +30,7 @@ import 'package:muxic_app/screens/vibe_step3_screen.dart';
 import 'package:muxic_app/services/radio_api_service.dart';
 import 'package:muxic_app/state/dunda_state_controller.dart';
 import 'package:muxic_app/widgets/dunda_mini_player.dart';
+import 'package:muxic_app/widgets/dunda_motion.dart';
 import 'package:muxic_app/widgets/library_toggle_button.dart';
 import 'package:muxic_app/widgets/swipeable_song_row.dart';
 
@@ -55,6 +58,15 @@ void main() {
     expect(find.text('LIVE NOW'), findsNothing);
     expect(find.text('LIVE FM'), findsOneWidget);
     expect(find.text('Try Again (Deluxe)'), findsWidgets);
+    // Live FM radio card is positioned below the sliding hero banner
+    final heroY = tester.getTopLeft(find.text('TOP RELEASES')).dy;
+    final liveFmY = tester.getTopLeft(find.text('LIVE FM')).dy;
+    expect(liveFmY > heroY, isTrue);
+    // Both hero banner buttons share identical height and width
+    final bannerBtns = find.byType(DundaBannerButton);
+    expect(bannerBtns, findsNWidgets(2));
+    expect(tester.getSize(bannerBtns.at(0)), tester.getSize(bannerBtns.at(1)));
+    expect(tester.getSize(bannerBtns.at(0)).height, 44.0);
     expect(find.text('Jump Back In'), findsOneWidget);
     expect(find.text('Must Listen'), findsOneWidget);
     expect(find.text('New Arrivals'), findsOneWidget);
@@ -191,7 +203,10 @@ void main() {
     expect(subY > prefsY, isTrue);
 
     // Tapping Subscription card opens DundaSubscriptionScreen
-    await tester.ensureVisible(find.text('7-Day Unlimited Commuter'));
+    await Scrollable.ensureVisible(
+      tester.element(find.text('7-Day Unlimited Commuter')),
+      alignment: 0.5,
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('7-Day Unlimited Commuter'));
     await tester.pumpAndSettle();
@@ -257,6 +272,23 @@ void main() {
     expect(find.text('We Never Sell Your Info'), findsOneWidget);
     expect(find.text('We Never Save Your PIN'), findsOneWidget);
     expect(find.text('Stored in Southern Africa'), findsOneWidget);
+    // Verify headings & sub-headings use dark high-contrast ink colors
+    expect(
+      tester.widget<Text>(find.text('Privacy Policy & Data Protection')).style?.color,
+      DundaColors.onSurface,
+    );
+    expect(
+      tester.widget<Text>(find.text('QUICK SUMMARY')).style?.color,
+      DundaColors.onSurface,
+    );
+    expect(
+      tester.widget<Text>(find.text('We Never Sell Your Info')).style?.color,
+      DundaColors.onSurface,
+    );
+    expect(
+      tester.widget<Text>(find.text('6 Topics')).style?.color,
+      DundaColors.onSurfaceVariant,
+    );
     expect(find.text('Privacy Details & Rules'), findsOneWidget);
     expect(find.text('6 Topics'), findsOneWidget);
     expect(find.text('Global Privacy Rules'), findsOneWidget);
@@ -281,6 +313,46 @@ void main() {
     expect(
       find.textContaining('Our Promise: Dunda NEVER asks for, sees, or saves'),
       findsOneWidget,
+    );
+  });
+
+  testWidgets(
+      'Terms of Service and Music Rights legal screens render with dark headings',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: DundaTermsOfServiceScreen(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Terms of Service'), findsOneWidget);
+    expect(find.text('Terms of Service & Usage Rules'), findsOneWidget);
+    expect(find.text('Eligibility & Account Security'), findsOneWidget);
+    expect(
+      tester
+          .widget<Text>(find.text('Terms of Service & Usage Rules'))
+          .style
+          ?.color,
+      DundaColors.onSurface,
+    );
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: DundaMusicRightsScreen(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Music Rights & Artist Pay'), findsOneWidget);
+    expect(find.text('Music Rights & Artist Payouts'), findsOneWidget);
+    expect(find.text('Streaming Royalties & Split Accounting'), findsOneWidget);
+    expect(
+      tester
+          .widget<Text>(find.text('Music Rights & Artist Payouts'))
+          .style
+          ?.color,
+      DundaColors.onSurface,
     );
   });
 
@@ -737,6 +809,11 @@ void main() {
     await tester.tap(find.text('Play Episode'));
     await tester.pump();
     expect(find.text('Pause Episode'), findsOneWidget);
+
+    // Search icon pops up the search sheet bar cleanly
+    await tester.tap(find.byKey(const Key('podcast_search_icon')));
+    await tester.pumpAndSettle();
+    expect(find.text('Search podcasts, hosts, topics…'), findsOneWidget);
   });
 
   testWidgets(
@@ -1177,6 +1254,12 @@ void main() {
     await tester.tap(find.byIcon(Icons.close_fullscreen_rounded));
     await tester.pumpAndSettle();
 
+    await Scrollable.ensureVisible(
+      tester.element(find.byKey(const Key('podcast_player_drag_handle'))),
+      alignment: 0.0,
+    );
+    await tester.pumpAndSettle();
+
     await tester.drag(
       find.byKey(const Key('podcast_player_drag_handle')),
       const Offset(0, 260),
@@ -1186,14 +1269,181 @@ void main() {
 
     // Open Radio Player, then slide down to collapse
     await tester.tap(find.text('Open Radio'));
-    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
     expect(find.byType(DundaRadioStationScreen), findsOneWidget);
 
     await tester.drag(
       find.byKey(const Key('radio_player_drag_handle')),
       const Offset(0, 260),
     );
-    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pump();
     expect(find.byType(DundaRadioStationScreen), findsNothing);
+  });
+
+  testWidgets(
+      'App mini player can be completely cancelled via X button and restored on play',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: Center(child: DundaMiniPlayer()),
+        ),
+      ),
+    );
+
+    expect(find.text('Aweah (Acoustic VIP)'), findsOneWidget);
+    expect(DundaStateController.instance.isMiniPlayerVisible, isTrue);
+
+    // Tap X button on the collapsed mini player -> completely hides & stops
+    await tester.tap(find.byIcon(Icons.close_rounded));
+    await tester.pumpAndSettle();
+
+    expect(DundaStateController.instance.isMiniPlayerVisible, isFalse);
+    expect(DundaStateController.instance.isPlaying, isFalse);
+    expect(find.text('Aweah (Acoustic VIP)'), findsNothing);
+
+    // Selecting a track restores the mini player
+    DundaStateController.instance.selectTrackById('fwedede');
+    await tester.pumpAndSettle();
+    expect(DundaStateController.instance.isMiniPlayerVisible, isTrue);
+    expect(find.text('Fwedede'), findsOneWidget);
+  });
+
+  testWidgets(
+      'Podcast and Radio mini players support horizontal swipe and close cancellation',
+      (WidgetTester tester) async {
+    // 1. Podcast Screen mini player swipe & close
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: DundaPodcastScreen(),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+
+    final podcastMini = find.byKey(const Key('podcast_mini_player'));
+    expect(podcastMini, findsOneWidget);
+    expect(
+      find.descendant(
+        of: podcastMini,
+        matching: find.text(
+            'Yo Maps on Scaling Beats to Global Arenas & Studio Evolution'),
+      ),
+      findsOneWidget,
+    );
+
+    // Swipe left -> next episode
+    await tester.fling(
+      podcastMini,
+      const Offset(-250, 0),
+      900,
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(
+      find.descendant(
+        of: podcastMini,
+        matching: find.text('Market Chronicles & Weekend Commute Stories'),
+      ),
+      findsOneWidget,
+    );
+
+    // Swipe right -> previous episode
+    await tester.fling(
+      podcastMini,
+      const Offset(250, 0),
+      900,
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(
+      find.descendant(
+        of: podcastMini,
+        matching: find.text(
+            'Yo Maps on Scaling Beats to Global Arenas & Studio Evolution'),
+      ),
+      findsOneWidget,
+    );
+
+    // Close X cancels podcast mini player completely
+    await tester.tap(find.descendant(
+      of: podcastMini,
+      matching: find.byIcon(Icons.close_rounded),
+    ));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(podcastMini, findsNothing);
+  });
+
+  testWidgets(
+      'Songs download-list button and Album/Playlist download icons auto-add items to Library',
+      (WidgetTester tester) async {
+    final state = DundaStateController.instance;
+
+    // 1. Songs screen: tap Download List icon -> all visible songs downloaded & in Library
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: DundaLibrarySongsScreen(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    state.removeSongFromLibrary('Ku Wire');
+    expect(state.isSongDownloaded('Ku Wire'), isFalse);
+    expect(state.isSongInLibrary('Ku Wire'), isFalse);
+
+    await tester.tap(find.byKey(const Key('songs_download_list_button')));
+    await tester.pumpAndSettle();
+
+    expect(state.isSongDownloaded('Aweah'), isTrue);
+    expect(state.isSongDownloaded('Ku Wire'), isTrue);
+    expect(state.isSongInLibrary('Ku Wire'), isTrue);
+    expect(state.isSongDownloaded('Lover'), isTrue);
+
+    // 2. Album detail: downloading an unsaved release automatically adds album & tracks to Library
+    final release = DundaAlbumData.forRelease(
+      title: 'Test Single',
+      artist: 'Chile One',
+      imageUrl: '',
+    );
+    expect(state.isAlbumInLibrary(release.id), isFalse);
+    expect(state.isAlbumDownloaded(release.id), isFalse);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: DundaAlbumDetailScreen(album: release),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.download_for_offline_outlined).first);
+    await tester.pumpAndSettle();
+
+    expect(state.isAlbumDownloaded(release.id), isTrue);
+    expect(state.isAlbumInLibrary(release.id), isTrue);
+    expect(state.isSongDownloaded('Test Single'), isTrue);
+    expect(state.isSongInLibrary('Test Single'), isTrue);
+    expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+
+    // 3. Playlist screen: downloading a non-library playlist automatically adds it to Library
+    expect(state.isPlaylistInLibrary('zed_throwbacks'), isFalse);
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: DundaLibraryPlaylistsScreen(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final downloadIcons = find.byIcon(Icons.download_for_offline_outlined);
+    expect(downloadIcons, findsWidgets);
+    await Scrollable.ensureVisible(
+      tester.element(downloadIcons.last),
+      alignment: 0.5,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(downloadIcons.last);
+    await tester.pumpAndSettle();
+
+    expect(state.isPlaylistDownloaded('zed_throwbacks'), isTrue);
+    expect(state.isPlaylistInLibrary('zed_throwbacks'), isTrue);
   });
 }

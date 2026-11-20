@@ -70,6 +70,7 @@ class _DundaPodcastShowScreenState extends State<DundaPodcastShowScreen> {
   bool _alertsEnabled = true;
   bool _newestFirst = true;
   bool _isPlaying = true;
+  bool _isMiniPlayerVisible = true;
   double _miniProgress = 0.38;
   String _selectedFilter = 'All';
   String _searchQuery = '';
@@ -184,6 +185,7 @@ class _DundaPodcastShowScreenState extends State<DundaPodcastShowScreen> {
 
   void _playEpisode(_ShowEpisodeItem ep) {
     setState(() {
+      _isMiniPlayerVisible = true;
       if (_activeEpisode.id == ep.id) {
         _isPlaying = !_isPlaying;
       } else {
@@ -293,17 +295,18 @@ class _DundaPodcastShowScreenState extends State<DundaPodcastShowScreen> {
             right: 0,
             child: _buildTopAppBar(topPadding),
           ),
-          Positioned(
-            left: 16,
-            right: 16,
-            bottom: bottomPadding + 14,
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 460),
-                child: _buildMiniPlayer(),
+          if (_isMiniPlayerVisible)
+            Positioned(
+              left: 16,
+              right: 16,
+              bottom: bottomPadding + 14,
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 460),
+                  child: _buildMiniPlayer(),
+                ),
               ),
             ),
-          ),
         ],
       ),
     );
@@ -1364,121 +1367,205 @@ class _DundaPodcastShowScreenState extends State<DundaPodcastShowScreen> {
     );
   }
 
+  void _switchEpisode(int delta) {
+    final idx = _episodes.indexWhere((e) => e.id == _activeEpisode.id);
+    final nextIdx =
+        ((idx < 0 ? 0 : idx) + delta + _episodes.length) % _episodes.length;
+    setState(() {
+      _activeEpisode = _episodes[nextIdx];
+      _isPlaying = true;
+      _isMiniPlayerVisible = true;
+    });
+  }
+
+  void _openEpisodePlayer() {
+    Navigator.of(context).push(
+      DundaPodcastPlayerScreen.buildRoute(
+        showTitle: widget.showTitle,
+        hostName: 'Hosted by ${widget.hostName}',
+        episodeTitle: _activeEpisode.title,
+        durationLabel: _activeEpisode.duration,
+        imageUrl: widget.imageUrl,
+      ),
+    );
+  }
+
   Widget _buildMiniPlayer() {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(16),
-      child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
-          decoration: BoxDecoration(
-            color: DundaColors.surfaceContainerHigh.withValues(alpha: 0.95),
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: DundaElevation.floatingPlayer,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(9999),
-                child: LinearProgressIndicator(
-                  value: _miniProgress,
-                  minHeight: 3,
-                  backgroundColor: DundaColors.surfaceContainerHighest,
-                  valueColor: const AlwaysStoppedAnimation<Color>(
-                    DundaColors.primaryContainer,
-                  ),
-                ),
+    return GestureDetector(
+      onHorizontalDragEnd: (details) {
+        final velocity = details.primaryVelocity ?? 0;
+        if (velocity < -120) {
+          _switchEpisode(1);
+        } else if (velocity > 120) {
+          _switchEpisode(-1);
+        }
+      },
+      onVerticalDragEnd: (details) {
+        final velocity = details.primaryVelocity ?? 0;
+        if (velocity < -180) {
+          _openEpisodePlayer();
+        } else if (velocity > 220) {
+          setState(() {
+            _isPlaying = false;
+            _isMiniPlayerVisible = false;
+          });
+        }
+      },
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: BackdropFilter(
+          filter: ui.ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+          child: Container(
+            decoration: BoxDecoration(
+              color: DundaColors.surfaceContainerHighest.withValues(alpha: 0.94),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: DundaColors.surfaceDim.withValues(alpha: 0.75),
+                width: 1,
               ),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: DundaNetworkImage(
-                      url: widget.imageUrl,
-                      width: 42,
-                      height: 42,
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => DundaPodcastPlayerScreen(
-                              showTitle: widget.showTitle,
-                              hostName: 'Hosted by ${widget.hostName}',
-                              episodeTitle: _activeEpisode.title,
-                              durationLabel: _activeEpisode.duration,
-                              imageUrl: widget.imageUrl,
+              boxShadow: DundaElevation.cardHigh,
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 10, 6, 9),
+                  child: Row(
+                    children: [
+                      GestureDetector(
+                        onTap: _openEpisodePlayer,
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(10),
+                          child: DundaNetworkImage(
+                            url: widget.imageUrl,
+                            width: 46,
+                            height: 46,
+                            fit: BoxFit.cover,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: _openEpisodePlayer,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                _activeEpisode.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: DundaTypography.labelMd(
+                                  color: DundaColors.onSurface,
+                                  fontWeight: FontWeight.w700,
+                                ).copyWith(fontSize: 13),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                '${widget.showTitle} • ${_activeEpisode.duration}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: DundaTypography.labelSm(
+                                  color: DundaColors.onSurfaceVariant,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: List.generate(4, (i) {
+                          final h =
+                              _isPlaying ? (i.isEven ? 14.0 : 8.5) : 5.5;
+                          return Container(
+                            width: 2.5,
+                            height: h,
+                            margin:
+                                const EdgeInsets.symmetric(horizontal: 1.5),
+                            decoration: BoxDecoration(
+                              color: _isPlaying
+                                  ? DundaColors.secondary
+                                  : DundaColors.onSurfaceVariant
+                                      .withValues(alpha: 0.4),
+                              borderRadius: BorderRadius.circular(2),
+                            ),
+                          );
+                        }),
+                      ),
+                      const SizedBox(width: 4),
+                      PressableScaleButton(
+                        pressedScale: 0.90,
+                        onTap: () => setState(() => _isPlaying = !_isPlaying),
+                        child: Padding(
+                          padding: const EdgeInsets.all(6),
+                          child: Icon(
+                            _isPlaying
+                                ? Icons.pause_rounded
+                                : Icons.play_arrow_rounded,
+                            color: DundaColors.onSurface,
+                            size: 22,
+                          ),
+                        ),
+                      ),
+                      PressableScaleButton(
+                        pressedScale: 0.90,
+                        onTap: () => setState(() => _isBookmarked = !_isBookmarked),
+                        child: Padding(
+                          padding: const EdgeInsets.all(6),
+                          child: Icon(
+                            _isBookmarked
+                                ? Icons.check_circle_rounded
+                                : Icons.add_circle_outline_rounded,
+                            color: _isBookmarked
+                                ? DundaColors.secondary
+                                : DundaColors.onSurface,
+                            size: 20,
+                          ),
+                        ),
+                      ),
+                      Tooltip(
+                        message: 'Close player',
+                        child: PressableScaleButton(
+                          pressedScale: 0.90,
+                          onTap: () {
+                            setState(() {
+                              _isPlaying = false;
+                              _isMiniPlayerVisible = false;
+                            });
+                          },
+                          child: const Padding(
+                            padding: EdgeInsets.all(6),
+                            child: Icon(
+                              Icons.close_rounded,
+                              color: DundaColors.onSurface,
+                              size: 20,
                             ),
                           ),
-                        );
-                      },
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            _activeEpisode.title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: DundaTypography.titleSm(
-                              color: DundaColors.onSurface,
-                              fontWeight: FontWeight.w700,
-                            ).copyWith(fontSize: 13),
-                          ),
-                          Text(
-                            '${widget.showTitle} • 32 kbps LITE',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: DundaTypography.bodySm(
-                              color: DundaColors.onSurfaceVariant,
-                            ).copyWith(fontSize: 11),
-                          ),
-                        ],
+                        ),
                       ),
-                    ),
+                    ],
                   ),
-                  IconButton(
-                    onPressed: () {
-                      setState(() {
-                        _miniProgress = (_miniProgress + 0.1).clamp(0.0, 1.0);
-                      });
-                    },
-                    icon: const Icon(
-                      Icons.forward_30_rounded,
-                      color: DundaColors.onSurfaceVariant,
-                      size: 20,
-                    ),
-                  ),
-                  PressableScaleButton(
-                    pressedScale: 0.90,
-                    onTap: () => setState(() => _isPlaying = !_isPlaying),
+                ),
+                Container(
+                  height: 2.5,
+                  width: double.infinity,
+                  color: DundaColors.surfaceDim.withValues(alpha: 0.8),
+                  alignment: Alignment.centerLeft,
+                  child: FractionallySizedBox(
+                    widthFactor: _miniProgress.clamp(0.04, 1.0),
                     child: Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: DundaColors.primaryContainer,
-                        shape: BoxShape.circle,
-                        boxShadow: DundaElevation.cardLow,
-                      ),
-                      child: Icon(
-                        _isPlaying
-                            ? Icons.pause_rounded
-                            : Icons.play_arrow_rounded,
-                        color: DundaColors.onPrimaryContainer,
-                        size: 22,
-                      ),
+                      color: DundaColors.secondary,
                     ),
                   ),
-                ],
-              ),
-            ],
+                ),
+              ],
+            ),
           ),
         ),
       ),

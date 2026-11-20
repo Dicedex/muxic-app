@@ -117,16 +117,14 @@ class _DundaRadioScreenState extends State<DundaRadioScreen>
   ) {
     _radioAudio.play(station, playlist);
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => DundaRadioStationScreen(
-          stationId: station.id,
-          stationName: station.name,
-          frequency: station.frequency,
-          showTitle: station.subtitle,
-          imageUrl: station.imageUrl,
-          streamUrl: station.streamUrl,
-          playlist: playlist,
-        ),
+      DundaRadioStationScreen.buildRoute(
+        stationId: station.id,
+        stationName: station.name,
+        frequency: station.frequency,
+        showTitle: station.subtitle,
+        imageUrl: station.imageUrl,
+        streamUrl: station.streamUrl,
+        playlist: playlist,
       ),
     );
   }
@@ -713,80 +711,20 @@ class _DundaRadioScreenState extends State<DundaRadioScreen>
                   ],
                 ),
                 const SizedBox(height: 20),
-                Wrap(
-                  spacing: 12,
-                  runSpacing: 10,
-                  children: [
-                    PressableScaleButton(
-                      pressedScale: 0.95,
-                      onTap: () => _openStationPlayer(featured, playlist),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 24,
-                          vertical: 12,
-                        ),
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: [
-                              DundaColors.primary,
-                              DundaColors.primaryFixedDim,
-                            ],
-                          ),
-                          borderRadius: BorderRadius.circular(9999),
-                          boxShadow: DundaElevation.emeraldGlow(
-                            alpha: 0.25,
-                            blur: 18,
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              isPlaying
-                                  ? Icons.graphic_eq_rounded
-                                  : Icons.play_arrow_rounded,
-                              size: 20,
-                              color: DundaColors.onPrimary,
-                            ),
-                            const SizedBox(width: 6),
-                            Text(
-                              isPlaying ? 'NOW PLAYING' : 'LISTEN NOW',
-                              style: DundaTypography.labelMd(
-                                color: DundaColors.onPrimary,
-                                fontWeight: FontWeight.w800,
-                              ).copyWith(letterSpacing: 1.0),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    PressableScaleButton(
-                      pressedScale: 0.95,
-                      onTap: () => _radioFavorites.toggle(featured),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 24,
-                          vertical: 12,
-                        ),
-                        decoration: BoxDecoration(
-                          color: isFav
-                              ? DundaColors.primary.withValues(alpha: 0.14)
-                              : DundaColors.surfaceContainerHigh,
-                          borderRadius: BorderRadius.circular(9999),
-                          boxShadow: DundaElevation.cardLow,
-                        ),
-                        child: Text(
-                          isFav ? 'SAVED' : 'MY LIST',
-                          style: DundaTypography.labelMd(
-                            color: isFav
-                                ? DundaColors.primary
-                                : DundaColors.onSurface,
-                            fontWeight: FontWeight.w700,
-                          ).copyWith(letterSpacing: 1.0),
-                        ),
-                      ),
-                    ),
-                  ],
+                DundaHeroBannerActionRow(
+                  primary: DundaBannerButton(
+                    label: isPlaying ? 'NOW PLAYING' : 'LISTEN NOW',
+                    icon: isPlaying
+                        ? Icons.graphic_eq_rounded
+                        : Icons.play_arrow_rounded,
+                    isPrimary: true,
+                    onTap: () => _openStationPlayer(featured, playlist),
+                  ),
+                  secondary: DundaBannerButton(
+                    label: isFav ? 'SAVED' : 'MY LIST',
+                    isActive: isFav,
+                    onTap: () => _radioFavorites.toggle(featured),
+                  ),
                 ),
               ],
             ),
@@ -1421,109 +1359,131 @@ class _DundaRadioScreenState extends State<DundaRadioScreen>
     final isLoading = _radioAudio.state.isLoading;
     final isFav = _radioFavorites.isFavorite(station.id);
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(16),
-      child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-        child: Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: DundaColors.surfaceContainerHighest.withValues(alpha: 0.94),
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: DundaElevation.cardHigh,
-          ),
-          child: Row(
-            children: [
-              _StationLogo(
-                station: station,
-                size: 46,
-                borderRadius: 10,
+    return GestureDetector(
+      key: const Key('radio_mini_player'),
+      onHorizontalDragEnd: (details) {
+        final velocity = details.primaryVelocity ?? 0;
+        if (velocity < -120) {
+          _radioAudio.playNext();
+        } else if (velocity > 120) {
+          _radioAudio.playPrevious();
+        }
+      },
+      onVerticalDragEnd: (details) {
+        final velocity = details.primaryVelocity ?? 0;
+        if (velocity < -180) {
+          _openStationPlayer(station, _filteredStations);
+        } else if (velocity > 220) {
+          _radioAudio.stop();
+        }
+      },
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: BackdropFilter(
+          filter: ui.ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+          child: Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: DundaColors.surfaceContainerHighest.withValues(alpha: 0.94),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: DundaColors.surfaceDim.withValues(alpha: 0.75),
+                width: 1,
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => _openStationPlayer(station, _filteredStations),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        station.name.toUpperCase(),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: DundaTypography.labelMd(
-                          color: DundaColors.onSurface,
-                          fontWeight: FontWeight.w700,
+              boxShadow: DundaElevation.cardHigh,
+            ),
+            child: Row(
+              children: [
+                _StationLogo(
+                  station: station,
+                  size: 46,
+                  borderRadius: 10,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => _openStationPlayer(station, _filteredStations),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          station.name.toUpperCase(),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: DundaTypography.labelMd(
+                            color: DundaColors.onSurface,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        _radioAudio.state.isError
-                            ? (_radioAudio.state.errorMessage ??
-                                'Stream unavailable')
-                            : isLoading
-                                ? 'Connecting…'
-                                : 'Live Now • ${station.category}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: DundaTypography.labelSm(
-                          color: _radioAudio.state.isError
-                              ? DundaColors.error
-                              : DundaColors.onSurfaceVariant,
-                          fontWeight: FontWeight.w600,
+                        const SizedBox(height: 2),
+                        Text(
+                          _radioAudio.state.isError
+                              ? (_radioAudio.state.errorMessage ??
+                                  'Stream unavailable')
+                              : isLoading
+                                  ? 'Connecting…'
+                                  : 'Live Now • ${station.category}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: DundaTypography.labelSm(
+                            color: _radioAudio.state.isError
+                                ? DundaColors.error
+                                : DundaColors.onSurfaceVariant,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              _MiniRadioWave(isPlaying: isPlaying),
-              const SizedBox(width: 4),
-              PressableScaleButton(
-                pressedScale: 0.90,
-                onTap: _radioAudio.togglePlayPause,
-                child: Padding(
-                  padding: const EdgeInsets.all(6),
-                  child: Icon(
-                    isPlaying
-                        ? Icons.pause_rounded
-                        : Icons.play_arrow_rounded,
-                    color: DundaColors.onSurface,
-                    size: 22,
+                const SizedBox(width: 8),
+                _MiniRadioWave(isPlaying: isPlaying),
+                const SizedBox(width: 4),
+                PressableScaleButton(
+                  pressedScale: 0.90,
+                  onTap: _radioAudio.togglePlayPause,
+                  child: Padding(
+                    padding: const EdgeInsets.all(6),
+                    child: Icon(
+                      isPlaying
+                          ? Icons.pause_rounded
+                          : Icons.play_arrow_rounded,
+                      color: DundaColors.onSurface,
+                      size: 22,
+                    ),
                   ),
                 ),
-              ),
-              PressableScaleButton(
-                pressedScale: 0.90,
-                onTap: () => _radioFavorites.toggle(station),
-                child: Padding(
-                  padding: const EdgeInsets.all(6),
-                  child: Icon(
-                    isFav
-                        ? Icons.check_circle_rounded
-                        : Icons.add_circle_outline_rounded,
-                    color: isFav
-                        ? DundaColors.secondary
-                        : DundaColors.onSurface,
-                    size: 20,
+                PressableScaleButton(
+                  pressedScale: 0.90,
+                  onTap: () => _radioFavorites.toggle(station),
+                  child: Padding(
+                    padding: const EdgeInsets.all(6),
+                    child: Icon(
+                      isFav
+                          ? Icons.check_circle_rounded
+                          : Icons.add_circle_outline_rounded,
+                      color:
+                          isFav ? DundaColors.secondary : DundaColors.onSurface,
+                      size: 20,
+                    ),
                   ),
                 ),
-              ),
-              PressableScaleButton(
-                pressedScale: 0.90,
-                onTap: _radioAudio.stop,
-                child: const Padding(
-                  padding: EdgeInsets.all(6),
-                  child: Icon(
-                    Icons.close_rounded,
-                    color: DundaColors.onSurface,
-                    size: 20,
+                PressableScaleButton(
+                  pressedScale: 0.90,
+                  onTap: _radioAudio.stop,
+                  child: const Padding(
+                    padding: EdgeInsets.all(6),
+                    child: Icon(
+                      Icons.close_rounded,
+                      color: DundaColors.onSurface,
+                      size: 20,
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

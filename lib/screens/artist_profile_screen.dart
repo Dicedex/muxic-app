@@ -4,8 +4,10 @@ import '../main.dart';
 import '../state/dunda_state_controller.dart';
 import '../widgets/dunda_mini_player.dart';
 import '../widgets/library_toggle_button.dart';
+import '../widgets/payment_checkout_sheet.dart';
 import '../widgets/swipeable_song_row.dart';
 import 'album_detail_screen.dart';
+import 'creator_catalog_screen.dart';
 
 /// Screen 8: Dunda — Artist Hub & Producer Profile (Yo Maps)
 /// Exact 1:1 conversion of the shared HTML/Tailwind/JS mobile_stack code.
@@ -155,59 +157,33 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
     _appState.toggleFollowArtist('Yo Maps');
   }
 
-  void _triggerMoMoTip() {
-    _appState.sendArtistMoMoTip(10);
-    showDialog<void>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: DundaColors.surfaceContainerHigh,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
-        content: Text(
-          "Dunda MoMo Tipping: Send instant MTN / Airtel Money directly to Yo Maps' Verified Creator Wallet.",
-          style: DundaTypography.bodyMd(color: DundaColors.onSurface),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: Text(
-              'OK',
-              style: DundaTypography.labelMd(
-                color: DundaColors.secondary,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-        ],
-      ),
+  void _bookFestivalTicket() {
+    showDundaPaymentCheckout(
+      context,
+      itemTitle: 'Global Unite Festival Pass',
+      itemSubtitle: 'VIP & General Entry • Lusaka',
+      priceLabel: 'K250',
+      initialMethod: 'MTN MoMo',
+      onConfirmed: () {},
     );
   }
 
-  void _bookFestivalTicket() {
-    showDialog<void>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: DundaColors.surfaceContainerHigh,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
-        content: Text(
-          'Opening MoMo Checkout: Global Unite Festival (VIP & General Entry).',
-          style: DundaTypography.bodyMd(color: DundaColors.onSurface),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: Text(
-              'OK',
-              style: DundaTypography.labelMd(
-                color: DundaColors.secondary,
-                fontWeight: FontWeight.w700,
+  void _openPopularTracksCatalog() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => DundaCreatorCatalogScreen(
+          title: 'Yo Maps • Popular Tracks',
+          subtitle: '42 verified hits & studio collaborations',
+          entries: [
+            for (final t in _popularTracks)
+              DundaCatalogEntry(
+                title: t.title,
+                subtitle: 'Yo Maps • ${t.streams} • ${t.producer}',
+                imageUrl: t.imageUrl,
+                category: 'Songs',
               ),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -527,7 +503,7 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
                   ),
                   const SizedBox(height: 16), // gap-space-md + pt-space-xs
 
-                  // Hero Actions Row: Follow, Shuffle, MoMo Tip, Share
+                  // Hero Actions Row: Follow, Shuffle, Share
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
@@ -621,47 +597,6 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
                             Icons.shuffle_rounded,
                             size: 24,
                             color: DundaColors.primary,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8), // gap-space-sm
-
-                      // MoMo Tip Quick Pill (triggerMoMoTip())
-                      PressableScaleButton(
-                        pressedScale: 0.95,
-                        onTap: _triggerMoMoTip,
-                        child: Container(
-                          height: 48, // h-12
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14, // px-3.5
-                          ),
-                          decoration: BoxDecoration(
-                            color: DundaColors.secondaryContainer,
-                            borderRadius: BorderRadius.circular(9999),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.25),
-                                blurRadius: 8,
-                                offset: const Offset(0, 3),
-                              ),
-                            ],
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(
-                                Icons.volunteer_activism_outlined,
-                                size: 18,
-                                color: DundaColors.onSecondaryContainer,
-                              ),
-                              const SizedBox(width: 6), // gap-1.5
-                              Text(
-                                'Tip MoMo',
-                                style: DundaTypography.labelMd(
-                                  color: DundaColors.onSecondaryContainer,
-                                ),
-                              ),
-                            ],
                           ),
                         ),
                       ),
@@ -971,7 +906,7 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
               ),
               const SizedBox(width: 8),
               GestureDetector(
-                onTap: () {},
+                onTap: _openPopularTracksCatalog,
                 child: Text(
                   'See All 42',
                   style: DundaTypography.labelMd(
@@ -1783,18 +1718,39 @@ class _ArtistTrackRowItemState extends State<_ArtistTrackRowItem> {
                         ).copyWith(fontSize: 10),
                       ),
                     ),
-                  if (t.hasDownloadedIcon)
-                    const Icon(
-                      Icons.download_done_rounded,
-                      size: 16,
-                      color: DundaColors.primary,
-                    ),
-                  const SizedBox(width: 4), // gap-space-xs
-                  AddToLibraryIcon(
-                    isInLibrary:
-                        DundaStateController.instance.isSongInLibrary(t.title),
-                    onAdd: () =>
-                        DundaStateController.instance.addSongToLibrary(t.title),
+                  AnimatedBuilder(
+                    animation: DundaStateController.instance,
+                    builder: (context, _) {
+                      final appState = DundaStateController.instance;
+                      final downloaded =
+                          t.hasDownloadedIcon || appState.isSongDownloaded(t.title);
+                      return Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          DownloadOfflineIcon(
+                            size: 18,
+                            buttonSize: 28,
+                            isDownloaded: downloaded,
+                            onToggle: () {
+                              final wasDownloaded =
+                                  appState.isSongDownloaded(t.title);
+                              appState.toggleDownloadSong(t.title);
+                              showDundaToast(
+                                context,
+                                wasDownloaded
+                                    ? 'Removed "${t.title}" from downloads'
+                                    : 'Downloaded "${t.title}" & added to Library',
+                              );
+                            },
+                          ),
+                          AddToLibraryIcon(
+                            size: 18,
+                            isInLibrary: appState.isSongInLibrary(t.title),
+                            onAdd: () => appState.addSongToLibrary(t.title),
+                          ),
+                        ],
+                      );
+                    },
                   ),
                   Tooltip(
                     message: 'Play entire release',

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../main.dart';
 import '../state/dunda_state_controller.dart';
 import '../widgets/dunda_mini_player.dart';
+import '../widgets/library_toggle_button.dart';
 import '../widgets/swipeable_song_row.dart';
 import 'album_detail_screen.dart';
 
@@ -429,6 +430,9 @@ class _DundaLibrarySongsScreenState extends State<DundaLibrarySongsScreen> {
   }
 
   Widget _buildPlaybackActionsRow(List<_SongVaultItem> songs) {
+    final allDownloaded =
+        _appState.areAllSongsDownloaded(songs.map((s) => s.title));
+
     return Row(
       children: [
         Expanded(
@@ -471,6 +475,47 @@ class _DundaLibrarySongsScreenState extends State<DundaLibrarySongsScreen> {
                     ),
                   ),
                 ],
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Tooltip(
+          message: allDownloaded
+              ? 'All songs downloaded offline'
+              : 'Download list for offline listening',
+          child: PressableScaleButton(
+            key: const Key('songs_download_list_button'),
+            pressedScale: 0.94,
+            onTap: () {
+              if (songs.isEmpty) return;
+              final wasAll = allDownloaded;
+              _appState.toggleDownloadAllSongs(songs.map((s) => s.title));
+              showDundaToast(
+                context,
+                wasAll
+                    ? 'Removed ${songs.length} songs from offline downloads'
+                    : 'Downloaded ${songs.length} songs & added to Library',
+              );
+            },
+            child: Container(
+              width: 46,
+              height: 46,
+              decoration: BoxDecoration(
+                color: allDownloaded
+                    ? DundaColors.secondary
+                    : DundaColors.surfaceContainer,
+                borderRadius: BorderRadius.circular(14),
+                boxShadow: _cardShadow,
+              ),
+              child: Icon(
+                allDownloaded
+                    ? Icons.download_done_rounded
+                    : Icons.download_rounded,
+                color: allDownloaded
+                    ? DundaColors.primary
+                    : DundaColors.secondary,
+                size: 23,
               ),
             ),
           ),
@@ -729,6 +774,20 @@ class _DundaLibrarySongsScreenState extends State<DundaLibrarySongsScreen> {
                   ),
                 ],
               ),
+            ),
+            const SizedBox(width: 4),
+            DownloadOfflineIcon(
+              isDownloaded: _appState.isSongDownloaded(song.title),
+              onToggle: () {
+                final wasDownloaded = _appState.isSongDownloaded(song.title);
+                _appState.toggleDownloadSong(song.title);
+                showDundaToast(
+                  context,
+                  wasDownloaded
+                      ? 'Removed "${song.title}" from offline downloads'
+                      : 'Downloaded "${song.title}" & saved to Library',
+                );
+              },
             ),
             const SizedBox(width: 4),
             PressableScaleButton(

@@ -181,9 +181,13 @@ class DundaStateController extends ChangeNotifier {
   Set<String>? _savedSongKeys;
   Set<String>? _savedAlbumIds;
   Set<String>? _savedPlaylistIds;
+  Set<String>? _downloadedSongKeys;
+  Set<String>? _downloadedAlbumIds;
+  Set<String>? _downloadedPlaylistIds;
   List<String>? _queuedSongTitles;
   String? _activeReleaseTitle;
   int _likedSongsVaultCount = 142;
+  bool _isMiniPlayerVisible = true;
 
   Set<String> get _savedSongs =>
       _savedSongKeys ??= Set<String>.from(_defaultSavedSongKeys);
@@ -191,9 +195,14 @@ class DundaStateController extends ChangeNotifier {
       _savedAlbumIds ??= Set<String>.from(_defaultSavedAlbumIds);
   Set<String> get _savedPlaylists =>
       _savedPlaylistIds ??= Set<String>.from(_defaultSavedPlaylistIds);
+  Set<String> get _downloadedSongs => _downloadedSongKeys ??= <String>{};
+  Set<String> get _downloadedAlbums => _downloadedAlbumIds ??= <String>{};
+  Set<String> get _downloadedPlaylists =>
+      _downloadedPlaylistIds ??= <String>{};
   List<String> get _queuedSongs => _queuedSongTitles ??= <String>[];
   List<String> get queuedSongTitles => List<String>.unmodifiable(_queuedSongs);
   String? get activeReleaseTitle => _activeReleaseTitle;
+  bool get isMiniPlayerVisible => _isMiniPlayerVisible;
 
   static String _normalizeSongKey(String title) => title.trim().toLowerCase();
 
@@ -212,6 +221,20 @@ class DundaStateController extends ChangeNotifier {
   bool isAlbumInLibrary(String albumId) => _savedAlbums.contains(albumId);
   bool isPlaylistInLibrary(String playlistId) =>
       _savedPlaylists.contains(playlistId);
+  bool isSongDownloaded(String title) =>
+      _downloadedSongs.contains(_normalizeSongKey(title));
+  bool isAlbumDownloaded(String albumId) =>
+      _downloadedAlbums.contains(albumId);
+  bool isPlaylistDownloaded(String playlistId) =>
+      _downloadedPlaylists.contains(playlistId);
+  int get downloadedSongsCount => _downloadedSongs.length;
+  bool areAllSongsDownloaded(Iterable<String> titles) {
+    final keys = titles
+        .map(_normalizeSongKey)
+        .where((k) => k.isNotEmpty)
+        .toList();
+    return keys.isNotEmpty && keys.every(_downloadedSongs.contains);
+  }
 
   String get formattedCurrentPosition {
     final currentSecs =
@@ -223,20 +246,30 @@ class DundaStateController extends ChangeNotifier {
 
   void togglePlayPause() {
     _isPlaying = !_isPlaying;
+    if (_isPlaying) _isMiniPlayerVisible = true;
     notifyListeners();
   }
 
   void setPlaying(bool playing) {
-    if (_isPlaying != playing) {
+    if (_isPlaying != playing || (playing && !_isMiniPlayerVisible)) {
       _isPlaying = playing;
+      if (playing) _isMiniPlayerVisible = true;
       notifyListeners();
     }
+  }
+
+  /// Completely cancels/stops active playback and hides the collapsed mini player.
+  void dismissMiniPlayer() {
+    _isPlaying = false;
+    _isMiniPlayerVisible = false;
+    notifyListeners();
   }
 
   void selectTrackById(String trackId, {bool autoPlay = true}) {
     final idx = catalogTracks.indexWhere((t) => t.id == trackId);
     if (idx != -1) {
       _currentTrackIndex = idx;
+      _isMiniPlayerVisible = true;
       if (autoPlay) _isPlaying = true;
       notifyListeners();
     }
@@ -244,9 +277,13 @@ class DundaStateController extends ChangeNotifier {
 
   void selectTrackByIndex(int index, {bool autoPlay = true}) {
     if (index < 0 || index >= catalogTracks.length) return;
-    if (_currentTrackIndex == index && (!autoPlay || _isPlaying)) return;
+    if (_currentTrackIndex == index &&
+        (!autoPlay || (_isPlaying && _isMiniPlayerVisible))) {
+      return;
+    }
     _currentTrackIndex = index;
     _playbackProgress = 0.0;
+    _isMiniPlayerVisible = true;
     if (autoPlay) _isPlaying = true;
     notifyListeners();
   }
@@ -261,6 +298,7 @@ class DundaStateController extends ChangeNotifier {
     if (idx != -1) {
       _currentTrackIndex = idx;
     }
+    _isMiniPlayerVisible = true;
     if (autoPlay) _isPlaying = true;
     notifyListeners();
   }
@@ -268,6 +306,7 @@ class DundaStateController extends ChangeNotifier {
   void nextTrack() {
     _currentTrackIndex = (_currentTrackIndex + 1) % catalogTracks.length;
     _playbackProgress = 0.0;
+    _isMiniPlayerVisible = true;
     _isPlaying = true;
     notifyListeners();
   }
@@ -276,6 +315,7 @@ class DundaStateController extends ChangeNotifier {
     _currentTrackIndex =
         (_currentTrackIndex - 1 + catalogTracks.length) % catalogTracks.length;
     _playbackProgress = 0.0;
+    _isMiniPlayerVisible = true;
     _isPlaying = true;
     notifyListeners();
   }
@@ -317,9 +357,8 @@ class DundaStateController extends ChangeNotifier {
     notifyListeners();
   }
 
-  void addSongToLibrary(String title) {
-    final key = _normalizeSongKey(title);
-    if (key.isEmpty || _savedSongs.contains(key)) return;
+  bool _addSongKeyToLibraryInternal(String key) {
+    if (key.isEmpty || _savedSongs.contains(key)) return false;
     _savedSongs.add(key);
     for (final t in catalogTracks) {
       if (_normalizeSongKey(t.title) == key) {
@@ -327,6 +366,45 @@ class DundaStateController extends ChangeNotifier {
       }
     }
     _likedSongsVaultCount++;
+    return true;
+  }
+
+  void addSongToLibrary(String title) {
+    final key = _normalizeSongKey(title);
+    if (_addSongKeyToLibraryInternal(key)) {
+      notifyListeners();
+    }
+  }
+
+  /// Toggles offline download for a song and automatically adds it to Library.
+  void toggleDownloadSong(String title) {
+    final key = _normalizeSongKey(title);
+    if (key.isEmpty) return;
+    if (_downloadedSongs.contains(key)) {
+      _downloadedSongs.remove(key);
+    } else {
+      _downloadedSongs.add(key);
+      _addSongKeyToLibraryInternal(key);
+    }
+    notifyListeners();
+  }
+
+  /// Downloads every song in [titles] for offline playback and adds them to Library.
+  /// If all are already downloaded, clears them from offline downloads.
+  void toggleDownloadAllSongs(Iterable<String> titles) {
+    final keys = titles
+        .map(_normalizeSongKey)
+        .where((k) => k.isNotEmpty)
+        .toList();
+    if (keys.isEmpty) return;
+    if (keys.every(_downloadedSongs.contains)) {
+      _downloadedSongs.removeAll(keys);
+    } else {
+      for (final key in keys) {
+        _downloadedSongs.add(key);
+        _addSongKeyToLibraryInternal(key);
+      }
+    }
     notifyListeners();
   }
 
@@ -371,6 +449,7 @@ class DundaStateController extends ChangeNotifier {
       _currentTrackIndex = idx;
     }
     _playbackProgress = 0.0;
+    _isMiniPlayerVisible = true;
     _isPlaying = true;
     notifyListeners();
   }
@@ -403,6 +482,48 @@ class DundaStateController extends ChangeNotifier {
       playlists.remove(playlistId);
     } else {
       playlists.add(playlistId);
+    }
+    notifyListeners();
+  }
+
+  /// Toggles offline download for an album and automatically adds it & its tracks to Library.
+  void toggleDownloadAlbum(
+    String albumId, {
+    Iterable<String> trackTitles = const [],
+  }) {
+    if (_downloadedAlbums.contains(albumId)) {
+      _downloadedAlbums.remove(albumId);
+    } else {
+      _downloadedAlbums.add(albumId);
+      _savedAlbums.add(albumId);
+      for (final title in trackTitles) {
+        final key = _normalizeSongKey(title);
+        if (key.isNotEmpty) {
+          _downloadedSongs.add(key);
+          _addSongKeyToLibraryInternal(key);
+        }
+      }
+    }
+    notifyListeners();
+  }
+
+  /// Toggles offline download for a playlist and automatically adds it & its tracks to Library.
+  void toggleDownloadPlaylist(
+    String playlistId, {
+    Iterable<String> trackTitles = const [],
+  }) {
+    if (_downloadedPlaylists.contains(playlistId)) {
+      _downloadedPlaylists.remove(playlistId);
+    } else {
+      _downloadedPlaylists.add(playlistId);
+      _savedPlaylists.add(playlistId);
+      for (final title in trackTitles) {
+        final key = _normalizeSongKey(title);
+        if (key.isNotEmpty) {
+          _downloadedSongs.add(key);
+          _addSongKeyToLibraryInternal(key);
+        }
+      }
     }
     notifyListeners();
   }
@@ -493,22 +614,52 @@ class DundaStateController extends ChangeNotifier {
   }
 
   // ---------------------------------------------------------------------------
-  // 6. Artist Hub (Follows) & MoMo Direct Tip / Micro-Pass State
+  // 6. Artist Hub (Follows), Profile Account & Subscription State
   // ---------------------------------------------------------------------------
   final Set<String> _followedArtists = {};
-  int _totalArtistBoostKwacha = 85;
   int _totalArtistsSupported = 14;
+  String _userName = 'Chileshe Mwewa';
+  String _userHandle = '@chileshe_beats';
+  String _userEmail = 'chileshe.mwewa@dunda.fm';
+  String _userPhone = '+260 97 412 8890';
+  String _userLocation = 'Lusaka, Zambia';
+  String _userBio = 'Afrobeats & Zed Beats listener since 2024';
   String _activePassName = '7-Day Unlimited Commuter';
   String _activePassExpiry = '3 Days, 14 Hours';
   double _activePassRemainingFraction = 0.58;
 
   bool isArtistFollowed(String artistName) =>
       _followedArtists.contains(artistName);
-  int get totalArtistBoostKwacha => _totalArtistBoostKwacha;
   int get totalArtistsSupported => _totalArtistsSupported;
+  String get userName => _userName;
+  String get userHandle => _userHandle;
+  String get userEmail => _userEmail;
+  String get userPhone => _userPhone;
+  String get userLocation => _userLocation;
+  String get userBio => _userBio;
   String get activePassName => _activePassName;
   String get activePassExpiry => _activePassExpiry;
   double get activePassRemainingFraction => _activePassRemainingFraction;
+
+  void updateUserProfile({
+    required String name,
+    required String handle,
+    required String email,
+    required String phone,
+    required String location,
+    required String bio,
+  }) {
+    if (name.trim().isNotEmpty) _userName = name.trim();
+    if (handle.trim().isNotEmpty) {
+      final h = handle.trim();
+      _userHandle = h.startsWith('@') ? h : '@$h';
+    }
+    if (email.trim().isNotEmpty) _userEmail = email.trim();
+    if (phone.trim().isNotEmpty) _userPhone = phone.trim();
+    if (location.trim().isNotEmpty) _userLocation = location.trim();
+    _userBio = bio.trim();
+    notifyListeners();
+  }
 
   void toggleFollowArtist(String artistName) {
     if (_followedArtists.contains(artistName)) {
@@ -516,11 +667,6 @@ class DundaStateController extends ChangeNotifier {
     } else {
       _followedArtists.add(artistName);
     }
-    notifyListeners();
-  }
-
-  void sendArtistMoMoTip(int kwachaAmount) {
-    _totalArtistBoostKwacha += kwachaAmount;
     notifyListeners();
   }
 
@@ -548,9 +694,13 @@ class DundaStateController extends ChangeNotifier {
     _savedSongKeys = Set<String>.from(_defaultSavedSongKeys);
     _savedAlbumIds = Set<String>.from(_defaultSavedAlbumIds);
     _savedPlaylistIds = Set<String>.from(_defaultSavedPlaylistIds);
+    _downloadedSongKeys = <String>{};
+    _downloadedAlbumIds = <String>{};
+    _downloadedPlaylistIds = <String>{};
     _queuedSongTitles = <String>[];
     _activeReleaseTitle = null;
     _likedSongsVaultCount = 142;
+    _isMiniPlayerVisible = true;
     _isLiteMode = true;
     _playerQualityBadge = 'Best';
     _cellularStreamingQuality = 'balanced';
@@ -559,8 +709,13 @@ class DundaStateController extends ChangeNotifier {
     _isZeroDataOfflineOnly = true;
     _autoCacheOnWifi = true;
     _followedArtists.clear();
-    _totalArtistBoostKwacha = 85;
     _totalArtistsSupported = 14;
+    _userName = 'Chileshe Mwewa';
+    _userHandle = '@chileshe_beats';
+    _userEmail = 'chileshe.mwewa@dunda.fm';
+    _userPhone = '+260 97 412 8890';
+    _userLocation = 'Lusaka, Zambia';
+    _userBio = 'Afrobeats & Zed Beats listener since 2024';
     _activePassName = '7-Day Unlimited Commuter';
     _activePassExpiry = '3 Days, 14 Hours';
     _activePassRemainingFraction = 0.58;

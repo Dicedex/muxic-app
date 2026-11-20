@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../main.dart';
 import '../state/dunda_state_controller.dart';
 import '../widgets/dunda_mini_player.dart';
+import '../widgets/dunda_motion.dart';
 import '../widgets/library_toggle_button.dart';
 
 class DundaExploreScreen extends StatefulWidget {
@@ -502,18 +503,12 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
   Widget _buildFixedTopHeader(double topPadding) {
     return ClipRect(
       child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+        filter: ui.ImageFilter.blur(sigmaX: 20, sigmaY: 20),
         child: Container(
           padding: EdgeInsets.only(top: topPadding),
           decoration: BoxDecoration(
-            color: DundaColors.surfaceContainerLowest.withValues(alpha: 0.80),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.40),
-                blurRadius: 8,
-                offset: const Offset(0, 1),
-              ),
-            ],
+            color: DundaColors.surface.withValues(alpha: 0.88),
+            boxShadow: DundaElevation.cardLow,
           ),
           child: SizedBox(
             height: 64, // h-16
@@ -584,7 +579,7 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
   Widget _buildStickySearchDeck() {
     return ClipRect(
       child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+        filter: ui.ImageFilter.blur(sigmaX: 20, sigmaY: 20),
         child: Container(
           padding: const EdgeInsets.only(
             left: 16, // px-gutter
@@ -593,14 +588,8 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
             bottom: 12, // pb-space-md
           ),
           decoration: BoxDecoration(
-            color: DundaColors.surface.withValues(alpha: 0.95),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.30),
-                blurRadius: 12,
-                offset: const Offset(0, 4),
-              ),
-            ],
+            color: DundaColors.surface.withValues(alpha: 0.92),
+            boxShadow: DundaElevation.cardLow,
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -616,17 +605,11 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
                   borderRadius: BorderRadius.circular(9999),
                   border: _isSearchFocused
                       ? Border.all(
-                          color: DundaColors.primaryContainer,
-                          width: 2,
+                          color: DundaColors.secondary,
+                          width: 1.5,
                         )
                       : null,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.25),
-                      blurRadius: 6,
-                      offset: const Offset(0, 3),
-                    ),
-                  ],
+                  boxShadow: DundaElevation.cardLow,
                 ),
                 child: Row(
                   children: [
@@ -697,6 +680,15 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
                 Expanded(
                   child: Row(
                     children: [
+                      Container(
+                        width: 4,
+                        height: 18,
+                        decoration: BoxDecoration(
+                          color: DundaColors.secondary,
+                          borderRadius: BorderRadius.circular(9999),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
                       Flexible(
                         child: Text(
                           'Top Charts',
@@ -1119,22 +1111,37 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  child: Row(
                     children: [
-                      Text(
-                        'Find by Beatmaker',
-                        style: DundaTypography.headlineMd(
-                          color: DundaColors.onSurface,
-                        ).copyWith(
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -0.4,
+                      Container(
+                        width: 4,
+                        height: 20,
+                        decoration: BoxDecoration(
+                          color: DundaColors.secondary,
+                          borderRadius: BorderRadius.circular(9999),
                         ),
                       ),
-                      Text(
-                        'The minds behind the signature sound',
-                        style: DundaTypography.bodySm(
-                          color: DundaColors.onSurfaceVariant,
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Find by Beatmaker',
+                              style: DundaTypography.headlineMd(
+                                color: DundaColors.onSurface,
+                              ).copyWith(
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: -0.4,
+                              ),
+                            ),
+                            Text(
+                              'The minds behind the signature sound',
+                              style: DundaTypography.bodySm(
+                                color: DundaColors.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],
@@ -1185,13 +1192,32 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'Explore Genres & Vibes',
-                style: DundaTypography.headlineMd(
-                  color: DundaColors.onSurface,
-                ).copyWith(
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: -0.4,
+              Expanded(
+                child: Row(
+                  children: [
+                    Container(
+                      width: 4,
+                      height: 18,
+                      decoration: BoxDecoration(
+                        color: DundaColors.secondary,
+                        borderRadius: BorderRadius.circular(9999),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        'Explore Genres & Vibes',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: DundaTypography.headlineMd(
+                          color: DundaColors.onSurface,
+                        ).copyWith(
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.4,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
               Text(
@@ -1234,16 +1260,16 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
   Widget _buildBottomNavigationBar(double bottomPadding) {
     return ClipRect(
       child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+        filter: ui.ImageFilter.blur(sigmaX: 20, sigmaY: 20),
         child: Container(
           padding: EdgeInsets.only(bottom: bottomPadding),
           decoration: BoxDecoration(
-            color: DundaColors.surfaceContainerLowest.withValues(alpha: 0.90),
+            color: DundaColors.surface.withValues(alpha: 0.92),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.50),
+                color: Colors.black.withValues(alpha: 0.08),
                 blurRadius: 12,
-                offset: const Offset(0, -1),
+                offset: const Offset(0, -2),
               ),
             ],
           ),
@@ -1687,13 +1713,7 @@ class _GenreVibeTileState extends State<_GenreVibeTile> {
                 end: Alignment.bottomRight,
                 colors: t.gradientColors,
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.25),
-                  blurRadius: 6,
-                  offset: const Offset(0, 3),
-                ),
-              ],
+              boxShadow: DundaElevation.cardLow,
             ),
             clipBehavior: Clip.antiAlias,
             child: Stack(

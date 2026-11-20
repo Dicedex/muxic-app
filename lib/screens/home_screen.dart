@@ -7,6 +7,7 @@ import '../state/dunda_state_controller.dart';
 import '../widgets/dunda_mini_player.dart';
 import '../widgets/dunda_motion.dart';
 import 'album_detail_screen.dart';
+import 'creator_catalog_screen.dart';
 import 'radio_station_screen.dart';
 
 class DundaHomeScreen extends StatefulWidget {
@@ -387,13 +388,12 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Dynamic Greeting & Hardware Action Header
-                  _buildGreetingAndFmBannerSection(),
-                  const SizedBox(
-                      height: 24), // space-y-space-xl (1.5rem = 24px)
-
-                  // Section 2: Featured Hero Carousel
+                  // Section 1: Featured Hero Carousel (Radio editorial style)
                   _buildFeaturedHeroCarouselSection(context),
+                  const SizedBox(height: 12),
+
+                  // Section 2: Live FM Radio Interface below sliding banner
+                  _buildGreetingAndFmBannerSection(),
                   const SizedBox(height: 24),
 
                   // Section 3: Podcasts
@@ -418,6 +418,11 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
                     subtitle: 'Heavy rotation & essential cuts',
                     icon: Icons.headphones_rounded,
                     items: _mustListenItems,
+                    onSeeAllTap: () => _openCatalogSeeAll(
+                      title: 'Must Listen',
+                      subtitle: 'Heavy rotation & essential cuts',
+                      items: _mustListenItems,
+                    ),
                   ),
                   const SizedBox(height: 24),
 
@@ -427,6 +432,11 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
                     subtitle: 'Fresh drops this week',
                     icon: Icons.new_releases_rounded,
                     items: _newArrivalItems,
+                    onSeeAllTap: () => _openCatalogSeeAll(
+                      title: 'New Arrivals',
+                      subtitle: 'Fresh drops this week',
+                      items: _newArrivalItems,
+                    ),
                   ),
                   const SizedBox(height: 24),
 
@@ -436,6 +446,11 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
                     subtitle: 'Rising on the charts',
                     icon: Icons.trending_up_rounded,
                     items: _trendingItems,
+                    onSeeAllTap: () => _openCatalogSeeAll(
+                      title: 'Trending',
+                      subtitle: 'Rising on the charts',
+                      items: _trendingItems,
+                    ),
                   ),
                   const SizedBox(height: 24),
 
@@ -500,18 +515,12 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
   Widget _buildFixedTopHeader(double topPadding) {
     return ClipRect(
       child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+        filter: ui.ImageFilter.blur(sigmaX: 20, sigmaY: 20),
         child: Container(
           padding: EdgeInsets.only(top: topPadding),
           decoration: BoxDecoration(
-            color: DundaColors.surfaceContainerLowest.withValues(alpha: 0.80),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.40),
-                blurRadius: 8,
-                offset: const Offset(0, 1),
-              ),
-            ],
+            color: DundaColors.surface.withValues(alpha: 0.88),
+            boxShadow: DundaElevation.cardLow,
           ),
           child: SizedBox(
             height: 64, // h-16
@@ -655,16 +664,14 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
                                       : [activeStation];
                                   _radioAudio.play(activeStation, playlist);
                                   Navigator.of(context).push(
-                                    MaterialPageRoute<void>(
-                                      builder: (_) => DundaRadioStationScreen(
-                                        stationId: activeStation.id,
-                                        stationName: activeStation.name,
-                                        frequency: activeStation.frequency,
-                                        showTitle: activeStation.subtitle,
-                                        imageUrl: activeStation.imageUrl,
-                                        streamUrl: activeStation.streamUrl,
-                                        playlist: playlist,
-                                      ),
+                                    DundaRadioStationScreen.buildRoute(
+                                      stationId: activeStation.id,
+                                      stationName: activeStation.name,
+                                      frequency: activeStation.frequency,
+                                      showTitle: activeStation.subtitle,
+                                      imageUrl: activeStation.imageUrl,
+                                      streamUrl: activeStation.streamUrl,
+                                      playlist: playlist,
                                     ),
                                   );
                                 },
@@ -798,9 +805,11 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
                                 Navigator.of(context).pushNamed('/radio');
                               },
                               child: Container(
+                                height: 36,
+                                constraints:
+                                    const BoxConstraints(minWidth: 108),
                                 padding: const EdgeInsets.symmetric(
-                                  horizontal: 14, // px-3.5
-                                  vertical: 8, // py-2
+                                  horizontal: 14,
                                 ),
                                 decoration: BoxDecoration(
                                   color: DundaColors.secondary,
@@ -813,6 +822,7 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
                                     ),
                                   ],
                                 ),
+                                alignment: Alignment.center,
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
@@ -848,13 +858,12 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
   }
 
   Widget _buildFeaturedHeroCarouselSection(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Single Full-Width Sliding Banner with Multi-Item Row Preview
-        SizedBox(
-          height: 268,
-          child: PageView.builder(
+    return SizedBox(
+      height: 360,
+      width: double.infinity,
+      child: Stack(
+        children: [
+          PageView.builder(
             controller: _heroPageController,
             physics: const PageScrollPhysics(),
             itemCount: _heroBanners.length,
@@ -863,216 +872,189 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
             },
             itemBuilder: (context, index) {
               final banner = _heroBanners[index];
-              return Padding(
-                padding: const EdgeInsets.only(
-                  left: 16,
-                  right: 16,
-                  bottom: 8,
-                ),
-                child: PressableScaleButton(
-                  pressedScale: 0.985,
-                  onTap: () => Navigator.of(context).pushNamed(banner.route),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: DundaColors.onSurface,
-                      borderRadius: BorderRadius.circular(18),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.16),
-                          blurRadius: 16,
-                          offset: const Offset(0, 6),
-                        ),
-                      ],
-                    ),
-                    clipBehavior: Clip.antiAlias,
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        Image.network(
-                          banner.imageUrl,
+              final ctaLabel =
+                  banner.route == '/player' ? 'LISTEN NOW' : 'EXPLORE';
+              final secondaryLabel =
+                  banner.items.isNotEmpty ? banner.items.first : 'VIEW';
+
+              return GestureDetector(
+                onTap: () => Navigator.of(context).pushNamed(banner.route),
+                child: SizedBox(
+                  height: 360,
+                  width: double.infinity,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      // Desaturated atmospheric artwork matching Radio hero stage
+                      ColorFiltered(
+                        colorFilter: const ColorFilter.matrix([
+                          0.2126, 0.7152, 0.0722, 0, 0, //
+                          0.2126, 0.7152, 0.0722, 0, 0,
+                          0.2126, 0.7152, 0.0722, 0, 0,
+                          0, 0, 0, 0.65, 0,
+                        ]),
+                        child: DundaNetworkImage(
+                          url: banner.imageUrl,
                           fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => Container(
-                            color: DundaColors.onSurface,
+                        ),
+                      ),
+                      // Seamless top-to-bottom fade into surface
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              DundaColors.surface.withValues(alpha: 0.15),
+                              DundaColors.surface.withValues(alpha: 0.85),
+                              DundaColors.surface,
+                            ],
+                            stops: const [0.0, 0.70, 1.0],
                           ),
                         ),
-                        DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.bottomCenter,
-                              end: Alignment.topCenter,
-                              colors: [
-                                Colors.black.withValues(alpha: 0.90),
-                                Colors.black.withValues(alpha: 0.50),
-                                Colors.black.withValues(alpha: 0.20),
-                              ],
-                              stops: const [0.0, 0.62, 1.0],
-                            ),
-                          ),
-                        ),
-                        // Top Badge
-                        Positioned(
-                          top: 12,
-                          left: 12,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: DundaColors.primary,
-                              borderRadius: BorderRadius.circular(9999),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
+                      ),
+                      // Foreground editorial typography & pill actions
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
                               children: [
-                                Icon(
-                                  banner.badgeIcon,
-                                  size: 12,
-                                  color: DundaColors.onPrimary,
-                                ),
-                                const SizedBox(width: 4),
-                                Text(
-                                  banner.badgeText,
-                                  style: DundaTypography.labelSm(
-                                    color: DundaColors.onPrimary,
-                                    fontWeight: FontWeight.w700,
+                                Container(
+                                  width: 8,
+                                  height: 8,
+                                  decoration: const BoxDecoration(
+                                    color: DundaColors.primary,
+                                    shape: BoxShape.circle,
                                   ),
                                 ),
-                              ],
-                            ),
-                          ),
-                        ),
-
-                        // Bottom Content: Headline, Subtitle & Multi-Item Row
-                        Positioned(
-                          left: 14,
-                          right: 14,
-                          bottom: 12,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Row(
-                                crossAxisAlignment: CrossAxisAlignment.end,
-                                children: [
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Text(
-                                          banner.title,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: DundaTypography.headlineLg(
-                                            color: Colors.white,
-                                          ).copyWith(
-                                              fontWeight: FontWeight.w700),
-                                        ),
-                                        const SizedBox(height: 2),
-                                        Text(
-                                          banner.subtitle,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: DundaTypography.bodySm(
-                                            color: Colors.white
-                                                .withValues(alpha: 0.84),
-                                          ),
-                                        ),
-                                      ],
+                                const SizedBox(width: 8),
+                                Flexible(
+                                  child: Text(
+                                    banner.badgeText,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: DundaTypography.labelSm(
+                                      color: DundaColors.onSurfaceVariant,
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: 2.0,
                                     ),
                                   ),
-                                  const SizedBox(width: 10),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 10),
+                            Text(
+                              banner.title,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: DundaTypography.displayLgMobile(
+                                color: DundaColors.onSurface,
+                              ).copyWith(
+                                fontSize: 34,
+                                fontWeight: FontWeight.w800,
+                                height: 1.04,
+                                letterSpacing: -0.8,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Wrap(
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              spacing: 10,
+                              runSpacing: 4,
+                              children: [
+                                Text(
+                                  banner.subtitle,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: DundaTypography.bodyMd(
+                                    color: DundaColors.onSurfaceVariant,
+                                  ).copyWith(fontWeight: FontWeight.w600),
+                                ),
+                                if (banner.items.length > 1) ...[
                                   Container(
-                                    width: 38,
-                                    height: 38,
+                                    width: 4,
+                                    height: 4,
                                     decoration: const BoxDecoration(
-                                      color: DundaColors.primary,
+                                      color: DundaColors.outlineVariant,
                                       shape: BoxShape.circle,
                                     ),
-                                    child: const Icon(
-                                      Icons.play_arrow_rounded,
-                                      color: DundaColors.onPrimary,
-                                      size: 22,
-                                    ),
+                                  ),
+                                  Text(
+                                    banner.items[1],
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: DundaTypography.bodyMd(
+                                      color: DundaColors.onSurfaceVariant,
+                                    ).copyWith(fontWeight: FontWeight.w500),
                                   ),
                                 ],
+                              ],
+                            ),
+                            const SizedBox(height: 20),
+                            DundaHeroBannerActionRow(
+                              primary: DundaBannerButton(
+                                label: ctaLabel,
+                                icon: banner.route == '/player'
+                                    ? Icons.play_arrow_rounded
+                                    : banner.badgeIcon,
+                                isPrimary: true,
+                                onTap: () => Navigator.of(context)
+                                    .pushNamed(banner.route),
                               ),
-                              const SizedBox(height: 10),
-                              // Multi-item row inside the slide for fast readability
-                              Row(
-                                children: [
-                                  for (int j = 0;
-                                      j < banner.items.length;
-                                      j++) ...[
-                                    if (j > 0) const SizedBox(width: 6),
-                                    Expanded(
-                                      child: Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 8,
-                                          vertical: 5,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: Colors.white
-                                              .withValues(alpha: 0.14),
-                                          borderRadius:
-                                              BorderRadius.circular(8),
-                                        ),
-                                        child: Text(
-                                          banner.items[j],
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: DundaTypography.labelSm(
-                                            color: Colors.white,
-                                            fontWeight: FontWeight.w600,
-                                          ).copyWith(fontSize: 10),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ],
+                              secondary: DundaBannerButton(
+                                label: secondaryLabel.toUpperCase(),
+                                onTap: () => Navigator.of(context)
+                                    .pushNamed(banner.route),
                               ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
               );
             },
           ),
-        ),
-        const SizedBox(height: 4),
-        // Tappable Slide Indicators (visitors can tap dots to jump directly)
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            for (int i = 0; i < _heroBanners.length; i++)
-              GestureDetector(
-                onTap: () => _jumpToHeroSlide(i),
-                behavior: HitTestBehavior.opaque,
-                child: Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 220),
-                    width: _heroBannerIndex == i ? 20 : 7,
-                    height: 7,
-                    decoration: BoxDecoration(
-                      color: _heroBannerIndex == i
-                          ? DundaColors.onSurface
-                          : DundaColors.onSurfaceVariant
-                              .withValues(alpha: 0.35),
-                      borderRadius: BorderRadius.circular(9999),
+          // Bottom-right pill slide indicators matching Radio carousel
+          if (_heroBanners.length > 1)
+            Positioned(
+              right: 20,
+              bottom: 14,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: List.generate(_heroBanners.length, (i) {
+                  final active = i == (_heroBannerIndex % _heroBanners.length);
+                  return GestureDetector(
+                    onTap: () => _jumpToHeroSlide(i),
+                    behavior: HitTestBehavior.opaque,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 2.5,
+                        vertical: 4,
+                      ),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 250),
+                        width: active ? 16 : 6,
+                        height: 6,
+                        decoration: BoxDecoration(
+                          color: active
+                              ? DundaColors.primary
+                              : DundaColors.onSurfaceVariant
+                                  .withValues(alpha: 0.4),
+                          borderRadius: BorderRadius.circular(9999),
+                        ),
+                      ),
                     ),
-                  ),
-                ),
+                  );
+                }),
               ),
-          ],
-        ),
-      ],
+            ),
+        ],
+      ),
     );
   }
 
@@ -1089,12 +1071,15 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
               Expanded(
                 child: Row(
                   children: [
-                    const Icon(
-                      Icons.history_rounded,
-                      size: 20,
-                      color: DundaColors.secondary,
+                    Container(
+                      width: 4,
+                      height: 18,
+                      decoration: BoxDecoration(
+                        color: DundaColors.secondary,
+                        borderRadius: BorderRadius.circular(9999),
+                      ),
                     ),
-                    const SizedBox(width: 4), // gap-space-xs
+                    const SizedBox(width: 8),
                     Flexible(
                       child: Text(
                         'Jump Back In',
@@ -1211,6 +1196,39 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
       );
   }
 
+  void _openCatalogSeeAll({
+    required String title,
+    required String subtitle,
+    required List<_MusicCategoryItem> items,
+  }) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => DundaCreatorCatalogScreen(
+          title: title,
+          subtitle: subtitle,
+          entries: [
+            for (final item in items)
+              DundaCatalogEntry(
+                title: item.title,
+                subtitle: item.subtitle,
+                imageUrl: item.imageUrl,
+                category: 'Songs',
+              ),
+          ],
+          creators: [
+            for (final c in _creators)
+              DundaCreatorCatalogEntry(
+                name: c.name,
+                role: c.badgeText,
+                creditsLabel: 'Featured Creator',
+                imageUrl: c.imageUrl,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildMusicShelfSection({
     required String title,
     required String subtitle,
@@ -1230,8 +1248,15 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
               Expanded(
                 child: Row(
                   children: [
-                    Icon(icon, size: 20, color: DundaColors.secondary),
-                    const SizedBox(width: 6),
+                    Container(
+                      width: 4,
+                      height: 20,
+                      decoration: BoxDecoration(
+                        color: DundaColors.secondary,
+                        borderRadius: BorderRadius.circular(9999),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1690,12 +1715,15 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
               Expanded(
                 child: Row(
                   children: [
-                    const Icon(
-                      Icons.equalizer_rounded,
-                      size: 20,
-                      color: DundaColors.secondary,
+                    Container(
+                      width: 4,
+                      height: 18,
+                      decoration: BoxDecoration(
+                        color: DundaColors.secondary,
+                        borderRadius: BorderRadius.circular(9999),
+                      ),
                     ),
-                    const SizedBox(width: 4), // gap-space-xs
+                    const SizedBox(width: 8),
                     Flexible(
                       child: Text(
                         'Producers & Beatmakers',
@@ -1711,7 +1739,34 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
               ),
               const SizedBox(width: 8),
               GestureDetector(
-                onTap: () {},
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => DundaCreatorCatalogScreen(
+                        title: 'Producers & Beatmakers',
+                        subtitle: 'Verified creators & studio producers',
+                        entries: [
+                          for (final item in _mustListenItems)
+                            DundaCatalogEntry(
+                              title: item.title,
+                              subtitle: item.subtitle,
+                              imageUrl: item.imageUrl,
+                              category: 'Productions',
+                            ),
+                        ],
+                        creators: [
+                          for (final c in _creators)
+                            DundaCreatorCatalogEntry(
+                              name: c.name,
+                              role: c.badgeText,
+                              creditsLabel: 'Verified Creator',
+                              imageUrl: c.imageUrl,
+                            ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
                 child: Text(
                   'SEE ALL',
                   style: DundaTypography.labelSm(
@@ -1867,16 +1922,16 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
   Widget _buildBottomNavigationBar(double bottomPadding) {
     return ClipRect(
       child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+        filter: ui.ImageFilter.blur(sigmaX: 20, sigmaY: 20),
         child: Container(
           padding: EdgeInsets.only(bottom: bottomPadding),
           decoration: BoxDecoration(
-            color: DundaColors.surfaceContainerLowest.withValues(alpha: 0.90),
+            color: DundaColors.surface.withValues(alpha: 0.92),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.50),
+                color: Colors.black.withValues(alpha: 0.08),
                 blurRadius: 12,
-                offset: const Offset(0, -1),
+                offset: const Offset(0, -2),
               ),
             ],
           ),

@@ -8,6 +8,7 @@ import 'screens/commute_step2_screen.dart';
 import 'screens/explore_screen.dart';
 import 'screens/forgot_password_screen.dart';
 import 'screens/home_screen.dart';
+import 'screens/legal_screens.dart';
 import 'screens/library_albums_screen.dart';
 import 'screens/library_artists_screen.dart';
 import 'screens/library_playlists_screen.dart';
@@ -250,6 +251,8 @@ class DundaApp extends StatelessWidget {
         '/artist': (context) => const DundaArtistProfileScreen(),
         '/settings': (context) => const DundaSettingsScreen(),
         '/privacy-policy': (context) => const DundaPrivacyPolicyScreen(),
+        '/terms-of-service': (context) => const DundaTermsOfServiceScreen(),
+        '/music-rights': (context) => const DundaMusicRightsScreen(),
         '/forgot-password': (context) => const DundaForgotPasswordScreen(),
         '/login': (context) => const DundaLoginScreen(),
         '/signup': (context) => const DundaSignupScreen(),

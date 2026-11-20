@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../main.dart';
 import '../state/dunda_state_controller.dart';
 import '../widgets/dunda_mini_player.dart';
+import '../widgets/dunda_motion.dart';
 
 /// Dunda — Spotify & Apple Music inspired Library Screen
 class DundaLibraryScreen extends StatefulWidget {
@@ -137,18 +138,12 @@ class _DundaLibraryScreenState extends State<DundaLibraryScreen> {
   Widget _buildSpotifyStickyHeader(double topPadding) {
     return ClipRect(
       child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+        filter: ui.ImageFilter.blur(sigmaX: 20, sigmaY: 20),
         child: Container(
           padding: EdgeInsets.only(top: topPadding),
           decoration: BoxDecoration(
-            color: DundaColors.surfaceContainerLowest.withValues(alpha: 0.92),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.05),
-                blurRadius: 10,
-                offset: const Offset(0, 2),
-              ),
-            ],
+            color: DundaColors.surface.withValues(alpha: 0.88),
+            boxShadow: DundaElevation.cardLow,
           ),
           child: SizedBox(
             height: 58,

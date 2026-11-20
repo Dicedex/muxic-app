@@ -96,3 +96,66 @@ class AddToLibraryIcon extends StatelessWidget {
     );
   }
 }
+
+/// Bare offline download toggle icon used across Songs, Albums, Playlists, and Player screens.
+/// Shows an outline download icon before downloading and a checkmark download badge once saved offline.
+class DownloadOfflineIcon extends StatelessWidget {
+  final bool isDownloaded;
+  final VoidCallback onToggle;
+  final double size;
+  final double buttonSize;
+  final Color color;
+
+  const DownloadOfflineIcon({
+    super.key,
+    required this.isDownloaded,
+    required this.onToggle,
+    this.size = 20,
+    this.buttonSize = 32,
+    this.color = DundaColors.onSurfaceVariant,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: isDownloaded ? 'Downloaded offline' : 'Download offline',
+      child: Tooltip(
+        message: isDownloaded
+            ? 'Downloaded offline (tap to remove)'
+            : 'Download for offline listening',
+        child: PressableScaleButton(
+          pressedScale: 0.88,
+          onTap: onToggle,
+          child: SizedBox(
+            width: buttonSize,
+            height: buttonSize,
+            child: Center(
+              child: Icon(
+                isDownloaded
+                    ? Icons.download_done_rounded
+                    : Icons.download_for_offline_outlined,
+                size: size,
+                color: isDownloaded ? DundaColors.secondary : color,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Consistent floating confirmation SnackBar for download & library actions.
+void showDundaToast(BuildContext context, String message) {
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  messenger
+    ?..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        content: Text(message),
+        behavior: SnackBarBehavior.floating,
+        duration: const Duration(seconds: 2),
+      ),
+    );
+}

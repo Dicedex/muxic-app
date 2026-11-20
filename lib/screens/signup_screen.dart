@@ -75,7 +75,7 @@ class _DundaSignupScreenState extends State<DundaSignupScreen> {
 
     _termsRecognizer = TapGestureRecognizer()
       ..onTap = () {
-        Navigator.of(context).pushNamed('/settings');
+        Navigator.of(context).pushNamed('/terms-of-service');
       };
     _privacyRecognizer = TapGestureRecognizer()
       ..onTap = () {

@@ -1,32 +1,33 @@
 import 'package:flutter/material.dart';
 import '../main.dart';
 
-/// Standardized elevation and ambient glow shadow presets for Dunda's dark UI.
+/// Standardized elevation and ambient glow shadow presets matching Dunda's
+/// clean, light frosted-glass UI (as seen in Radio).
 class DundaElevation {
   static List<BoxShadow> cardLow = [
     BoxShadow(
-      color: Colors.black.withValues(alpha: 0.22),
-      blurRadius: 8,
-      offset: const Offset(0, 3),
+      color: Colors.black.withValues(alpha: 0.06),
+      blurRadius: 12,
+      offset: const Offset(0, 4),
     ),
   ];
 
   static List<BoxShadow> cardHigh = [
     BoxShadow(
-      color: Colors.black.withValues(alpha: 0.36),
-      blurRadius: 18,
+      color: Colors.black.withValues(alpha: 0.10),
+      blurRadius: 20,
       offset: const Offset(0, 6),
     ),
   ];
 
   static List<BoxShadow> floatingPlayer = [
     BoxShadow(
-      color: Colors.black.withValues(alpha: 0.60),
-      blurRadius: 24,
+      color: Colors.black.withValues(alpha: 0.12),
+      blurRadius: 22,
       offset: const Offset(0, 8),
     ),
     BoxShadow(
-      color: DundaColors.primaryContainer.withValues(alpha: 0.08),
+      color: DundaColors.secondary.withValues(alpha: 0.08),
       blurRadius: 16,
       offset: const Offset(0, 2),
     ),
@@ -448,4 +449,106 @@ ThemeData buildDundaDarkTheme({Color? scaffoldBackgroundColor}) {
       },
     ),
   );
+}
+
+/// Uniform two-button action bar used across hero banners (Home, Radio, Podcasts)
+/// so both primary and secondary banner buttons always share identical dimensions.
+class DundaHeroBannerActionRow extends StatelessWidget {
+  final Widget primary;
+  final Widget secondary;
+
+  const DundaHeroBannerActionRow({
+    super.key,
+    required this.primary,
+    required this.secondary,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 340),
+      child: Row(
+        children: [
+          Expanded(child: primary),
+          const SizedBox(width: 12),
+          Expanded(child: secondary),
+        ],
+      ),
+    );
+  }
+}
+
+/// Standardized hero banner pill button (`height: 44`, full width of slot).
+class DundaBannerButton extends StatelessWidget {
+  final String label;
+  final IconData? icon;
+  final VoidCallback onTap;
+  final bool isPrimary;
+  final bool isActive;
+
+  const DundaBannerButton({
+    super.key,
+    required this.label,
+    required this.onTap,
+    this.icon,
+    this.isPrimary = false,
+    this.isActive = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final fgColor = isPrimary
+        ? DundaColors.onPrimary
+        : (isActive ? DundaColors.primary : DundaColors.onSurface);
+
+    return PressableScaleButton(
+      pressedScale: 0.95,
+      onTap: onTap,
+      child: Container(
+        height: 44,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        decoration: isPrimary
+            ? BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [
+                    DundaColors.primary,
+                    DundaColors.primaryFixedDim,
+                  ],
+                ),
+                borderRadius: BorderRadius.circular(9999),
+                boxShadow: DundaElevation.emeraldGlow(alpha: 0.25, blur: 18),
+              )
+            : BoxDecoration(
+                color: isActive
+                    ? DundaColors.primary.withValues(alpha: 0.14)
+                    : DundaColors.surfaceContainerHigh,
+                borderRadius: BorderRadius.circular(9999),
+                boxShadow: DundaElevation.cardLow,
+              ),
+        alignment: Alignment.center,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.max,
+          children: [
+            if (icon != null) ...[
+              Icon(icon, size: 18, color: fgColor),
+              const SizedBox(width: 6),
+            ],
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: DundaTypography.labelMd(
+                  color: fgColor,
+                  fontWeight: isPrimary ? FontWeight.w800 : FontWeight.w700,
+                ).copyWith(letterSpacing: isPrimary ? 0.8 : 0.6),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }

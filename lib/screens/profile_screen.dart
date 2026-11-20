@@ -1113,7 +1113,8 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
                 icon: Icons.description_outlined,
                 title: 'Terms of Service',
                 subtitle: 'Updated March 2025 • Rules for using Dunda',
-                onTap: () => _showSnack('Terms of Service v2025.03'),
+                onTap: () =>
+                    Navigator.of(context).pushNamed('/terms-of-service'),
               ),
               _buildInsetDivider(),
               _buildActionRow(
@@ -1129,7 +1130,7 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
                 title: 'Music Rights & Artist Pay',
                 subtitle: 'Royalties, licensing & creator payouts',
                 onTap: () =>
-                    _showSnack('Direct artist payout transparency active'),
+                    Navigator.of(context).pushNamed('/music-rights'),
               ),
               _buildInsetDivider(),
               _buildActionRow(

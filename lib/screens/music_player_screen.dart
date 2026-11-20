@@ -388,6 +388,21 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen>
             ),
           ),
           const SizedBox(width: 8),
+          DownloadOfflineIcon(
+            size: 22,
+            buttonSize: 38,
+            color: DundaColors.onSurface,
+            isDownloaded: _appState.isSongDownloaded(track.title),
+            onToggle: () {
+              final wasDownloaded = _appState.isSongDownloaded(track.title);
+              _appState.toggleDownloadSong(track.title);
+              _showSnack(
+                wasDownloaded
+                    ? 'Removed "${track.title}" from downloads'
+                    : 'Downloaded "${track.title}" & added to Library',
+              );
+            },
+          ),
           LibraryToggleButton(
             isInLibrary: _appState.isCurrentTrackLiked,
             onToggle: () {

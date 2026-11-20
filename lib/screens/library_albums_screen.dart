@@ -361,6 +361,47 @@ class _DundaLibraryAlbumsScreenState extends State<DundaLibraryAlbumsScreen> {
                               ),
                             ),
                             Positioned(
+                              top: 8,
+                              right: 8,
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  color: DundaColors.surface
+                                      .withValues(alpha: 0.92),
+                                  shape: BoxShape.circle,
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color:
+                                          Colors.black.withValues(alpha: 0.14),
+                                      blurRadius: 6,
+                                      offset: const Offset(0, 2),
+                                    ),
+                                  ],
+                                ),
+                                child: DownloadOfflineIcon(
+                                  size: 18,
+                                  buttonSize: 30,
+                                  color: DundaColors.onSurface,
+                                  isDownloaded:
+                                      _appState.isAlbumDownloaded(album.id),
+                                  onToggle: () {
+                                    final wasDownloaded =
+                                        _appState.isAlbumDownloaded(album.id);
+                                    _appState.toggleDownloadAlbum(
+                                      album.id,
+                                      trackTitles:
+                                          album.tracks.map((t) => t.title),
+                                    );
+                                    showDundaToast(
+                                      context,
+                                      wasDownloaded
+                                          ? 'Removed "${album.title}" from downloads'
+                                          : 'Downloaded "${album.title}" & added to Library',
+                                    );
+                                  },
+                                ),
+                              ),
+                            ),
+                            Positioned(
                               right: 8,
                               bottom: 8,
                               child: Tooltip(
@@ -503,6 +544,24 @@ class _DundaLibraryAlbumsScreenState extends State<DundaLibraryAlbumsScreen> {
               ),
             ),
             const SizedBox(width: 4),
+            DownloadOfflineIcon(
+              size: 19,
+              buttonSize: 30,
+              isDownloaded: _appState.isAlbumDownloaded(album.id),
+              onToggle: () {
+                final wasDownloaded = _appState.isAlbumDownloaded(album.id);
+                _appState.toggleDownloadAlbum(
+                  album.id,
+                  trackTitles: album.tracks.map((t) => t.title),
+                );
+                showDundaToast(
+                  context,
+                  wasDownloaded
+                      ? 'Removed "${album.title}" from downloads'
+                      : 'Downloaded "${album.title}" & added to Library',
+                );
+              },
+            ),
             AddToLibraryIcon(
               isInLibrary: _appState.isAlbumInLibrary(album.id),
               onAdd: () => _appState.addAlbumToLibrary(album.id),

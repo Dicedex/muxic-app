@@ -128,7 +128,7 @@ Widget previewHomeScreen() => const DundaDeviceFramePreview(
       child: DundaHomeScreen(),
     );
 
-/// 4. Music Player (Track & Lyrics & MoMo Tip) Screen Preview
+/// 4. Music Player (Track & Lyrics) Screen Preview
 Widget previewMusicPlayerScreen() => const DundaDeviceFramePreview(
       title: '4. Music Player (Aweah VIP)',
       child: DundaMusicPlayerScreen(),

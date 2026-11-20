@@ -694,26 +694,44 @@ class _DundaAlbumDetailScreenState extends State<DundaAlbumDetailScreen> {
                           ),
                         ),
                       ),
-                      LibraryToggleButton(
-                        isInLibrary: _appState.isAlbumInLibrary(album.id),
-                        onToggle: () {
-                          final wasInLibrary =
-                              _appState.isAlbumInLibrary(album.id);
-                          _appState.toggleAlbumInLibrary(album.id);
-                          ScaffoldMessenger.of(context)
-                            ..hideCurrentSnackBar()
-                            ..showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  wasInLibrary
-                                      ? 'Removed "${album.title}" from Library'
-                                      : 'Added "${album.title}" to Library',
-                                ),
-                                behavior: SnackBarBehavior.floating,
-                                duration: const Duration(seconds: 2),
-                              ),
-                            );
-                        },
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          DownloadOfflineIcon(
+                            size: 22,
+                            buttonSize: 40,
+                            color: DundaColors.onSurface,
+                            isDownloaded: _appState.isAlbumDownloaded(album.id),
+                            onToggle: () {
+                              final wasDownloaded =
+                                  _appState.isAlbumDownloaded(album.id);
+                              _appState.toggleDownloadAlbum(
+                                album.id,
+                                trackTitles: album.tracks.map((t) => t.title),
+                              );
+                              showDundaToast(
+                                context,
+                                wasDownloaded
+                                    ? 'Removed "${album.title}" from downloads'
+                                    : 'Downloaded "${album.title}" & added to Library',
+                              );
+                            },
+                          ),
+                          LibraryToggleButton(
+                            isInLibrary: _appState.isAlbumInLibrary(album.id),
+                            onToggle: () {
+                              final wasInLibrary =
+                                  _appState.isAlbumInLibrary(album.id);
+                              _appState.toggleAlbumInLibrary(album.id);
+                              showDundaToast(
+                                context,
+                                wasInLibrary
+                                    ? 'Removed "${album.title}" from Library'
+                                    : 'Added "${album.title}" to Library',
+                              );
+                            },
+                          ),
+                        ],
                       ),
                     ],
                   ),
@@ -1030,20 +1048,28 @@ class _DundaAlbumDetailScreenState extends State<DundaAlbumDetailScreen> {
                 ],
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 4),
+            DownloadOfflineIcon(
+              size: 18,
+              buttonSize: 28,
+              isDownloaded: _appState.isSongDownloaded(track.title),
+              onToggle: () {
+                final wasDownloaded = _appState.isSongDownloaded(track.title);
+                _appState.toggleDownloadSong(track.title);
+                showDundaToast(
+                  context,
+                  wasDownloaded
+                      ? 'Removed "${track.title}" from downloads'
+                      : 'Downloaded "${track.title}" & added to Library',
+                );
+              },
+            ),
             AddToLibraryIcon(
+              size: 18,
               isInLibrary: _appState.isSongInLibrary(track.title),
               onAdd: () {
                 _appState.addSongToLibrary(track.title);
-                ScaffoldMessenger.of(context)
-                  ..hideCurrentSnackBar()
-                  ..showSnackBar(
-                    SnackBar(
-                      content: Text('Added "${track.title}" to Songs'),
-                      behavior: SnackBarBehavior.floating,
-                      duration: const Duration(seconds: 2),
-                    ),
-                  );
+                showDundaToast(context, 'Added "${track.title}" to Songs');
               },
             ),
             Text(

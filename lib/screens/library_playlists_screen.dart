@@ -507,6 +507,25 @@ class _DundaLibraryPlaylistsScreenState
               ),
             ),
             const SizedBox(width: 4),
+            DownloadOfflineIcon(
+              size: 19,
+              buttonSize: 30,
+              isDownloaded: _appState.isPlaylistDownloaded(playlist.id),
+              onToggle: () {
+                final wasDownloaded =
+                    _appState.isPlaylistDownloaded(playlist.id);
+                _appState.toggleDownloadPlaylist(
+                  playlist.id,
+                  trackTitles: playlist.tracks.map((t) => t.title),
+                );
+                showDundaToast(
+                  context,
+                  wasDownloaded
+                      ? 'Removed "${playlist.title}" from downloads'
+                      : 'Downloaded "${playlist.title}" & added to Library',
+                );
+              },
+            ),
             AddToLibraryIcon(
               isInLibrary: _appState.isPlaylistInLibrary(playlist.id),
               onAdd: () => _appState.addPlaylistToLibrary(playlist.id),

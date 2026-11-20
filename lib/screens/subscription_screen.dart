@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../main.dart';
 import '../state/dunda_state_controller.dart';
 import '../widgets/dunda_mini_player.dart';
+import '../widgets/payment_checkout_sheet.dart';
 
 class _SubscriptionPlanOption {
   final String id;
@@ -125,12 +126,20 @@ class _DundaSubscriptionScreenState extends State<DundaSubscriptionScreen> {
       (p) => p.name == _selectedPlanName,
       orElse: () => _planOptions[1],
     );
-    _appState.activateOrExtendPass(
-      passName: chosen.name,
-      expiryLabel: chosen.expiryLabel,
-      remainingFraction: 1.0,
+    showDundaPaymentCheckout(
+      context,
+      itemTitle: chosen.name,
+      itemSubtitle: chosen.periodLabel,
+      priceLabel: chosen.priceLabel,
+      initialMethod: _selectedPaymentMethod,
+      onConfirmed: () {
+        _appState.activateOrExtendPass(
+          passName: chosen.name,
+          expiryLabel: chosen.expiryLabel,
+          remainingFraction: 1.0,
+        );
+      },
     );
-    _showSnack('Activated "${chosen.name}" via $_selectedPaymentMethod');
   }
 
   @override
