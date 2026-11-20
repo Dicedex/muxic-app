@@ -28,6 +28,7 @@ import 'package:muxic_app/screens/verify_otp_screen.dart';
 import 'package:muxic_app/screens/vibe_step3_screen.dart';
 import 'package:muxic_app/services/radio_api_service.dart';
 import 'package:muxic_app/state/dunda_state_controller.dart';
+import 'package:muxic_app/widgets/library_toggle_button.dart';
 
 void main() {
   setUp(() {
@@ -831,14 +832,46 @@ void main() {
     expect(find.text('Olios Records / Kalandanya Music'), findsOneWidget);
 
     // Header library toggle: starts in library (check) -> tap removes (+) -> tap re-adds (check)
-    expect(find.byIcon(Icons.check_rounded), findsOneWidget);
-    expect(find.byIcon(Icons.add_rounded), findsNothing);
-    await tester.tap(find.byIcon(Icons.check_rounded));
+    final headerToggle = find.byType(LibraryToggleButton);
+    expect(
+      find.descendant(of: headerToggle, matching: find.byIcon(Icons.check_rounded)),
+      findsOneWidget,
+    );
+    await tester.tap(headerToggle);
     await tester.pumpAndSettle();
-    expect(find.byIcon(Icons.add_rounded), findsOneWidget);
-    await tester.tap(find.byIcon(Icons.add_rounded));
+    expect(
+      find.descendant(of: headerToggle, matching: find.byIcon(Icons.add_rounded)),
+      findsOneWidget,
+    );
+    await tester.tap(headerToggle);
     await tester.pumpAndSettle();
-    expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+    expect(
+      find.descendant(of: headerToggle, matching: find.byIcon(Icons.check_rounded)),
+      findsOneWidget,
+    );
+
+    // Songs not yet in library show a '+' icon that disappears once added
+    final addSongIconsBefore =
+        tester.widgetList(find.descendant(
+          of: find.byType(AddToLibraryIcon),
+          matching: find.byIcon(Icons.add_rounded),
+        )).length;
+    expect(addSongIconsBefore, greaterThan(0));
+    await tester.tap(
+      find
+          .descendant(
+            of: find.byType(AddToLibraryIcon),
+            matching: find.byIcon(Icons.add_rounded),
+          )
+          .first,
+    );
+    await tester.pumpAndSettle();
+    final addSongIconsAfter =
+        tester.widgetList(find.descendant(
+          of: find.byType(AddToLibraryIcon),
+          matching: find.byIcon(Icons.add_rounded),
+        )).length;
+    expect(addSongIconsAfter, addSongIconsBefore - 1);
   });
 
   testWidgets(
@@ -846,6 +879,30 @@ void main() {
       (WidgetTester tester) async {
     await tester.pumpWidget(
       const MaterialApp(home: DundaLibraryPlaylistsScreen()),
+    );
+
+    // Playlist not yet in library (Drive Time Mix) shows '+' which disappears once added
+    final playlistAddIconsBefore =
+        tester.widgetList(find.descendant(
+          of: find.byType(AddToLibraryIcon),
+          matching: find.byIcon(Icons.add_rounded),
+        )).length;
+    expect(playlistAddIconsBefore, 1);
+    await tester.tap(
+      find
+          .descendant(
+            of: find.byType(AddToLibraryIcon),
+            matching: find.byIcon(Icons.add_rounded),
+          )
+          .first,
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: find.byType(AddToLibraryIcon),
+        matching: find.byIcon(Icons.add_rounded),
+      ),
+      findsNothing,
     );
 
     expect(find.text('By Dunda Editorial • 6 tracks'), findsOneWidget);
@@ -862,12 +919,22 @@ void main() {
     expect(find.text('Official Editorial Playlist'), findsOneWidget);
 
     // Header library toggle on Playlist Detail
-    expect(find.byIcon(Icons.check_rounded), findsOneWidget);
-    await tester.tap(find.byIcon(Icons.check_rounded));
+    final headerToggle = find.byType(LibraryToggleButton);
+    expect(
+      find.descendant(of: headerToggle, matching: find.byIcon(Icons.check_rounded)),
+      findsOneWidget,
+    );
+    await tester.tap(headerToggle);
     await tester.pumpAndSettle();
-    expect(find.byIcon(Icons.add_rounded), findsOneWidget);
-    await tester.tap(find.byIcon(Icons.add_rounded));
+    expect(
+      find.descendant(of: headerToggle, matching: find.byIcon(Icons.add_rounded)),
+      findsOneWidget,
+    );
+    await tester.tap(headerToggle);
     await tester.pumpAndSettle();
-    expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+    expect(
+      find.descendant(of: headerToggle, matching: find.byIcon(Icons.check_rounded)),
+      findsOneWidget,
+    );
   });
 }

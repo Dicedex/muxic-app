@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../main.dart';
 import '../state/dunda_state_controller.dart';
 import '../widgets/dunda_mini_player.dart';
+import '../widgets/library_toggle_button.dart';
 
 class DundaExploreScreen extends StatefulWidget {
   const DundaExploreScreen({super.key});
@@ -1109,6 +1110,10 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
                 ),
               ],
             ),
+          ),
+          AddToLibraryIcon(
+            isInLibrary: _appState.isSongInLibrary(track.title),
+            onAdd: () => _appState.addSongToLibrary(track.title),
           ),
           deltaWidget,
         ],

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../main.dart';
 import '../state/dunda_state_controller.dart';
 import '../widgets/dunda_mini_player.dart';
+import '../widgets/library_toggle_button.dart';
 
 /// Screen 8: Dunda — Artist Hub & Producer Profile (Yo Maps)
 /// Exact 1:1 conversion of the shared HTML/Tailwind/JS mobile_stack code.
@@ -1771,6 +1772,12 @@ class _ArtistTrackRowItemState extends State<_ArtistTrackRowItem> {
                       color: DundaColors.primary,
                     ),
                   const SizedBox(width: 4), // gap-space-xs
+                  AddToLibraryIcon(
+                    isInLibrary:
+                        DundaStateController.instance.isSongInLibrary(t.title),
+                    onAdd: () =>
+                        DundaStateController.instance.addSongToLibrary(t.title),
+                  ),
                   SizedBox(
                     width: 32, // w-8
                     height: 32, // h-8

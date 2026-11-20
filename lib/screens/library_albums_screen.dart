@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../main.dart';
 import '../state/dunda_state_controller.dart';
 import '../widgets/dunda_mini_player.dart';
+import '../widgets/library_toggle_button.dart';
 import 'album_detail_screen.dart';
 
 /// Library Sub-Screen: Albums
@@ -361,26 +362,39 @@ class _DundaLibraryAlbumsScreenState extends State<DundaLibraryAlbumsScreen> {
                         ),
                         Padding(
                           padding: const EdgeInsets.all(10),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
-                              Text(
-                                album.title,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: DundaTypography.titleSm(
-                                  color: DundaColors.onSurface,
-                                  fontWeight: FontWeight.w700,
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      album.title,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: DundaTypography.titleSm(
+                                        color: DundaColors.onSurface,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      '${album.artist} • ${album.year}',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: DundaTypography.bodySm(
+                                        color: DundaColors.onSurfaceVariant,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
-                              const SizedBox(height: 2),
-                              Text(
-                                '${album.artist} • ${album.year}',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: DundaTypography.bodySm(
-                                  color: DundaColors.onSurfaceVariant,
-                                ),
+                              AddToLibraryIcon(
+                                isInLibrary:
+                                    _appState.isAlbumInLibrary(album.id),
+                                onAdd: () =>
+                                    _appState.addAlbumToLibrary(album.id),
                               ),
                             ],
                           ),
@@ -453,7 +467,12 @@ class _DundaLibraryAlbumsScreenState extends State<DundaLibraryAlbumsScreen> {
                 ],
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 4),
+            AddToLibraryIcon(
+              isInLibrary: _appState.isAlbumInLibrary(album.id),
+              onAdd: () => _appState.addAlbumToLibrary(album.id),
+            ),
+            const SizedBox(width: 4),
             Container(
               width: 34,
               height: 34,

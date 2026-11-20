@@ -923,6 +923,21 @@ class _DundaPlaylistDetailScreenState extends State<DundaPlaylistDetailScreen> {
               ),
             ),
             const SizedBox(width: 8),
+            AddToLibraryIcon(
+              isInLibrary: _appState.isSongInLibrary(track.title),
+              onAdd: () {
+                _appState.addSongToLibrary(track.title);
+                ScaffoldMessenger.of(context)
+                  ..hideCurrentSnackBar()
+                  ..showSnackBar(
+                    SnackBar(
+                      content: Text('Added "${track.title}" to Songs'),
+                      behavior: SnackBarBehavior.floating,
+                      duration: const Duration(seconds: 2),
+                    ),
+                  );
+              },
+            ),
             Text(
               track.duration,
               style: DundaTypography.bodySm(

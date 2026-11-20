@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../main.dart';
 import '../state/dunda_state_controller.dart';
 import '../widgets/dunda_mini_player.dart';
+import '../widgets/library_toggle_button.dart';
 import 'playlist_detail_screen.dart';
 
 /// Library Sub-Screen: Playlists
@@ -505,7 +506,12 @@ class _DundaLibraryPlaylistsScreenState
                 ],
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 4),
+            AddToLibraryIcon(
+              isInLibrary: _appState.isPlaylistInLibrary(playlist.id),
+              onAdd: () => _appState.addPlaylistToLibrary(playlist.id),
+            ),
+            const SizedBox(width: 4),
             Container(
               width: 34,
               height: 34,

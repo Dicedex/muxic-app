@@ -12,7 +12,7 @@ class LibraryToggleButton extends StatelessWidget {
     super.key,
     required this.isInLibrary,
     required this.onToggle,
-    this.size = 36,
+    this.size = 24,
   });
 
   @override
@@ -29,33 +29,65 @@ class LibraryToggleButton extends StatelessWidget {
             width: 40,
             height: 40,
             child: Center(
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 180),
-                curve: Curves.easeOutCubic,
-                width: size,
-                height: size,
-                decoration: BoxDecoration(
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 160),
+                transitionBuilder: (child, anim) => ScaleTransition(
+                  scale: anim,
+                  child: child,
+                ),
+                child: Icon(
+                  isInLibrary ? Icons.check_rounded : Icons.add_rounded,
+                  key: ValueKey<bool>(isInLibrary),
                   color: isInLibrary
                       ? DundaColors.secondary
-                      : DundaColors.primaryContainer,
-                  shape: BoxShape.circle,
+                      : DundaColors.onSurface,
+                  size: size,
                 ),
-                alignment: Alignment.center,
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 160),
-                  transitionBuilder: (child, anim) => ScaleTransition(
-                    scale: anim,
-                    child: child,
-                  ),
-                  child: Icon(
-                    isInLibrary ? Icons.check_rounded : Icons.add_rounded,
-                    key: ValueKey<bool>(isInLibrary),
-                    color: isInLibrary
-                        ? DundaColors.primary
-                        : DundaColors.secondary,
-                    size: 20,
-                  ),
-                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Bare `+` icon shown on songs, albums, or playlists that are not yet in the
+/// user's library. Disappears completely once the item is added.
+class AddToLibraryIcon extends StatelessWidget {
+  final bool isInLibrary;
+  final VoidCallback onAdd;
+  final double size;
+  final Color color;
+
+  const AddToLibraryIcon({
+    super.key,
+    required this.isInLibrary,
+    required this.onAdd,
+    this.size = 20,
+    this.color = DundaColors.onSurface,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    if (isInLibrary) return const SizedBox.shrink();
+
+    return Semantics(
+      button: true,
+      label: 'Add to Library',
+      child: Tooltip(
+        message: 'Add to Library',
+        child: PressableScaleButton(
+          pressedScale: 0.88,
+          onTap: onAdd,
+          child: SizedBox(
+            width: 32,
+            height: 32,
+            child: Center(
+              child: Icon(
+                Icons.add_rounded,
+                size: size,
+                color: color,
               ),
             ),
           ),
