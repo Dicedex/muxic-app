@@ -258,19 +258,21 @@ class DundaNetworkImage extends StatelessWidget {
           child: child,
         );
       },
-      errorBuilder: (_, __, ___) =>
-          errorWidget ??
-          Container(
-            width: width,
-            height: height,
-            color: DundaColors.surfaceContainerHigh,
-            alignment: Alignment.center,
-            child: const Icon(
-              Icons.music_note_rounded,
-              color: DundaColors.primary,
-              size: 24,
-            ),
-          ),
+      errorBuilder: (_, __, ___) {
+        final p = DundaPalette.of(context);
+        return errorWidget ??
+            Container(
+              width: width,
+              height: height,
+              color: p.cardSubtle,
+              alignment: Alignment.center,
+              child: Icon(
+                Icons.music_note_rounded,
+                color: p.accent,
+                size: 24,
+              ),
+            );
+      },
     );
 
     if (borderRadius != null) {
@@ -407,6 +409,25 @@ ThemeData buildDundaTheme({Color? scaffoldBackgroundColor}) {
       outline: DundaColors.outline,
       outlineVariant: DundaColors.outlineVariant,
     ),
+    bottomSheetTheme: const BottomSheetThemeData(
+      backgroundColor: DundaColors.surfaceContainer,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+    ),
+    snackBarTheme: SnackBarThemeData(
+      backgroundColor: DundaColors.inverseSurface,
+      contentTextStyle: DundaTypography.bodyMd(
+        color: DundaColors.inverseOnSurface,
+      ).copyWith(fontWeight: FontWeight.w600),
+      behavior: SnackBarBehavior.floating,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+    ),
+    dividerTheme: DividerThemeData(
+      color: DundaColors.surfaceDim.withValues(alpha: 0.9),
+      thickness: 1,
+    ),
     pageTransitionsTheme: const PageTransitionsTheme(
       builders: {
         TargetPlatform.android: DundaPageTransitionsBuilder(),
@@ -419,7 +440,7 @@ ThemeData buildDundaTheme({Color? scaffoldBackgroundColor}) {
   );
 }
 
-/// Shared Dark Mode ThemeData factory (#0A1216 / #000000 background, #E9E900 primary).
+/// Shared Dark Mode ThemeData factory (#0E0E11 background, #1A1A20 cards, #E9E900 primary).
 ThemeData buildDundaDarkTheme({Color? scaffoldBackgroundColor}) {
   return ThemeData.dark(useMaterial3: true).copyWith(
     scaffoldBackgroundColor:
@@ -427,7 +448,7 @@ ThemeData buildDundaDarkTheme({Color? scaffoldBackgroundColor}) {
     colorScheme: const ColorScheme.dark(
       primary: DundaDarkColors.primary,
       onPrimary: DundaDarkColors.onPrimary,
-      secondary: DundaDarkColors.secondary,
+      secondary: Color(0xFF9183FF),
       onSecondary: DundaDarkColors.onSecondary,
       surface: DundaDarkColors.surface,
       onSurface: DundaDarkColors.onSurface,
@@ -438,6 +459,25 @@ ThemeData buildDundaDarkTheme({Color? scaffoldBackgroundColor}) {
       surfaceContainerHighest: DundaDarkColors.surfaceContainerHighest,
       outline: DundaDarkColors.outline,
       outlineVariant: DundaDarkColors.outlineVariant,
+    ),
+    bottomSheetTheme: const BottomSheetThemeData(
+      backgroundColor: DundaDarkColors.surfaceContainer,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+    ),
+    snackBarTheme: SnackBarThemeData(
+      backgroundColor: DundaDarkColors.surfaceContainerHighest,
+      contentTextStyle: DundaTypography.bodyMd(
+        color: DundaDarkColors.onSurface,
+      ).copyWith(fontWeight: FontWeight.w600),
+      behavior: SnackBarBehavior.floating,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+    ),
+    dividerTheme: DividerThemeData(
+      color: DundaDarkColors.outlineVariant.withValues(alpha: 0.8),
+      thickness: 1,
     ),
     pageTransitionsTheme: const PageTransitionsTheme(
       builders: {
@@ -497,9 +537,10 @@ class DundaBannerButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = DundaPalette.of(context);
     final fgColor = isPrimary
-        ? DundaColors.onPrimary
-        : (isActive ? DundaColors.primary : DundaColors.onSurface);
+        ? p.onPrimary
+        : (isActive ? p.primary : p.onSurface);
 
     return PressableScaleButton(
       pressedScale: 0.95,
@@ -520,10 +561,13 @@ class DundaBannerButton extends StatelessWidget {
               )
             : BoxDecoration(
                 color: isActive
-                    ? DundaColors.primary.withValues(alpha: 0.14)
-                    : DundaColors.surfaceContainerHigh,
+                    ? p.primary.withValues(alpha: 0.16)
+                    : p.cardElevated,
                 borderRadius: BorderRadius.circular(9999),
-                boxShadow: DundaElevation.cardLow,
+                border: Border.all(
+                  color: isActive ? p.primary.withValues(alpha: 0.5) : p.border,
+                ),
+                boxShadow: p.cardShadow,
               ),
         alignment: Alignment.center,
         child: Row(

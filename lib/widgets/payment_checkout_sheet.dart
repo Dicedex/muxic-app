@@ -19,7 +19,7 @@ Future<void> showDundaPaymentCheckout(
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: DundaColors.surfaceContainerHigh,
+    backgroundColor: DundaPalette.of(context).cardElevated,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),

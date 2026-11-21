@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../main.dart';
 import '../state/dunda_state_controller.dart';
+import '../widgets/add_to_playlist_sheet.dart';
 import '../widgets/dunda_motion.dart';
 import '../widgets/library_toggle_button.dart';
 import '../widgets/swipeable_song_row.dart';
@@ -212,10 +213,11 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen>
     final cornerRadius =
         _dragOffsetY > 0 ? (28.0 * (dragFraction * 4).clamp(0.0, 1.0)) : 0.0;
 
+    final p = DundaPalette.of(context);
     return Scaffold(
       backgroundColor: _dragOffsetY > 0
           ? Colors.black.withValues(alpha: (1.0 - dragFraction) * 0.35)
-          : DundaColors.surface,
+          : p.surface,
       body: Listener(
         onPointerDown: _onBodyPointerDown,
         onPointerMove: _onBodyPointerMove,
@@ -233,9 +235,9 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen>
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    DundaColors.secondary.withValues(alpha: 0.10),
-                    DundaColors.surface,
-                    DundaColors.surface,
+                    p.accent.withValues(alpha: p.isDark ? 0.16 : 0.10),
+                    p.surface,
+                    p.surface,
                   ],
                   stops: const [0.0, 0.42, 1.0],
                 ),
@@ -321,7 +323,11 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen>
 
                           // Transport Controls (Shuffle, Prev, Play/Pause, Next, Repeat)
                           _buildTransportControls(),
-                          const SizedBox(height: 24),
+                          const SizedBox(height: 16),
+
+                          // Interactive Utility Row (Sleep Timer, Equalizer, Add to Playlist)
+                          _buildPlayerUtilityRow(track),
+                          const SizedBox(height: 20),
 
                           // Spotify-Style Live Lyrics Card / Interactive Up Next Queue
                           _buildLyricsOrQueueCard(track),
@@ -388,19 +394,14 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen>
             ),
           ),
           const SizedBox(width: 8),
-          DownloadOfflineIcon(
-            size: 22,
-            buttonSize: 38,
-            color: DundaColors.onSurface,
-            isDownloaded: _appState.isSongDownloaded(track.title),
-            onToggle: () {
-              final wasDownloaded = _appState.isSongDownloaded(track.title);
-              _appState.toggleDownloadSong(track.title);
-              _showSnack(
-                wasDownloaded
-                    ? 'Removed "${track.title}" from downloads'
-                    : 'Downloaded "${track.title}" & added to Library',
-              );
+          _NowPlayingDownloadButton(
+            trackTitle: track.title,
+            isAlreadyDownloaded: _appState.isSongDownloaded(track.title),
+            onDownloadCompleted: () {
+              if (!_appState.isSongDownloaded(track.title)) {
+                _appState.toggleDownloadSong(track.title);
+              }
+              _showSnack('Downloaded "${track.title}" & added to Library');
             },
           ),
           LibraryToggleButton(
@@ -498,26 +499,6 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen>
               ),
             );
           },
-        ),
-        const SizedBox(height: 6),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            for (int i = 0; i < tracks.length; i++)
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 220),
-                curve: Curves.easeOutCubic,
-                margin: const EdgeInsets.symmetric(horizontal: 3),
-                width: i == _appState.currentTrackIndex ? 18 : 5,
-                height: 5,
-                decoration: BoxDecoration(
-                  color: i == _appState.currentTrackIndex
-                      ? DundaColors.secondary
-                      : DundaColors.onSurfaceVariant.withValues(alpha: 0.26),
-                  borderRadius: BorderRadius.circular(9999),
-                ),
-              ),
-          ],
         ),
       ],
     );
@@ -721,6 +702,301 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen>
     );
   }
 
+  Widget _buildPlayerUtilityRow(DundaTrack track) {
+    final sleepLabel = _appState.sleepTimerLabel;
+    final hasTimer = sleepLabel != 'Off';
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Center(
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          physics: const BouncingScrollPhysics(),
+          child: Row(
+          children: [
+            _buildUtilityChip(
+              chipKey: const Key('player_sleep_timer_button'),
+              icon: Icons.bedtime_outlined,
+              label: hasTimer ? 'Sleep • $sleepLabel' : 'Sleep Timer',
+              isActive: hasTimer,
+              onTap: _openSleepTimerSheet,
+            ),
+            const SizedBox(width: 8),
+            _buildUtilityChip(
+              chipKey: const Key('player_eq_button'),
+              icon: Icons.tune_rounded,
+              label: 'EQ • ${_appState.eqPreset}',
+              isActive: _appState.busBassBoost,
+              onTap: _openEqualizerSheet,
+            ),
+            const SizedBox(width: 8),
+            _buildUtilityChip(
+              chipKey: const Key('player_add_to_playlist_button'),
+              icon: Icons.playlist_add_rounded,
+              label: 'Add to Playlist',
+              isActive: false,
+              onTap: () => showAddToPlaylistSheet(
+                context,
+                title: track.title,
+                artist: track.artist,
+                albumTitle: track.genreStationSubtitle,
+                duration: track.formattedDuration,
+                imageUrl: track.artworkUrl,
+              ),
+            ),
+          ],
+        ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildUtilityChip({
+    required Key chipKey,
+    required IconData icon,
+    required String label,
+    required bool isActive,
+    required VoidCallback onTap,
+  }) {
+    return PressableScaleButton(
+      key: chipKey,
+      pressedScale: 0.95,
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 160),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: isActive
+              ? DundaColors.secondary
+              : DundaColors.surfaceContainer,
+          borderRadius: BorderRadius.circular(9999),
+          border: Border.all(
+            color: isActive
+                ? DundaColors.secondary
+                : DundaColors.surfaceDim,
+          ),
+          boxShadow: DundaElevation.cardLow,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              icon,
+              size: 16,
+              color: isActive ? DundaColors.primary : DundaColors.secondary,
+            ),
+            const SizedBox(width: 6),
+            Text(
+              label,
+              style: DundaTypography.labelMd(
+                color: isActive ? DundaColors.primary : DundaColors.onSurface,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _openSleepTimerSheet() {
+    const options = ['Off', '15 min', '30 min', '45 min', 'End of Track'];
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: DundaColors.surfaceContainer,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetCtx) {
+        final active = _appState.sleepTimerLabel;
+        return SafeArea(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.sizeOf(sheetCtx).height * 0.72,
+            ),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
+              child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: DundaColors.surfaceDim,
+                      borderRadius: BorderRadius.circular(9999),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  'Sleep Timer',
+                  style: DundaTypography.headlineMd(
+                    color: DundaColors.onSurface,
+                  ).copyWith(fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Automatically pause playback after your chosen window.',
+                  style: DundaTypography.bodySm(
+                    color: DundaColors.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                for (final opt in options)
+                  ListTile(
+                    key: Key('sleep_option_${opt.replaceAll(' ', '_')}'),
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(
+                      opt == 'Off'
+                          ? Icons.timer_off_outlined
+                          : Icons.bedtime_rounded,
+                      color: active == opt
+                          ? DundaColors.secondary
+                          : DundaColors.onSurfaceVariant,
+                    ),
+                    title: Text(
+                      opt,
+                      style: DundaTypography.titleSm(
+                        color: active == opt
+                            ? DundaColors.secondary
+                            : DundaColors.onSurface,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    trailing: active == opt
+                        ? const Icon(
+                            Icons.check_circle_rounded,
+                            color: DundaColors.secondary,
+                          )
+                        : null,
+                    onTap: () {
+                      _appState.setSleepTimer(opt);
+                      Navigator.of(sheetCtx).pop();
+                      showDundaToast(
+                        context,
+                        opt == 'Off'
+                            ? 'Sleep timer turned off'
+                            : 'Sleep timer set for $opt',
+                      );
+                    },
+                  ),
+              ],
+            ),
+          ),
+          ),
+        );
+      },
+    );
+  }
+
+  void _openEqualizerSheet() {
+    const presets = ['Acoustic', 'Zed Bass', 'Vocal Clarity', 'Late Night'];
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: DundaColors.surfaceContainer,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetCtx) {
+        return StatefulBuilder(
+          builder: (_, setModalState) {
+            final currentEq = _appState.eqPreset;
+            final bassOn = _appState.busBassBoost;
+            return SafeArea(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(20, 14, 20, 22),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 40,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: DundaColors.surfaceDim,
+                          borderRadius: BorderRadius.circular(9999),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    Text(
+                      'Equalizer & Audio Output',
+                      style: DundaTypography.headlineMd(
+                        color: DundaColors.onSurface,
+                      ).copyWith(fontWeight: FontWeight.w800),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Output: Phone Speaker • ${_appState.playerQualityBadge} Hi-Fi',
+                      style: DundaTypography.bodySm(
+                        color: DundaColors.secondary,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final preset in presets)
+                          ChoiceChip(
+                            key: Key('eq_preset_${preset.replaceAll(' ', '_')}'),
+                            label: Text(preset),
+                            selected: currentEq == preset,
+                            selectedColor: DundaColors.secondary,
+                            labelStyle: DundaTypography.labelMd(
+                              color: currentEq == preset
+                                  ? DundaColors.primary
+                                  : DundaColors.onSurface,
+                              fontWeight: FontWeight.w700,
+                            ),
+                            onSelected: (_) {
+                              _appState.setEqPreset(preset);
+                              setModalState(() {});
+                            },
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(
+                        'Bus & Speaker Bass Boost',
+                        style: DundaTypography.titleSm(
+                          color: DundaColors.onSurface,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      subtitle: Text(
+                        'Enhances vocals and sub-bass outdoors',
+                        style: DundaTypography.bodySm(
+                          color: DundaColors.onSurfaceVariant,
+                        ),
+                      ),
+                      value: bassOn,
+                      activeThumbColor: DundaColors.secondary,
+                      activeTrackColor: DundaColors.primaryContainer,
+                      onChanged: (_) {
+                        _appState.toggleBusBassBoost();
+                        setModalState(() {});
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
   Widget _buildModeIconButton({
     required IconData icon,
     required bool isActive,
@@ -825,7 +1101,7 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen>
                       ),
                       alignment: Alignment.center,
                       child: Text(
-                        'Up Next (${DundaStateController.catalogTracks.length})',
+                        'Up Next (${DundaStateController.catalogTracks.length + _appState.queuedSongTitles.length})',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: DundaTypography.labelMd(
@@ -1004,22 +1280,148 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen>
 
   Widget _buildUpNextQueueCard(DundaTrack current) {
     const tracks = DundaStateController.catalogTracks;
+    final userQueue = _appState.queuedSongTitles;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: DundaColors.surfaceContainer,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.06),
-            blurRadius: 14,
-            offset: const Offset(0, 4),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (userQueue.isNotEmpty) ...[
+          Container(
+            margin: const EdgeInsets.only(bottom: 12),
+            decoration: BoxDecoration(
+              color: DundaColors.surfaceContainer,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: DundaColors.surfaceDim.withValues(alpha: 0.7),
+              ),
+              boxShadow: DundaElevation.cardLow,
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'Up Next Queue (${userQueue.length})',
+                        style: DundaTypography.titleSm(
+                          color: DundaColors.onSurface,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      GestureDetector(
+                        onTap: _appState.clearUserQueue,
+                        child: Text(
+                          'Clear',
+                          style: DundaTypography.labelMd(
+                            color: DundaColors.secondary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Divider(
+                  height: 1,
+                  color: DundaColors.surfaceDim.withValues(alpha: 0.8),
+                ),
+                for (int i = 0; i < userQueue.length; i++) ...[
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 8,
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 32,
+                          height: 32,
+                          decoration: BoxDecoration(
+                            color: DundaColors.primaryContainer,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: const Icon(
+                            Icons.queue_music_rounded,
+                            size: 18,
+                            color: DundaColors.secondary,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            userQueue[i],
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: DundaTypography.titleSm(
+                              color: DundaColors.onSurface,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        IconButton(
+                          key: Key('queue_move_up_$i'),
+                          iconSize: 18,
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(
+                            minWidth: 28,
+                            minHeight: 28,
+                          ),
+                          onPressed: i > 0
+                              ? () => _appState.moveQueueItem(i, i - 1)
+                              : null,
+                          icon: Icon(
+                            Icons.arrow_upward_rounded,
+                            color: i > 0
+                                ? DundaColors.secondary
+                                : DundaColors.onSurfaceVariant
+                                    .withValues(alpha: 0.4),
+                          ),
+                        ),
+                        IconButton(
+                          key: Key('queue_remove_$i'),
+                          iconSize: 18,
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(
+                            minWidth: 28,
+                            minHeight: 28,
+                          ),
+                          onPressed: () => _appState.removeQueueItem(i),
+                          icon: const Icon(
+                            Icons.close_rounded,
+                            color: DundaColors.error,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (i < userQueue.length - 1)
+                    Divider(
+                      height: 1,
+                      indent: 56,
+                      endIndent: 14,
+                      color: DundaColors.surfaceDim.withValues(alpha: 0.7),
+                    ),
+                ],
+              ],
+            ),
           ),
         ],
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        children: [
+        Container(
+          decoration: BoxDecoration(
+            color: DundaColors.surfaceContainer,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: DundaColors.surfaceDim.withValues(alpha: 0.7),
+            ),
+            boxShadow: DundaElevation.cardLow,
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            children: [
           for (int i = 0; i < tracks.length; i++) ...[
             SwipeableSongRow(
               songKey: 'upnext_${tracks[i].id}',
@@ -1110,6 +1512,8 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen>
           ],
         ],
       ),
+    ),
+      ],
     );
   }
 }
@@ -1132,7 +1536,7 @@ List<String> _syncedLyricsForTrack(DundaTrack track) {
         'Tonny Breezy drums knocking through the speakers...',
         'Every single chorus got the whole crowd moving...',
         'Stay true to the craft, never fold under pressure...',
-        'Zed rap anthem playing loud on 98.9...',
+        'Zed rap anthem shaking every speaker...',
       ];
     default:
       return const [
@@ -1431,6 +1835,153 @@ class _FullScreenLyricsView extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// Interactive download button for the Now Playing popup header.
+/// Sweeps a circular progress ring cleanly around the icon while downloading,
+/// fills to 100% upon completion, and disappears once downloaded.
+class _NowPlayingDownloadButton extends StatefulWidget {
+  final String trackTitle;
+  final bool isAlreadyDownloaded;
+  final VoidCallback onDownloadCompleted;
+
+  const _NowPlayingDownloadButton({
+    required this.trackTitle,
+    required this.isAlreadyDownloaded,
+    required this.onDownloadCompleted,
+  });
+
+  @override
+  State<_NowPlayingDownloadButton> createState() =>
+      _NowPlayingDownloadButtonState();
+}
+
+class _NowPlayingDownloadButtonState extends State<_NowPlayingDownloadButton>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _progressController;
+  bool _isDownloading = false;
+  bool _showCompletedFullRing = false;
+  bool _dismissedAfterComplete = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _progressController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 850),
+    )
+      ..addListener(() {
+        if (mounted) setState(() {});
+      })
+      ..addStatusListener((status) {
+        if (status == AnimationStatus.completed && mounted) {
+          _handleCompleted();
+        }
+      });
+  }
+
+  @override
+  void didUpdateWidget(covariant _NowPlayingDownloadButton oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.trackTitle != widget.trackTitle) {
+      _progressController.reset();
+      _isDownloading = false;
+      _showCompletedFullRing = false;
+      _dismissedAfterComplete = false;
+    }
+  }
+
+  @override
+  void dispose() {
+    _progressController.dispose();
+    super.dispose();
+  }
+
+  void _startDownload() {
+    if (_isDownloading || _showCompletedFullRing || widget.isAlreadyDownloaded) {
+      return;
+    }
+    setState(() {
+      _isDownloading = true;
+      _showCompletedFullRing = false;
+      _dismissedAfterComplete = false;
+    });
+    _progressController.forward(from: 0.0);
+  }
+
+  Future<void> _handleCompleted() async {
+    setState(() {
+      _isDownloading = false;
+      _showCompletedFullRing = true;
+    });
+    widget.onDownloadCompleted();
+    await Future<void>.delayed(const Duration(milliseconds: 280));
+    if (!mounted) return;
+    setState(() {
+      _showCompletedFullRing = false;
+      _dismissedAfterComplete = true;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final hidden = (widget.isAlreadyDownloaded &&
+            !_isDownloading &&
+            !_showCompletedFullRing) ||
+        _dismissedAfterComplete;
+    if (hidden) {
+      return const SizedBox.shrink();
+    }
+
+    final double ringValue = _showCompletedFullRing
+        ? 1.0
+        : (_isDownloading ? _progressController.value : 0.0);
+
+    return Tooltip(
+      message: _showCompletedFullRing
+          ? 'Download complete'
+          : _isDownloading
+              ? 'Downloading offline...'
+              : 'Download for offline listening',
+      child: PressableScaleButton(
+        key: const Key('now_playing_download_button'),
+        pressedScale: 0.88,
+        onTap: _startDownload,
+        child: SizedBox(
+          width: 38,
+          height: 38,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              if (_isDownloading || _showCompletedFullRing)
+                SizedBox(
+                  key: const Key('now_playing_download_progress'),
+                  width: 30,
+                  height: 30,
+                  child: CircularProgressIndicator(
+                    value: ringValue,
+                    strokeWidth: 2.6,
+                    backgroundColor: DundaColors.surfaceDim,
+                    color: DundaColors.secondary,
+                  ),
+                ),
+              Icon(
+                _showCompletedFullRing
+                    ? Icons.check_rounded
+                    : _isDownloading
+                        ? Icons.arrow_downward_rounded
+                        : Icons.download_for_offline_outlined,
+                size: (_isDownloading || _showCompletedFullRing) ? 16 : 22,
+                color: (_isDownloading || _showCompletedFullRing)
+                    ? DundaColors.secondary
+                    : DundaColors.onSurface,
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

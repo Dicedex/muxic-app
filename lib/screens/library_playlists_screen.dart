@@ -23,9 +23,56 @@ class _DundaLibraryPlaylistsScreenState
   bool _isSearchOpen = false;
   String _searchQuery = '';
 
-  final List<DundaPlaylistData> _playlists = List<DundaPlaylistData>.of(
-    DundaPlaylistData.catalog,
-  );
+  List<DundaPlaylistData> get _playlists {
+    final customAsData = _appState.customPlaylists.map((custom) {
+      final resolved = _appState.resolvePlaylistTracks(custom.id, const []);
+      return DundaPlaylistData(
+        id: custom.id,
+        title: custom.title,
+        subtitle: custom.subtitle,
+        description: custom.description,
+        creatorName: custom.creatorName,
+        creatorHandle: custom.creatorHandle,
+        curatorRole: 'Created by You',
+        createdDate: 'Just now',
+        updatedLabel: 'Updated just now',
+        totalDuration: '${resolved.length * 3} min',
+        moodTags: 'Custom • Personal Mix',
+        visibility: 'Private • Offline Ready',
+        sizeLabel: '${resolved.length * 6} MB',
+        imageUrl: custom.imageUrl,
+        tracks: resolved
+            .map(
+              (t) => DundaPlaylistTrack(
+                id: t.id,
+                title: t.title,
+                artist: t.artist,
+                albumTitle: t.albumTitle,
+                duration: t.duration,
+                imageUrl: t.imageUrl,
+              ),
+            )
+            .toList(),
+      );
+    }).toList();
+    return [...customAsData, ...DundaPlaylistData.catalog];
+  }
+
+  int _liveTrackCount(DundaPlaylistData playlist) {
+    final defaults = playlist.tracks
+        .map(
+          (t) => DundaPlaylistSongEntry(
+            id: t.id,
+            title: t.title,
+            artist: t.artist,
+            albumTitle: t.albumTitle,
+            duration: t.duration,
+            imageUrl: t.imageUrl,
+          ),
+        )
+        .toList();
+    return _appState.resolvePlaylistTracks(playlist.id, defaults).length;
+  }
 
   void _openPlaylist(DundaPlaylistData playlist) {
     Navigator.of(context).push(
@@ -123,32 +170,7 @@ class _DundaLibraryPlaylistsScreenState
                 onTap: () {
                   final name = controller.text.trim();
                   if (name.isNotEmpty) {
-                    final newId =
-                        'custom_${DateTime.now().millisecondsSinceEpoch}';
-                    _appState.togglePlaylistInLibrary(newId);
-                    setState(() {
-                      _playlists.insert(
-                        0,
-                        DundaPlaylistData(
-                          id: newId,
-                          title: name,
-                          subtitle: 'Created just now',
-                          description:
-                              'Custom personal playlist created in your Dunda offline library.',
-                          creatorName: 'Chileshe Mwewa',
-                          creatorHandle: '@chileshe_beats',
-                          curatorRole: 'Created by You',
-                          createdDate: 'Just now',
-                          updatedLabel: 'Updated just now',
-                          totalDuration: '0 min',
-                          moodTags: 'Custom • Personal Mix',
-                          visibility: 'Private • Offline Ready',
-                          sizeLabel: '0 MB',
-                          imageUrl: _appState.currentTrack.artworkUrl,
-                          tracks: const [],
-                        ),
-                      );
-                    });
+                    _appState.createCustomPlaylist(title: name);
                   }
                   Navigator.of(sheetCtx).pop();
                 },
@@ -475,7 +497,7 @@ class _DundaLibraryPlaylistsScreenState
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    'By ${playlist.creatorName} • ${playlist.trackCount} tracks',
+                    'By ${playlist.creatorName} • ${_liveTrackCount(playlist)} tracks',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: DundaTypography.bodySm(
@@ -507,6 +529,10 @@ class _DundaLibraryPlaylistsScreenState
               ),
             ),
             const SizedBox(width: 4),
+            AddToLibraryIcon(
+              isInLibrary: _appState.isPlaylistInLibrary(playlist.id),
+              onAdd: () => _appState.addPlaylistToLibrary(playlist.id),
+            ),
             DownloadOfflineIcon(
               key: Key('playlist_download_${playlist.id}'),
               size: 19,
@@ -526,10 +552,6 @@ class _DundaLibraryPlaylistsScreenState
                       : 'Downloaded "${playlist.title}" & added to Library',
                 );
               },
-            ),
-            AddToLibraryIcon(
-              isInLibrary: _appState.isPlaylistInLibrary(playlist.id),
-              onAdd: () => _appState.addPlaylistToLibrary(playlist.id),
             ),
             const SizedBox(width: 4),
             Container(

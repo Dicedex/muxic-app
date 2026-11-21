@@ -16,6 +16,7 @@ import 'package:muxic_app/screens/library_screen.dart';
 import 'package:muxic_app/screens/library_songs_screen.dart';
 import 'package:muxic_app/screens/login_screen.dart';
 import 'package:muxic_app/screens/music_player_screen.dart';
+import 'package:muxic_app/screens/playlist_detail_screen.dart';
 import 'package:muxic_app/screens/podcast_player_screen.dart';
 import 'package:muxic_app/screens/podcast_screen.dart';
 import 'package:muxic_app/screens/podcast_show_screen.dart';
@@ -1474,8 +1475,9 @@ void main() {
 
     // 2. Settings contains Edit Profile & Account Management and persists edits
     await tester.pumpWidget(
-      const MaterialApp(
-        home: DundaProfileScreen(),
+      MaterialApp(
+        key: UniqueKey(),
+        home: const DundaProfileScreen(),
       ),
     );
     await tester.pumpAndSettle();
@@ -1489,9 +1491,14 @@ void main() {
       find.byKey(const Key('edit_profile_name_field')),
       'Chileshe Kunda',
     );
-    await Scrollable.ensureVisible(
-      tester.element(find.byKey(const Key('save_profile_changes_button'))),
-      alignment: 0.5,
+    await tester.drag(
+      find.byType(SingleChildScrollView).last,
+      const Offset(0, -450),
+    );
+    await tester.pumpAndSettle();
+    await tester.drag(
+      find.byType(SingleChildScrollView).last,
+      const Offset(0, -450),
     );
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('save_profile_changes_button')));
@@ -1501,8 +1508,9 @@ void main() {
 
     // 3. Interactive payment checkout: Phone Number -> Confirmation -> Receipt
     await tester.pumpWidget(
-      const MaterialApp(
-        home: DundaSubscriptionScreen(),
+      MaterialApp(
+        key: UniqueKey(),
+        home: const DundaSubscriptionScreen(),
       ),
     );
     await tester.pumpAndSettle();
@@ -1540,19 +1548,637 @@ void main() {
 
     // 4. Explore Song Recognition ("Find That Song") opens result UI card
     await tester.pumpWidget(
-      const MaterialApp(
-        home: DundaExploreScreen(),
+      MaterialApp(
+        key: UniqueKey(),
+        home: const DundaExploreScreen(),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 300));
 
     await tester.tap(find.byIcon(Icons.graphic_eq_rounded).first);
     await tester.pump(const Duration(milliseconds: 600));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.text('98% AUDIO MATCH'), findsOneWidget);
     expect(find.text('Play Track'), findsOneWidget);
     expect(find.text('Open Release'), findsOneWidget);
     expect(find.text('Listen Again'), findsOneWidget);
+  });
+
+  testWidgets(
+      'Section 3 Polish: Home search & alerts, Music Player Sleep Timer / EQ / Queue / Add-to-Playlist, Playlist Editor, and Live ThemeMode',
+      (WidgetTester tester) async {
+    final state = DundaStateController.instance;
+
+    // 1. Home header has quick Search & Notifications actions (no profile logo)
+    await tester.pumpWidget(
+      MaterialApp(
+        key: UniqueKey(),
+        home: const DundaHomeScreen(),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.byKey(const Key('home_search_button')), findsOneWidget);
+    expect(find.byKey(const Key('home_notifications_button')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('home_search_button')));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Search Dunda'), findsOneWidget);
+
+    await tester.enterText(
+      find.byKey(const Key('home_search_input')),
+      'Fwedede',
+    );
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.text('Fwedede'), findsWidgets);
+
+    Navigator.of(tester.element(find.text('Search Dunda'))).pop();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    await tester.tap(find.byKey(const Key('home_notifications_button')));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Notifications & Release Radar'), findsOneWidget);
+    expect(find.text('NEW DROP'), findsOneWidget);
+    Navigator.of(tester.element(find.text('Notifications & Release Radar')))
+        .pop();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    // 2. Music Player Sleep Timer, Equalizer, Up Next Queue reorder/remove & Add to Playlist
+    state.addToQueue('Chibelesha');
+    state.addToQueue('Never Fold');
+
+    await tester.pumpWidget(
+      MaterialApp(
+        key: UniqueKey(),
+        home: const DundaMusicPlayerScreen(),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+
+    // Sleep Timer
+    await Scrollable.ensureVisible(
+      tester.element(find.byKey(const Key('player_sleep_timer_button'))),
+      alignment: 0.5,
+    );
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.tap(find.byKey(const Key('player_sleep_timer_button')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 450));
+    await tester.tap(find.byKey(const Key('sleep_option_30_min')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 450));
+    expect(state.sleepTimerLabel, '30 min');
+    expect(find.text('Sleep • 30 min'), findsOneWidget);
+
+    // Equalizer
+    await tester.tap(find.byKey(const Key('player_eq_button')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 450));
+    await tester.tap(find.byKey(const Key('eq_preset_Vocal_Clarity')));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(state.eqPreset, 'Vocal Clarity');
+    Navigator.of(tester.element(find.text('Equalizer & Audio Output'))).pop();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 450));
+    expect(find.text('EQ • Vocal Clarity'), findsOneWidget);
+
+    // Add to Playlist -> Create custom playlist & add
+    await Scrollable.ensureVisible(
+      tester.element(find.byKey(const Key('player_add_to_playlist_button'))),
+      alignment: 0.5,
+    );
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.tap(find.byKey(const Key('player_add_to_playlist_button')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 450));
+    expect(find.text('Add to Playlist'), findsWidgets);
+    await tester.tap(find.byKey(const Key('add_to_playlist_create_toggle')));
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.enterText(
+      find.byKey(const Key('new_playlist_inline_field')),
+      'Commute Gems',
+    );
+    await tester.tap(find.byKey(const Key('confirm_create_and_add_button')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 450));
+    expect(state.customPlaylists.length, 1);
+    expect(state.customPlaylists.first.title, 'Commute Gems');
+
+    // Switch to Up Next Queue & test reorder + remove
+    await Scrollable.ensureVisible(
+      tester.element(find.textContaining('Up Next').first),
+      alignment: 0.5,
+    );
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.tap(find.textContaining('Up Next').first);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Up Next Queue (2)'), findsOneWidget);
+
+    await Scrollable.ensureVisible(
+      tester.element(find.byKey(const Key('queue_move_up_1'))),
+      alignment: 0.5,
+    );
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.tap(find.byKey(const Key('queue_move_up_1')));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(state.queuedSongTitles.first, 'Never Fold');
+
+    await tester.tap(find.byKey(const Key('queue_remove_0')));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.text('Up Next Queue (1)'), findsOneWidget);
+
+    // 3. Playlist Library shows persisted custom playlist & Playlist Detail supports Edit/Reorder/Remove
+    await tester.pumpWidget(
+      MaterialApp(
+        key: UniqueKey(),
+        home: const DundaLibraryPlaylistsScreen(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Commute Gems'), findsOneWidget);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        key: UniqueKey(),
+        home: DundaPlaylistDetailScreen(playlist: DundaPlaylistData.catalog.first),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final initialCount = DundaPlaylistData.catalog.first.tracks.length;
+    expect(find.text('Songs • $initialCount'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('playlist_edit_mode_button')));
+    await tester.pumpAndSettle();
+    final firstTrackId = DundaPlaylistData.catalog.first.tracks.first.id;
+    final removeBtn = find.byKey(Key('remove_playlist_track_$firstTrackId'));
+    await Scrollable.ensureVisible(
+      tester.element(removeBtn),
+      alignment: 0.5,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(removeBtn);
+    await tester.pumpAndSettle();
+    expect(find.text('Songs • ${initialCount - 1}'), findsOneWidget);
+
+    // 4. Live ThemeMode selector in Settings updates global state
+    await tester.pumpWidget(
+      MaterialApp(
+        key: UniqueKey(),
+        home: const DundaProfileScreen(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final darkChip = find.byKey(const Key('theme_mode_dark'));
+    await Scrollable.ensureVisible(
+      tester.element(darkChip),
+      alignment: 0.5,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(darkChip);
+    await tester.pumpAndSettle();
+    expect(state.themeMode, ThemeMode.dark);
+  });
+
+  testWidgets(
+      'Song download icons align on the exact same vertical column regardless of whether the + library icon is visible',
+      (WidgetTester tester) async {
+    final album = DundaAlbumData.catalog.first;
+    // Save only track 0 so track 0 hides '+' while track 1 shows '+'
+    DundaStateController.instance.addSongToLibrary(album.tracks[0].title);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: DundaAlbumDetailScreen(album: album),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Index 0 is the header download icon; indices 1..N are song row icons.
+    final rowIcons = find.byType(DownloadOfflineIcon);
+    expect(rowIcons, findsAtLeastNWidgets(3));
+    final track0Dx = tester.getCenter(rowIcons.at(1)).dx;
+    final track1Dx = tester.getCenter(rowIcons.at(2)).dx;
+    expect(track0Dx, equals(track1Dx));
+
+    // Also verify Creator Catalog song rows align identically
+    await tester.pumpWidget(
+      MaterialApp(
+        key: UniqueKey(),
+        home: DundaCreatorCatalogScreen(
+          title: 'Mixed Saved & Unsaved',
+          entries: [
+            DundaCatalogEntry(
+              title: album.tracks[0].title,
+              subtitle: album.artist,
+              imageUrl: album.imageUrl,
+            ),
+            const DundaCatalogEntry(
+              title: 'Unsaved Track 99',
+              subtitle: 'Yo Maps',
+              imageUrl: '',
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final catalogIcons = find.byType(DownloadOfflineIcon);
+    expect(catalogIcons, findsNWidgets(2));
+    expect(
+      tester.getCenter(catalogIcons.at(0)).dx,
+      equals(tester.getCenter(catalogIcons.at(1)).dx),
+    );
+  });
+
+  testWidgets(
+      'Now Playing download icon shows circular progress, completes full ring, then disappears',
+      (WidgetTester tester) async {
+    final state = DundaStateController.instance;
+    final title = state.currentTrack.title;
+    expect(state.isSongDownloaded(title), isFalse);
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: DundaMusicPlayerScreen(),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 200));
+
+    final downloadBtn = find.byKey(const Key('now_playing_download_button'));
+    expect(downloadBtn, findsOneWidget);
+
+    await tester.tap(downloadBtn);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 420));
+
+    // Mid-download: progress indicator wraps around the icon (0 < value < 1)
+    final midRingFinder = find.descendant(
+      of: find.byKey(const Key('now_playing_download_progress')),
+      matching: find.byType(CircularProgressIndicator),
+    );
+    expect(midRingFinder, findsOneWidget);
+    final midRing = tester.widget<CircularProgressIndicator>(midRingFinder);
+    expect(midRing.value, greaterThan(0.0));
+    expect(midRing.value, lessThan(1.0));
+
+    // Advance past 850ms to hit completion full ring (1.0)
+    await tester.pump(const Duration(milliseconds: 500));
+    final fullRingFinder = find.descendant(
+      of: find.byKey(const Key('now_playing_download_progress')),
+      matching: find.byType(CircularProgressIndicator),
+    );
+    expect(fullRingFinder, findsOneWidget);
+    final fullRing = tester.widget<CircularProgressIndicator>(fullRingFinder);
+    expect(fullRing.value, equals(1.0));
+    expect(state.isSongDownloaded(title), isTrue);
+    expect(state.isSongInLibrary(title), isTrue);
+
+    // After brief completion flash (~280ms), icon disappears completely
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(find.byKey(const Key('now_playing_download_button')), findsNothing);
+  });
+
+  testWidgets(
+      'Radio and Podcast full-screen players support horizontal artwork swipe for next & previous',
+      (WidgetTester tester) async {
+    await RadioAudioController.instance.stop();
+    RadioApiService.clearCache();
+
+    // 1. Radio Player horizontal swipe next & previous
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: DundaRadioStationScreen(),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.text('LIVE RADIO'), findsAtLeastNWidgets(1));
+    final radioPager = find.byKey(const Key('radio_artwork_pageview'));
+    expect(radioPager, findsOneWidget);
+
+    await tester.fling(radioPager, const Offset(-320, 0), 900);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('HOT 87.7 FM'), findsAtLeastNWidgets(1));
+
+    await tester.fling(radioPager, const Offset(320, 0), 900);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('LIVE RADIO'), findsAtLeastNWidgets(1));
+
+    // 2. Podcast Player horizontal swipe next & previous
+    await tester.pumpWidget(
+      MaterialApp(
+        key: UniqueKey(),
+        home: const DundaPodcastPlayerScreen(),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.textContaining('Ep. 146:'), findsOneWidget);
+    final podcastPager = find.byKey(const Key('podcast_artwork_pageview'));
+    expect(podcastPager, findsOneWidget);
+
+    await tester.fling(podcastPager, const Offset(-320, 0), 900);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.textContaining('Ep. 145:'), findsOneWidget);
+
+    await tester.fling(podcastPager, const Offset(320, 0), 900);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.textContaining('Ep. 146:'), findsOneWidget);
+  });
+
+  testWidgets(
+      'Adaptive DundaPalette transforms DundaApp cleanly between Light and Obsidian Dark modes',
+      (WidgetTester tester) async {
+    final state = DundaStateController.instance;
+    state.setThemeMode(ThemeMode.light);
+
+    await tester.pumpWidget(const DundaApp());
+    await tester.pump(const Duration(milliseconds: 300));
+
+    final lightScaffold = tester.widget<Scaffold>(find.byType(Scaffold).first);
+    expect(lightScaffold.backgroundColor, equals(DundaColors.surface));
+
+    state.setThemeMode(ThemeMode.dark);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump();
+
+    final darkScaffold = tester.widget<Scaffold>(find.byType(Scaffold).first);
+    expect(darkScaffold.backgroundColor, equals(DundaDarkColors.surface));
+  });
+
+  testWidgets(
+      'RadioApiService and DundaRadioScreen dynamically load newly added Cloudflare DB stations and categories without code changes',
+      (WidgetTester tester) async {
+    RadioApiService.clearCache();
+
+    // Simulate newly added database rows & categories from Cloudflare /radio
+    const rawDbPayload = '''
+    {
+      "RADIO_CATEGORIES": ["Sports", "Amapiano", "Gospel"],
+      "RADIO_STATIONS": [
+        {
+          "id": "st_old",
+          "station_name": "Lusaka Vibes",
+          "freq": "99.1 FM",
+          "category": "Gospel",
+          "stream_url": "https://stream.example.com/lusaka.mp3",
+          "rating": "4.6",
+          "featured": 0,
+          "enabled": 1,
+          "created_at": "2025-01-10T08:00:00Z"
+        },
+        {
+          "id": "st_new_multi",
+          "name": "MatchDay Sports Live",
+          "frequency": "104.5 FM",
+          "categories": ["Sports", "Amapiano"],
+          "streamUrl": "https://stream.example.com/sports.mp3",
+          "imageUrl": "/logos/sports.png",
+          "rating": 4.9,
+          "isFeatured": 1,
+          "disabled": 0,
+          "createdAt": "2026-11-21T09:00:00Z"
+        },
+        {
+          "id": "st_disabled",
+          "name": "Offline Archived FM",
+          "category": "News",
+          "status": "disabled"
+        }
+      ]
+    }
+    ''';
+
+    final parsed = RadioApiService.parseStations(rawDbPayload);
+    final explicitCats = RadioApiService.parseCategories(rawDbPayload);
+
+    expect(parsed.length, 2);
+    expect(parsed.any((s) => s.id == 'st_disabled'), isFalse);
+
+    final matchDay = parsed.firstWhere((s) => s.id == 'st_new_multi');
+    expect(matchDay.categories, containsAll(['Sports', 'Amapiano']));
+    expect(matchDay.isFeatured, isTrue);
+    expect(
+      matchDay.imageUrl,
+      equals('${RadioApiService.defaultBaseUrl}/logos/sports.png'),
+    );
+
+    final recent = RadioApiService.recentlyAddedFor(parsed);
+    expect(recent.first.id, 'st_new_multi');
+
+    RadioApiService.saveCachedStations(parsed, categories: explicitCats);
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: DundaRadioScreen(),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+
+    // Dynamically populated categories and recently added station appear automatically
+    expect(find.text('Sports'), findsWidgets);
+    expect(find.text('Amapiano'), findsWidgets);
+    expect(find.text('MatchDay Sports Live'), findsWidgets);
+    expect(find.byKey(const Key('radio_refresh_button')), findsOneWidget);
+
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -480));
+    await tester.pump();
+    expect(find.text('RECENTLY ADDED'), findsOneWidget);
+
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, 260));
+    await tester.pump(const Duration(milliseconds: 200));
+
+    // Selecting newly added category 'Amapiano' filters to matching multi-category station
+    await tester.tap(find.text('Amapiano').first);
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -320));
+    await tester.pump();
+
+    expect(find.text('AMAPIANO (1)'), findsOneWidget);
+    expect(find.text('MatchDay Sports Live'), findsWidgets);
+  });
+
+  test('RadioApiService parses both RADIO_STATIONS export and radio.json Radio-Browser schemas accurately', () {
+    // 1. Firestore/Cloudflare RADIO_STATIONS export schema (including wrapped newlines, lowercase category, localhost logoUrl)
+    const exportPayload = '''
+    {
+      "radio-stations": [
+        {
+          "document ID": "aasdFfEZMjUZirDZvFCU",
+          "name": "Zimpapers Radio",
+          "logoUrl": "http://localhost:3000/assets/images/radio_logos/zimpapers.webp",
+          "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/ZIM_SC",
+          "category": "music",
+          "country": "Zimbabwe ",
+          "language": "English",
+          "rating": 4,
+          "isKidsFriendly": False,
+          "disabled": False
+        },
+        {
+          "document ID": "top40_wrapped",
+          "name": "987FM",
+          "logoUrl": "assets/images/radio_logos/gold
+905.webp",
+          "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/987FM_SC",
+          "category": "Top
+40",
+          "country": "New
+Zealand",
+          "language": "",
+          "disabled": false
+        }
+      ]
+    }
+    ''';
+
+    final exportStations = RadioApiService.parseStations(exportPayload);
+    expect(exportStations.length, 2);
+
+    final zimpapers = exportStations[0];
+    expect(zimpapers.id, 'aasdFfEZMjUZirDZvFCU');
+    expect(zimpapers.category, 'Music');
+    expect(zimpapers.subtitle, 'Music • English');
+    expect(zimpapers.imageUrl, 'assets/images/radio_logos/zimpapers.webp');
+
+    final top40 = exportStations[1];
+    expect(top40.category, 'Top 40');
+    expect(top40.imageUrl, 'assets/images/radio_logos/gold 905.webp');
+    expect(top40.subtitle, 'Top 40 • New Zealand');
+
+    // 2. Radio-Browser (`lib/radio.json`) schema (stationuuid, leading tab name, url_resolved vs .pls, favicon, empty language, tags, lastcheckok)
+    const radioBrowserPayload = '''
+    [
+      {
+        "stationuuid": "9624b040-0601-11e8-ae97-52543be04c81",
+        "name": "\\tBlasmusikradio mit Bernd",
+        "url": "http://67.249.184.45:8015/listen.pls",
+        "url_resolved": "http://67.249.184.45:8015/",
+        "favicon": "https://cdn.example.com/blasmusik.png",
+        "tags": "92.3 fm,blasmusik,folk,marsch,polka,more-tag",
+        "country": "Austria",
+        "language": "",
+        "lastchangetime_iso8601": "2026-10-15T12:30:00Z",
+        "lastcheckok": 1
+      },
+      {
+        "stationuuid": "dead-stream-row",
+        "name": "Dead Offline FM",
+        "url": "http://dead.example.com/stream",
+        "tags": "pop",
+        "lastcheckok": 0
+      }
+    ]
+    ''';
+
+    final rbStations = RadioApiService.parseStations(radioBrowserPayload);
+    expect(rbStations.length, 1);
+
+    final bernd = rbStations.first;
+    expect(bernd.id, '9624b040-0601-11e8-ae97-52543be04c81');
+    expect(bernd.name, 'Blasmusikradio mit Bernd');
+    expect(bernd.streamUrl, 'http://67.249.184.45:8015/');
+    expect(bernd.imageUrl, 'https://cdn.example.com/blasmusik.png');
+    expect(bernd.categories, ['Blasmusik', 'Folk', 'Marsch']);
+    expect(bernd.subtitle, 'Blasmusik • Austria');
+    expect(bernd.createdAt, isNotNull);
+  });
+
+  test('RadioAudioController pause & resume reconnects to live stream feed instead of resuming stale buffer', () async {
+    final audio = RadioAudioController.instance;
+    await audio.stop();
+
+    const station = RadioStationModel(
+      id: 'live-1',
+      name: 'Live FM',
+      frequency: '98.7 FM',
+      subtitle: 'Pop & Hits',
+      imageUrl: '',
+      streamUrl: 'https://stream.example.com/live.mp3',
+    );
+
+    final baselineReconnects = audio.liveReconnectCount;
+    await audio.play(station, const [station]);
+    expect(audio.state.isPlaying, isTrue);
+    expect(audio.state.currentStation?.id, 'live-1');
+
+    // Pausing drops playback while retaining the active station
+    await audio.pause();
+    expect(audio.state.isPlaying, isFalse);
+    expect(audio.state.currentStation?.id, 'live-1');
+
+    // Resuming reconnects directly to the live feed
+    await audio.resume();
+    expect(audio.state.isPlaying, isTrue);
+    expect(audio.liveReconnectCount, equals(baselineReconnects + 1));
+
+    // Toggle also pauses cleanly and reconnects live on next toggle
+    audio.togglePlayPause();
+    expect(audio.state.isPlaying, isFalse);
+    audio.togglePlayPause();
+    expect(audio.state.isPlaying, isTrue);
+    expect(audio.liveReconnectCount, equals(baselineReconnects + 2));
+
+    await audio.stop();
+  });
+
+  testWidgets(
+      'Now Playing removes sliding bubbles and keeps Music/Podcast/Radio separate; Library displays Podcast & Radio data',
+      (WidgetTester tester) async {
+    DundaStateController.instance.resetToDefaults();
+    await RadioAudioController.instance.stop();
+
+    // 1. Music Now Playing: no 98.9 FM Live, no Radio mention, and no sliding dot bubbles
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: DundaMusicPlayerScreen(),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(find.textContaining('98.9 FM Live'), findsNothing);
+    expect(find.textContaining('Live Radio FM'), findsNothing);
+
+    // Check Track 2 (Petticoat) uses music metadata instead of '98.9 FM Live'
+    DundaStateController.instance.selectTrackByIndex(2);
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(find.textContaining('98.9'), findsNothing);
+    expect(find.text('Zed Hip-Hop • Studio Cut'), findsOneWidget);
+
+    // 2. Library includes Podcasts & Radio sections and quick categories
+    RadioFavoritesController.instance.clear();
+    await tester.pumpWidget(
+      MaterialApp(
+        key: UniqueKey(),
+        home: const DundaLibraryScreen(),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 250));
+
+    expect(find.text('Podcasts'), findsOneWidget);
+    expect(find.text('Radio'), findsOneWidget);
+    expect(find.byKey(const Key('library_podcasts_section')), findsOneWidget);
+    expect(find.byKey(const Key('library_radio_section')), findsOneWidget);
+    expect(find.text('SAVED PODCASTS'), findsOneWidget);
+    expect(find.text('That Zed Podcast'), findsOneWidget);
+    expect(find.text('RADIO STATIONS'), findsOneWidget);
+  });
+
+  test('RadioApiService parses malformed live Cloudflare payload with missing brace and Python booleans', () {
+    const malformedLivePayload =
+        '{"radio-stations":[{"document ID":"cZRDzoC98shFE9AzoxfZ","name":"Capitalk 100.4FM","logoUrl":"http://localhost:3000/assets/images/radio_logos/capital_fm12.webp","url":"https://edge.iono.fm/xice/162_medium.aac","category":"Music","country":"Zimbabwe ","language":"English","rating":3,"isKidsFriendly":True,"isExplicit":false,"disabled":false},"document ID":"cZRDzoC982DFE9AzoxfZ","name":"NPR News","logoUrl":"http://localhost:3000/assets/images/radio_logos/nprnews.webp","url":"https://npr-ice.streamguys1.com/live.mp3","category":"News","country":"USA","language":"English","rating":3,"isKidsFriendly":false,"isExplicit":false,"disabled":false}]}';
+
+    final stations = RadioApiService.parseStations(malformedLivePayload);
+    expect(stations.length, 2);
+    expect(stations[0].name, 'Capitalk 100.4FM');
+    expect(stations[1].id, 'cZRDzoC982DFE9AzoxfZ');
+    expect(stations[1].name, 'NPR News');
   });
 }

@@ -146,11 +146,28 @@ class _DundaLibraryArtistsScreenState extends State<DundaLibraryArtistsScreen> {
                       _buildSearchField(),
                       const SizedBox(height: 14),
                     ],
-                    Text(
-                      '${artists.length} artists in your library',
-                      style: DundaTypography.bodySm(
-                        color: DundaColors.onSurfaceVariant,
-                      ),
+                    Row(
+                      children: [
+                        Container(
+                          width: 4,
+                          height: 16,
+                          decoration: BoxDecoration(
+                            color: DundaColors.secondary,
+                            borderRadius: BorderRadius.circular(9999),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            '${artists.length} artists in your library',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: DundaTypography.bodySm(
+                              color: DundaColors.onSurfaceVariant,
+                            ).copyWith(fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 14),
                     _buildArtistGrid(artists),
@@ -347,6 +364,9 @@ class _DundaLibraryArtistsScreenState extends State<DundaLibraryArtistsScreen> {
         decoration: BoxDecoration(
           color: DundaColors.surfaceContainer,
           borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+            color: DundaColors.surfaceDim.withValues(alpha: 0.7),
+          ),
           boxShadow: _cardShadow,
         ),
         child: Column(

@@ -8,6 +8,7 @@ Future<String> httpGetText(Uri uri, Duration timeout) async {
   try {
     final request = await client.getUrl(uri).timeout(timeout);
     request.headers.set(HttpHeaders.acceptHeader, 'application/json');
+    request.headers.set(HttpHeaders.cacheControlHeader, 'no-cache');
     request.headers.set(HttpHeaders.userAgentHeader, 'DundaMusic/1.0');
     final response = await request.close().timeout(timeout);
     if (response.statusCode < 200 || response.statusCode >= 300) {
@@ -32,7 +33,7 @@ void webAudioPlay(
 
 void webAudioPause() {}
 
-void webAudioResume() {}
+void webAudioResume(String liveUrl, double volume) {}
 
 void webAudioSetVolume(double volume) {}
 

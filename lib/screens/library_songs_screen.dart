@@ -2,6 +2,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import '../main.dart';
 import '../state/dunda_state_controller.dart';
+import '../widgets/add_to_playlist_sheet.dart';
+import '../widgets/dunda_bottom_nav_bar.dart';
 import '../widgets/dunda_mini_player.dart';
 import '../widgets/library_toggle_button.dart';
 import '../widgets/swipeable_song_row.dart';
@@ -815,8 +817,9 @@ class _DundaLibrarySongsScreenState extends State<DundaLibrarySongsScreen> {
             ),
             const SizedBox(width: 4),
             PressableScaleButton(
+              key: Key('song_menu_${song.id}'),
               pressedScale: 0.90,
-              onTap: () => _playSong(song, openPlayer: true),
+              onTap: () => _openSongActionsSheet(song),
               child: const SizedBox(
                 width: 32,
                 height: 32,
@@ -834,6 +837,124 @@ class _DundaLibrarySongsScreenState extends State<DundaLibrarySongsScreen> {
     );
   }
 
+  void _openSongActionsSheet(_SongVaultItem song) {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: DundaColors.surfaceContainer,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      ),
+      builder: (sheetCtx) {
+        final isDownloaded = _appState.isSongDownloaded(song.title);
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 14, 20, 18),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Center(
+                  child: Container(
+                    width: 38,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: DundaColors.surfaceDim,
+                      borderRadius: BorderRadius.circular(9999),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  song.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: DundaTypography.titleSm(
+                    color: DundaColors.onSurface,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                Text(
+                  '${song.artist} • ${song.genre}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: DundaTypography.bodySm(
+                    color: DundaColors.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                ListTile(
+                  dense: true,
+                  leading: const Icon(
+                    Icons.playlist_add_rounded,
+                    color: DundaColors.secondary,
+                  ),
+                  title: const Text('Add to Playlist'),
+                  onTap: () {
+                    Navigator.of(sheetCtx).pop();
+                    showAddToPlaylistSheet(
+                      context,
+                      title: song.title,
+                      artist: song.artist,
+                      duration: song.duration,
+                      imageUrl: song.imageUrl,
+                    );
+                  },
+                ),
+                ListTile(
+                  dense: true,
+                  leading: const Icon(
+                    Icons.queue_music_rounded,
+                    color: DundaColors.secondary,
+                  ),
+                  title: const Text('Add to Up Next Queue'),
+                  onTap: () {
+                    Navigator.of(sheetCtx).pop();
+                    _appState.addToQueue(song.title);
+                    showDundaToast(context, 'Added "${song.title}" to queue');
+                  },
+                ),
+                ListTile(
+                  dense: true,
+                  leading: Icon(
+                    isDownloaded
+                        ? Icons.download_done_rounded
+                        : Icons.download_rounded,
+                    color: DundaColors.secondary,
+                  ),
+                  title: Text(
+                    isDownloaded ? 'Remove Offline Download' : 'Download Offline',
+                  ),
+                  onTap: () {
+                    Navigator.of(sheetCtx).pop();
+                    _appState.toggleDownloadSong(song.title);
+                    showDundaToast(
+                      context,
+                      isDownloaded
+                          ? 'Removed "${song.title}" from offline downloads'
+                          : 'Downloaded "${song.title}" & saved to Library',
+                    );
+                  },
+                ),
+                ListTile(
+                  dense: true,
+                  leading: const Icon(
+                    Icons.album_rounded,
+                    color: DundaColors.secondary,
+                  ),
+                  title: const Text('Open Release Details'),
+                  onTap: () {
+                    Navigator.of(sheetCtx).pop();
+                    _openSongRelease(song);
+                  },
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   Widget _buildDockedMiniPlayer() {
     final active = _activeSong;
     return DundaMiniPlayer(
@@ -847,105 +968,9 @@ class _DundaLibrarySongsScreenState extends State<DundaLibrarySongsScreen> {
   }
 
   Widget _buildBottomNavBar(double bottomPadding) {
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-        child: Container(
-          padding: EdgeInsets.only(bottom: bottomPadding),
-          decoration: BoxDecoration(
-            color: DundaColors.surfaceContainerLowest.withValues(alpha: 0.92),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.08),
-                blurRadius: 12,
-                offset: const Offset(0, -2),
-              ),
-            ],
-          ),
-          child: SizedBox(
-            height: 64,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                _SongsBottomNavTab(
-                  icon: Icons.radio_outlined,
-                  label: 'Home',
-                  isActive: false,
-                  onTap: () =>
-                      Navigator.of(context).pushReplacementNamed('/home'),
-                ),
-                _SongsBottomNavTab(
-                  icon: Icons.travel_explore_rounded,
-                  label: 'Explore',
-                  isActive: false,
-                  onTap: () =>
-                      Navigator.of(context).pushReplacementNamed('/explore'),
-                ),
-                _SongsBottomNavTab(
-                  icon: Icons.waves_rounded,
-                  label: 'Library',
-                  isActive: true,
-                  onTap: () =>
-                      Navigator.of(context).pushReplacementNamed('/library'),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _SongsBottomNavTab extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final bool isActive;
-  final VoidCallback onTap;
-
-  const _SongsBottomNavTab({
-    required this.icon,
-    required this.label,
-    required this.isActive,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final color = isActive
-        ? DundaColors.secondary
-        : DundaColors.onSurfaceVariant;
-    return Expanded(
-      child: InkWell(
-        onTap: onTap,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
-              decoration: BoxDecoration(
-                color: isActive
-                    ? DundaColors.primaryContainer
-                    : Colors.transparent,
-                borderRadius: BorderRadius.circular(9999),
-              ),
-              child: Icon(
-                icon,
-                size: 22,
-                color: color,
-              ),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              label,
-              style: DundaTypography.labelSm(
-                color: color,
-                fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
-              ),
-            ),
-          ],
-        ),
-      ),
+    return DundaBottomNavBar(
+      activeTab: 'library',
+      bottomPadding: bottomPadding,
     );
   }
 }

@@ -422,6 +422,11 @@ class _DundaCreatorCatalogScreenState extends State<DundaCreatorCatalogScreen> {
                 ],
               ),
             ),
+            AddToLibraryIcon(
+              size: 19,
+              isInLibrary: _appState.isSongInLibrary(cleanTitle),
+              onAdd: () => _appState.addSongToLibrary(cleanTitle),
+            ),
             DownloadOfflineIcon(
               size: 19,
               buttonSize: 30,
@@ -436,11 +441,6 @@ class _DundaCreatorCatalogScreenState extends State<DundaCreatorCatalogScreen> {
                       : 'Downloaded "$cleanTitle" & added to Library',
                 );
               },
-            ),
-            AddToLibraryIcon(
-              size: 19,
-              isInLibrary: _appState.isSongInLibrary(cleanTitle),
-              onAdd: () => _appState.addSongToLibrary(cleanTitle),
             ),
             const SizedBox(width: 4),
             PressableScaleButton(

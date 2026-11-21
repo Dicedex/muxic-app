@@ -361,8 +361,146 @@ class _DundaPlaylistDetailScreenState extends State<DundaPlaylistDetailScreen> {
     super.dispose();
   }
 
+  bool _isEditingTracks = false;
+
   void _onStateChanged() {
     if (mounted) setState(() {});
+  }
+
+  List<DundaPlaylistSongEntry> _defaultEntries(DundaPlaylistData playlist) {
+    return playlist.tracks
+        .map(
+          (t) => DundaPlaylistSongEntry(
+            id: t.id,
+            title: t.title,
+            artist: t.artist,
+            albumTitle: t.albumTitle,
+            duration: t.duration,
+            imageUrl: t.imageUrl,
+          ),
+        )
+        .toList();
+  }
+
+  List<DundaPlaylistTrack> _resolvedTracks(DundaPlaylistData playlist) {
+    return _appState
+        .resolvePlaylistTracks(playlist.id, _defaultEntries(playlist))
+        .map(
+          (e) => DundaPlaylistTrack(
+            id: e.id,
+            title: e.title,
+            artist: e.artist,
+            albumTitle: e.albumTitle,
+            duration: e.duration,
+            imageUrl: e.imageUrl,
+          ),
+        )
+        .toList();
+  }
+
+  void _openQuickAddSongSheet(DundaPlaylistData playlist) {
+    final defaults = _defaultEntries(playlist);
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: DundaColors.surfaceContainer,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      ),
+      builder: (sheetCtx) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  'Add Songs to ${playlist.title}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: DundaTypography.headlineMd(
+                    color: DundaColors.onSurface,
+                  ).copyWith(fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 12),
+                Flexible(
+                  child: ListView.separated(
+                    shrinkWrap: true,
+                    itemCount: DundaStateController.catalogTracks.length,
+                    separatorBuilder: (_, __) => Divider(
+                      height: 1,
+                      color: DundaColors.surfaceDim.withValues(alpha: 0.8),
+                    ),
+                    itemBuilder: (_, idx) {
+                      final cat = DundaStateController.catalogTracks[idx];
+                      return ListTile(
+                        dense: true,
+                        contentPadding: EdgeInsets.zero,
+                        leading: ClipRRect(
+                          borderRadius: BorderRadius.circular(8),
+                          child: SizedBox(
+                            width: 40,
+                            height: 40,
+                            child: Image.network(
+                              cat.artworkUrl,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) => Container(
+                                color: DundaColors.primaryContainer,
+                                child: const Icon(
+                                  Icons.music_note_rounded,
+                                  color: DundaColors.secondary,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        title: Text(
+                          cat.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: DundaTypography.titleSm(
+                            color: DundaColors.onSurface,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        subtitle: Text(
+                          cat.artist,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        trailing: const Icon(
+                          Icons.add_circle_outline_rounded,
+                          color: DundaColors.secondary,
+                        ),
+                        onTap: () {
+                          _appState.addTrackToPlaylist(
+                            playlistId: playlist.id,
+                            baseDefaults: defaults,
+                            track: DundaPlaylistSongEntry(
+                              id: 'cat_${cat.id}',
+                              title: cat.title,
+                              artist: cat.artist,
+                              albumTitle: cat.genreStationSubtitle,
+                              duration: cat.formattedDuration,
+                              imageUrl: cat.artworkUrl,
+                            ),
+                          );
+                          Navigator.of(sheetCtx).pop();
+                          showDundaToast(
+                            context,
+                            'Added "${cat.title}" to "${playlist.title}"',
+                          );
+                        },
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
 
   List<BoxShadow> get _cardShadow => [
@@ -431,23 +569,90 @@ class _DundaPlaylistDetailScreenState extends State<DundaPlaylistDetailScreen> {
                     const SizedBox(height: 20),
 
                     // Songs Section Header
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          'Songs',
-                          style: DundaTypography.headlineMd(
-                            color: DundaColors.onSurface,
-                          ).copyWith(fontWeight: FontWeight.w700),
-                        ),
-                        Text(
-                          '${playlist.trackCount} ${playlist.trackCount == 1 ? 'track' : 'tracks'}',
-                          style: DundaTypography.labelMd(
-                            color: DundaColors.secondary,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
+                    Builder(
+                      builder: (context) {
+                        final tracks = _resolvedTracks(playlist);
+                        return Row(
+                          children: [
+                            Container(
+                              width: 4,
+                              height: 22,
+                              decoration: BoxDecoration(
+                                color: DundaColors.secondary,
+                                borderRadius: BorderRadius.circular(9999),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                'Songs • ${tracks.length}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: DundaTypography.headlineMd(
+                                  color: DundaColors.onSurface,
+                                ).copyWith(fontWeight: FontWeight.w700),
+                              ),
+                            ),
+                            PressableScaleButton(
+                              key: const Key('playlist_quick_add_song_button'),
+                              pressedScale: 0.94,
+                              onTap: () => _openQuickAddSongSheet(playlist),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 5,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: DundaColors.surfaceContainer,
+                                  borderRadius: BorderRadius.circular(9999),
+                                  border: Border.all(
+                                    color: DundaColors.surfaceDim,
+                                  ),
+                                ),
+                                child: Text(
+                                  '+ Add',
+                                  style: DundaTypography.labelSm(
+                                    color: DundaColors.secondary,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            PressableScaleButton(
+                              key: const Key('playlist_edit_mode_button'),
+                              pressedScale: 0.94,
+                              onTap: () => setState(
+                                () => _isEditingTracks = !_isEditingTracks,
+                              ),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 5,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: _isEditingTracks
+                                      ? DundaColors.secondary
+                                      : DundaColors.surfaceContainer,
+                                  borderRadius: BorderRadius.circular(9999),
+                                  border: Border.all(
+                                    color: DundaColors.surfaceDim,
+                                  ),
+                                ),
+                                child: Text(
+                                  _isEditingTracks ? 'Done' : 'Edit',
+                                  style: DundaTypography.labelSm(
+                                    color: _isEditingTracks
+                                        ? DundaColors.primary
+                                        : DundaColors.onSurface,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        );
+                      },
                     ),
                     const SizedBox(height: 10),
 
@@ -724,8 +929,9 @@ class _DundaPlaylistDetailScreenState extends State<DundaPlaylistDetailScreen> {
           child: PressableScaleButton(
             pressedScale: 0.97,
             onTap: () {
-              if (playlist.tracks.isNotEmpty) {
-                _playTrack(playlist.tracks.first, openPlayer: true);
+              final tracks = _resolvedTracks(playlist);
+              if (tracks.isNotEmpty) {
+                _playTrack(tracks.first, openPlayer: true);
               }
             },
             child: Container(
@@ -769,8 +975,9 @@ class _DundaPlaylistDetailScreenState extends State<DundaPlaylistDetailScreen> {
               if (!_appState.isShuffleEnabled) {
                 _appState.toggleShuffle();
               }
-              if (playlist.tracks.isNotEmpty) {
-                _playTrack(playlist.tracks.last, openPlayer: true);
+              final tracks = _resolvedTracks(playlist);
+              if (tracks.isNotEmpty) {
+                _playTrack(tracks.last, openPlayer: true);
               }
             },
             child: Container(
@@ -811,12 +1018,17 @@ class _DundaPlaylistDetailScreenState extends State<DundaPlaylistDetailScreen> {
   }
 
   Widget _buildTrackListCard(DundaPlaylistData playlist) {
-    if (playlist.tracks.isEmpty) {
+    final tracks = _resolvedTracks(playlist);
+    final defaults = _defaultEntries(playlist);
+    if (tracks.isEmpty) {
       return Container(
         padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(
           color: DundaColors.surfaceContainer,
           borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: DundaColors.surfaceDim.withValues(alpha: 0.7),
+          ),
           boxShadow: _cardShadow,
         ),
         child: Column(
@@ -852,18 +1064,27 @@ class _DundaPlaylistDetailScreenState extends State<DundaPlaylistDetailScreen> {
       decoration: BoxDecoration(
         color: DundaColors.surfaceContainer,
         borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: DundaColors.surfaceDim.withValues(alpha: 0.7),
+        ),
         boxShadow: _cardShadow,
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
         children: [
-          for (int i = 0; i < playlist.tracks.length; i++) ...[
+          for (int i = 0; i < tracks.length; i++) ...[
             SwipeableSongRow(
-              songKey: 'playlist_${playlist.id}_${playlist.tracks[i].id}',
-              songTitle: playlist.tracks[i].title,
-              child: _buildTrackRow(playlist.tracks[i]),
+              songKey: 'playlist_${playlist.id}_${tracks[i].id}',
+              songTitle: tracks[i].title,
+              child: _buildTrackRow(
+                tracks[i],
+                playlist: playlist,
+                defaults: defaults,
+                index: i,
+                totalCount: tracks.length,
+              ),
             ),
-            if (i < playlist.tracks.length - 1)
+            if (i < tracks.length - 1)
               Divider(
                 height: 1,
                 indent: 72,
@@ -891,7 +1112,13 @@ class _DundaPlaylistDetailScreenState extends State<DundaPlaylistDetailScreen> {
     );
   }
 
-  Widget _buildTrackRow(DundaPlaylistTrack track) {
+  Widget _buildTrackRow(
+    DundaPlaylistTrack track, {
+    required DundaPlaylistData playlist,
+    required List<DundaPlaylistSongEntry> defaults,
+    required int index,
+    required int totalCount,
+  }) {
     final isCurrent = _activeTrackId == track.id;
     final isPlayingCurrent = isCurrent && _appState.isPlaying;
 
@@ -965,58 +1192,127 @@ class _DundaPlaylistDetailScreenState extends State<DundaPlaylistDetailScreen> {
               ),
             ),
             const SizedBox(width: 4),
-            DownloadOfflineIcon(
-              size: 18,
-              buttonSize: 28,
-              isDownloaded: _appState.isSongDownloaded(track.title),
-              onToggle: () {
-                final wasDownloaded = _appState.isSongDownloaded(track.title);
-                _appState.toggleDownloadSong(track.title);
-                showDundaToast(
-                  context,
-                  wasDownloaded
-                      ? 'Removed "${track.title}" from downloads'
-                      : 'Downloaded "${track.title}" & added to Library',
-                );
-              },
-            ),
-            AddToLibraryIcon(
-              size: 18,
-              isInLibrary: _appState.isSongInLibrary(track.title),
-              onAdd: () {
-                _appState.addSongToLibrary(track.title);
-                showDundaToast(context, 'Added "${track.title}" to Songs');
-              },
-            ),
-            Text(
-              track.duration,
-              style: DundaTypography.bodySm(
-                color: DundaColors.onSurfaceVariant,
-              ).copyWith(fontSize: 11.5),
-            ),
-            const SizedBox(width: 10),
-            PressableScaleButton(
-              pressedScale: 0.90,
-              onTap: () => _toggleTrackPlayPause(track),
-              child: Container(
-                width: 32,
-                height: 32,
-                decoration: BoxDecoration(
-                  color: isCurrent
+            if (_isEditingTracks) ...[
+              IconButton(
+                key: Key('move_up_track_${track.id}'),
+                iconSize: 18,
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+                onPressed: index > 0
+                    ? () => _appState.reorderPlaylistTrack(
+                          playlistId: playlist.id,
+                          oldIndex: index,
+                          newIndex: index - 1,
+                          baseDefaults: defaults,
+                        )
+                    : null,
+                icon: Icon(
+                  Icons.arrow_upward_rounded,
+                  color: index > 0
                       ? DundaColors.secondary
-                      : DundaColors.surfaceDim,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  isPlayingCurrent
-                      ? Icons.pause_rounded
-                      : Icons.play_arrow_rounded,
-                  size: 18,
-                  color:
-                      isCurrent ? DundaColors.primary : DundaColors.onSurface,
+                      : DundaColors.onSurfaceVariant.withValues(alpha: 0.4),
                 ),
               ),
-            ),
+              IconButton(
+                key: Key('move_down_track_${track.id}'),
+                iconSize: 18,
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+                onPressed: index < totalCount - 1
+                    ? () => _appState.reorderPlaylistTrack(
+                          playlistId: playlist.id,
+                          oldIndex: index,
+                          newIndex: index + 1,
+                          baseDefaults: defaults,
+                        )
+                    : null,
+                icon: Icon(
+                  Icons.arrow_downward_rounded,
+                  color: index < totalCount - 1
+                      ? DundaColors.secondary
+                      : DundaColors.onSurfaceVariant.withValues(alpha: 0.4),
+                ),
+              ),
+              IconButton(
+                key: Key('remove_playlist_track_${track.id}'),
+                iconSize: 20,
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
+                onPressed: () {
+                  _appState.removeTrackFromPlaylist(
+                    playlistId: playlist.id,
+                    trackId: track.id,
+                    baseDefaults: defaults,
+                  );
+                  showDundaToast(
+                    context,
+                    'Removed "${track.title}" from "${playlist.title}"',
+                  );
+                },
+                icon: const Icon(
+                  Icons.remove_circle_outline_rounded,
+                  color: DundaColors.error,
+                ),
+              ),
+            ] else ...[
+              AddToLibraryIcon(
+                size: 18,
+                isInLibrary: _appState.isSongInLibrary(track.title),
+                onAdd: () {
+                  _appState.addSongToLibrary(track.title);
+                  showDundaToast(context, 'Added "${track.title}" to Songs');
+                },
+              ),
+              DownloadOfflineIcon(
+                size: 18,
+                buttonSize: 28,
+                isDownloaded: _appState.isSongDownloaded(track.title),
+                onToggle: () {
+                  final wasDownloaded = _appState.isSongDownloaded(track.title);
+                  _appState.toggleDownloadSong(track.title);
+                  showDundaToast(
+                    context,
+                    wasDownloaded
+                        ? 'Removed "${track.title}" from downloads'
+                        : 'Downloaded "${track.title}" & added to Library',
+                  );
+                },
+              ),
+              const SizedBox(width: 4),
+              SizedBox(
+                width: 36,
+                child: Text(
+                  track.duration,
+                  textAlign: TextAlign.right,
+                  style: DundaTypography.bodySm(
+                    color: DundaColors.onSurfaceVariant,
+                  ).copyWith(fontSize: 11.5),
+                ),
+              ),
+              const SizedBox(width: 10),
+              PressableScaleButton(
+                pressedScale: 0.90,
+                onTap: () => _toggleTrackPlayPause(track),
+                child: Container(
+                  width: 32,
+                  height: 32,
+                  decoration: BoxDecoration(
+                    color: isCurrent
+                        ? DundaColors.secondary
+                        : DundaColors.surfaceDim,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    isPlayingCurrent
+                        ? Icons.pause_rounded
+                        : Icons.play_arrow_rounded,
+                    size: 18,
+                    color:
+                        isCurrent ? DundaColors.primary : DundaColors.onSurface,
+                  ),
+                ),
+              ),
+            ],
           ],
         ),
       ),

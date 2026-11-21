@@ -1727,6 +1727,11 @@ class _ArtistTrackRowItemState extends State<_ArtistTrackRowItem> {
                       return Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
+                          AddToLibraryIcon(
+                            size: 18,
+                            isInLibrary: appState.isSongInLibrary(t.title),
+                            onAdd: () => appState.addSongToLibrary(t.title),
+                          ),
                           DownloadOfflineIcon(
                             size: 18,
                             buttonSize: 28,
@@ -1742,11 +1747,6 @@ class _ArtistTrackRowItemState extends State<_ArtistTrackRowItem> {
                                     : 'Downloaded "${t.title}" & added to Library',
                               );
                             },
-                          ),
-                          AddToLibraryIcon(
-                            size: 18,
-                            isInLibrary: appState.isSongInLibrary(t.title),
-                            onAdd: () => appState.addSongToLibrary(t.title),
                           ),
                         ],
                       );

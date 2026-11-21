@@ -1,4 +1,44 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+
+/// Represents a song entry stored inside a playlist.
+class DundaPlaylistSongEntry {
+  final String id;
+  final String title;
+  final String artist;
+  final String albumTitle;
+  final String duration;
+  final String imageUrl;
+
+  const DundaPlaylistSongEntry({
+    required this.id,
+    required this.title,
+    required this.artist,
+    required this.albumTitle,
+    required this.duration,
+    required this.imageUrl,
+  });
+}
+
+/// Represents a user-created custom playlist stored in global state.
+class DundaCustomPlaylistEntry {
+  final String id;
+  final String title;
+  final String subtitle;
+  final String description;
+  final String creatorName;
+  final String creatorHandle;
+  final String imageUrl;
+
+  const DundaCustomPlaylistEntry({
+    required this.id,
+    required this.title,
+    required this.subtitle,
+    required this.description,
+    required this.creatorName,
+    required this.creatorHandle,
+    required this.imageUrl,
+  });
+}
 
 /// Represents a playable music track in the Dunda ecosystem.
 class DundaTrack {
@@ -67,6 +107,29 @@ class DundaStudioWireMessage {
   });
 }
 
+/// Represents a saved podcast show or episode surfaced in My Library.
+class DundaLibraryPodcastItem {
+  final String id;
+  final String title;
+  final String hostOrShow;
+  final String category;
+  final String durationLabel;
+  final String imageUrl;
+  final bool isEpisode;
+  final bool isDownloaded;
+
+  const DundaLibraryPodcastItem({
+    required this.id,
+    required this.title,
+    required this.hostOrShow,
+    required this.category,
+    required this.durationLabel,
+    required this.imageUrl,
+    this.isEpisode = true,
+    this.isDownloaded = false,
+  });
+}
+
 /// Central reactive state controller shared across all 11 Dunda screens.
 class DundaStateController extends ChangeNotifier {
   DundaStateController._internal();
@@ -83,7 +146,7 @@ class DundaStateController extends ChangeNotifier {
       shortMiniPlayerTitle: 'Yo Maps - Aweah',
       artist: 'Yo Maps',
       producerCredit: 'Prod. by Mr Stash (Kalandanya Music)',
-      genreStationSubtitle: 'Afro-Pop • Live Radio FM',
+      genreStationSubtitle: 'Afro-Pop • Single',
       artworkUrl:
           'https://lh3.googleusercontent.com/aida-public/AB6AXuBaYj_aFRVmBoB7L7ojK84WxiQtf0Skk3gwcin4HT76PmwVZBfR31BGzpNCoQVil1p-H7Gos60ZKjZx3l_H-rbSkK4oITQjejPfQ1hwQdIAFePGeVcmnkBVUrMRuN6DTtvVomIPM4W-Wv4nFEIZxYWtYCBeco3ek3ppHjYPT198mxRVvU00Pco19yfBWV7DN0ECAwSJ4_6ixsB5ak-uEXm5LcMXRY3xxI10K-4ucM0',
       durationSeconds: 222, // 03:42
@@ -94,7 +157,7 @@ class DundaStateController extends ChangeNotifier {
       shortMiniPlayerTitle: 'Dizmo ft. Jae Cash - Fwedede',
       artist: 'Dizmo ft. Jae Cash',
       producerCredit: 'Prod. by Miles (XYZ Vault)',
-      genreStationSubtitle: 'Global Hip-Hop • Live Mix',
+      genreStationSubtitle: 'Zed Hip-Hop • Single',
       artworkUrl:
           'https://lh3.googleusercontent.com/aida-public/AB6AXuDwN__A6qe8rBHSg7DqWnoxJGWoAz3-Pqct9pyigqsVWOwiE5a_0alAPprwZH8-32vOxFJm2-MnZ2TDPayxp9AzkmhgiOSJQv_F7VvAkrDM7LW_uH0b-Yy8tug9jECdQoz6lafh6mSPKE3_8JPbR9mAPFivKHHTcR6fJ0ylFZd0yHarMoiCLL7NxgIT-gh03Rj_rjQIjz758E_YgOoboUc5PdnpzNYfLl8JeAeZXrY',
       durationSeconds: 204, // 03:24
@@ -105,7 +168,7 @@ class DundaStateController extends ChangeNotifier {
       shortMiniPlayerTitle: 'Chef 187 - Petticoat',
       artist: 'Chef 187',
       producerCredit: 'Prod. by Tonny Breezy',
-      genreStationSubtitle: 'Rap • 98.9 FM Live',
+      genreStationSubtitle: 'Zed Hip-Hop • Studio Cut',
       artworkUrl:
           'https://lh3.googleusercontent.com/aida-public/AB6AXuBaYj_aFRVmBoB7L7ojK84WxiQtf0Skk3gwcin4HT76PmwVZBfR31BGzpNCoQVil1p-H7Gos60ZKjZx3l_H-rbSkK4oITQjejPfQ1hwQdIAFePGeVcmnkBVUrMRuN6DTtvVomIPM4W-Wv4nFEIZxYWtYCBeco3ek3ppHjYPT198mxRVvU00Pco19yfBWV7DN0ECAwSJ4_6ixsB5ak-uEXm5LcMXRY3xxI10K-4ucM0',
       durationSeconds: 238, // 03:58
@@ -116,7 +179,7 @@ class DundaStateController extends ChangeNotifier {
       shortMiniPlayerTitle: 'Yo Maps - Komando',
       artist: 'Yo Maps',
       producerCredit: 'Prod. by Maps Beats & C-Mark',
-      genreStationSubtitle: 'Afro-Soul • Deluxe Live',
+      genreStationSubtitle: 'Afro-Soul • Deluxe Edition',
       artworkUrl:
           'https://lh3.googleusercontent.com/aida-public/AB6AXuBaYj_aFRVmBoB7L7ojK84WxiQtf0Skk3gwcin4HT76PmwVZBfR31BGzpNCoQVil1p-H7Gos60ZKjZx3l_H-rbSkK4oITQjejPfQ1hwQdIAFePGeVcmnkBVUrMRuN6DTtvVomIPM4W-Wv4nFEIZxYWtYCBeco3ek3ppHjYPT198mxRVvU00Pco19yfBWV7DN0ECAwSJ4_6ixsB5ak-uEXm5LcMXRY3xxI10K-4ucM0',
       durationSeconds: 238, // 03:58
@@ -177,10 +240,62 @@ class DundaStateController extends ChangeNotifier {
     'late_night_afrobeats',
   ];
 
+  static const List<DundaLibraryPodcastItem> catalogLibraryPodcasts = [
+    DundaLibraryPodcastItem(
+      id: 'show_1',
+      title: 'That Zed Podcast',
+      hostOrShow: 'Royce & K-Star',
+      category: 'Culture Talk',
+      durationLabel: '84K Listeners',
+      imageUrl:
+          'https://lh3.googleusercontent.com/aida-public/AB6AXuCi7W0vDU-E4-5YwtUQo0B1LAspW2uUksgGtsC8xToyNyGs6UxXdUeZ1y8mzyHDK6Ol3M1OrEKx9K_BbpbMyleqXGQGIvAxb4EG33QQKdYB3BvSQ3yKdlt3w6euX6LB0mGgtyiWCEdlSpDn3InPIwa6BChMRW5NRgASRL3B9jVR2UTvSIuwP1OE7il0288PdOvyNqpzJ6-WDad7C5QGoDmDRTbb0MsJD1QDw39Hcbc',
+      isEpisode: false,
+    ),
+    DundaLibraryPodcastItem(
+      id: 'ep_145',
+      title: 'Ep. 145: Behind ‘Aweah’ with Yo Maps',
+      hostOrShow: 'That Zed Podcast',
+      category: 'Beats History',
+      durationLabel: '58m • Downloaded',
+      imageUrl:
+          'https://lh3.googleusercontent.com/aida-public/AB6AXuAwSIkgiMt3k5-dDKloU5yQQ-5R3oTeFM1NnaPzplE917t3tx3y_OSWXcrVpNcm_dr0xND01uvfFrmq0JYyyLYq1UIfIV4pyLj1Evo2UHNuTwjGauGvo2yQKfeBwTpY9DHwj0iG5l3ZvMgc5bffvL9Zaak_YkeP4i83nsGCyaipE1XPw9Zes_8n0Za626D2uKAfnl51zDEw_2b6fRH-lmqDGx4LRJJVK6EDDdzGQDg',
+      isEpisode: true,
+      isDownloaded: true,
+    ),
+    DundaLibraryPodcastItem(
+      id: 'ep_142',
+      title: 'Ep. 142: Yo Maps on Scaling Beats to Global Arenas',
+      hostOrShow: 'That Zed Podcast',
+      category: 'Conversations',
+      durationLabel: '1h 12m',
+      imageUrl:
+          'https://lh3.googleusercontent.com/aida-public/AB6AXuA54dAH2T1jm9g9B3kENFxv80P3XF8B5UDEdT49kWPzhEcSLPOudIr-be7O0QENGx83m5p23uEfua6AiMxq0mtSn-aMAZUuwFcdXOHnjCt-LF-_CuTKj27Yaw3qj3cGCqDzQnY_vQ5lU7gI_5nVp3II8vfC709JV9i1TsGblnCE0L9eq2P6Dv_ErZLvThbFLUruBNGw9s18qMT8h-WePAEWD1d-pk8CIy0iz9eJJds',
+      isEpisode: true,
+    ),
+    DundaLibraryPodcastItem(
+      id: 'show_3',
+      title: 'Sound & Studio Masterclass',
+      hostOrShow: 'Mag44',
+      category: 'Production',
+      durationLabel: '41K Listeners',
+      imageUrl:
+          'https://lh3.googleusercontent.com/aida-public/AB6AXuA54dAH2T1jm9g9B3kENFxv80P3XF8B5UDEdT49kWPzhEcSLPOudIr-be7O0QENGx83m5p23uEfua6AiMxq0mtSn-aMAZUuwFcdXOHnjCt-LF-_CuTKj27Yaw3qj3cGCqDzQnY_vQ5lU7gI_5nVp3II8vfC709JV9i1TsGblnCE0L9eq2P6Dv_ErZLvThbFLUruBNGw9s18qMT8h-WePAEWD1d-pk8CIy0iz9eJJds',
+      isEpisode: false,
+    ),
+  ];
+
+  static const List<String> _defaultSavedPodcastIds = [
+    'show_1',
+    'ep_145',
+    'ep_142',
+    'show_3',
+  ];
+
   final Set<String> _likedTrackIds = {'aweah_vip'};
   Set<String>? _savedSongKeys;
   Set<String>? _savedAlbumIds;
   Set<String>? _savedPlaylistIds;
+  Set<String>? _savedPodcastIds;
   Set<String>? _downloadedSongKeys;
   Set<String>? _downloadedAlbumIds;
   Set<String>? _downloadedPlaylistIds;
@@ -195,6 +310,20 @@ class DundaStateController extends ChangeNotifier {
       _savedAlbumIds ??= Set<String>.from(_defaultSavedAlbumIds);
   Set<String> get _savedPlaylists =>
       _savedPlaylistIds ??= Set<String>.from(_defaultSavedPlaylistIds);
+  Set<String> get _savedPodcasts =>
+      _savedPodcastIds ??= Set<String>.from(_defaultSavedPodcastIds);
+  List<DundaLibraryPodcastItem> get savedPodcasts => catalogLibraryPodcasts
+      .where((item) => _savedPodcasts.contains(item.id))
+      .toList();
+  bool isPodcastSaved(String id) => _savedPodcasts.contains(id);
+  void toggleSavePodcast(String id) {
+    if (_savedPodcasts.contains(id)) {
+      _savedPodcasts.remove(id);
+    } else {
+      _savedPodcasts.add(id);
+    }
+    notifyListeners();
+  }
   Set<String> get _downloadedSongs => _downloadedSongKeys ??= <String>{};
   Set<String> get _downloadedAlbums => _downloadedAlbumIds ??= <String>{};
   Set<String> get _downloadedPlaylists =>
@@ -428,6 +557,142 @@ class DundaStateController extends ChangeNotifier {
     notifyListeners();
   }
 
+  void removeQueueItem(int index) {
+    final q = _queuedSongs;
+    if (index < 0 || index >= q.length) return;
+    q.removeAt(index);
+    notifyListeners();
+  }
+
+  void moveQueueItem(int oldIndex, int newIndex) {
+    final q = _queuedSongs;
+    if (oldIndex < 0 ||
+        oldIndex >= q.length ||
+        newIndex < 0 ||
+        newIndex >= q.length ||
+        oldIndex == newIndex) {
+      return;
+    }
+    final item = q.removeAt(oldIndex);
+    q.insert(newIndex, item);
+    notifyListeners();
+  }
+
+  void clearUserQueue() {
+    if (_queuedSongs.isEmpty) return;
+    _queuedSongs.clear();
+    notifyListeners();
+  }
+
+  // ---------------------------------------------------------------------------
+  // 2B. Playlist Editor & Custom Playlists State
+  // ---------------------------------------------------------------------------
+  final List<DundaCustomPlaylistEntry> _customPlaylists = [];
+  final Map<String, List<DundaPlaylistSongEntry>> _playlistTrackOverrides = {};
+
+  List<DundaCustomPlaylistEntry> get customPlaylists =>
+      List<DundaCustomPlaylistEntry>.unmodifiable(_customPlaylists);
+
+  List<DundaPlaylistSongEntry> resolvePlaylistTracks(
+    String playlistId,
+    List<DundaPlaylistSongEntry> defaultTracks,
+  ) {
+    final override = _playlistTrackOverrides[playlistId];
+    if (override != null) {
+      return List<DundaPlaylistSongEntry>.unmodifiable(override);
+    }
+    return List<DundaPlaylistSongEntry>.unmodifiable(defaultTracks);
+  }
+
+  DundaCustomPlaylistEntry createCustomPlaylist({
+    required String title,
+    String? imageUrl,
+    List<DundaPlaylistSongEntry> initialTracks = const [],
+  }) {
+    final trimmed = title.trim();
+    final safeTitle = trimmed.isEmpty ? 'My Dunda Mix' : trimmed;
+    final id =
+        'custom_${DateTime.now().millisecondsSinceEpoch}_${_customPlaylists.length}';
+    final entry = DundaCustomPlaylistEntry(
+      id: id,
+      title: safeTitle,
+      subtitle: initialTracks.isEmpty
+          ? 'Created just now'
+          : '${initialTracks.first.artist} • Personal Mix',
+      description: 'Custom personal playlist created in your Dunda offline library.',
+      creatorName: _userName,
+      creatorHandle: _userHandle,
+      imageUrl: (imageUrl != null && imageUrl.isNotEmpty)
+          ? imageUrl
+          : currentTrack.artworkUrl,
+    );
+    _customPlaylists.insert(0, entry);
+    _playlistTrackOverrides[id] = List<DundaPlaylistSongEntry>.from(initialTracks);
+    _savedPlaylists.add(id);
+    notifyListeners();
+    return entry;
+  }
+
+  void addTrackToPlaylist({
+    required String playlistId,
+    required DundaPlaylistSongEntry track,
+    List<DundaPlaylistSongEntry> baseDefaults = const [],
+  }) {
+    final list = _playlistTrackOverrides.putIfAbsent(
+      playlistId,
+      () => List<DundaPlaylistSongEntry>.from(baseDefaults),
+    );
+    final exists = list.any(
+      (t) =>
+          t.id == track.id ||
+          (t.title.toLowerCase() == track.title.toLowerCase() &&
+              t.artist.toLowerCase() == track.artist.toLowerCase()),
+    );
+    if (!exists) {
+      list.add(track);
+      _savedPlaylists.add(playlistId);
+      notifyListeners();
+    }
+  }
+
+  void removeTrackFromPlaylist({
+    required String playlistId,
+    required String trackId,
+    List<DundaPlaylistSongEntry> baseDefaults = const [],
+  }) {
+    final list = _playlistTrackOverrides.putIfAbsent(
+      playlistId,
+      () => List<DundaPlaylistSongEntry>.from(baseDefaults),
+    );
+    final before = list.length;
+    list.removeWhere((t) => t.id == trackId);
+    if (list.length != before) {
+      notifyListeners();
+    }
+  }
+
+  void reorderPlaylistTrack({
+    required String playlistId,
+    required int oldIndex,
+    required int newIndex,
+    List<DundaPlaylistSongEntry> baseDefaults = const [],
+  }) {
+    final list = _playlistTrackOverrides.putIfAbsent(
+      playlistId,
+      () => List<DundaPlaylistSongEntry>.from(baseDefaults),
+    );
+    if (oldIndex < 0 ||
+        oldIndex >= list.length ||
+        newIndex < 0 ||
+        newIndex >= list.length ||
+        oldIndex == newIndex) {
+      return;
+    }
+    final moved = list.removeAt(oldIndex);
+    list.insert(newIndex, moved);
+    notifyListeners();
+  }
+
   /// Plays an entire album or single release: starts the first track and
   /// queues all remaining tracks in order.
   void playRelease({
@@ -627,6 +892,10 @@ class DundaStateController extends ChangeNotifier {
   String _activePassName = '7-Day Unlimited Commuter';
   String _activePassExpiry = '3 Days, 14 Hours';
   double _activePassRemainingFraction = 0.58;
+  String _sleepTimerLabel = 'Off';
+  String _eqPreset = 'Zed Bass';
+  bool _busBassBoost = true;
+  ThemeMode _themeMode = ThemeMode.system;
 
   bool isArtistFollowed(String artistName) =>
       _followedArtists.contains(artistName);
@@ -640,6 +909,31 @@ class DundaStateController extends ChangeNotifier {
   String get activePassName => _activePassName;
   String get activePassExpiry => _activePassExpiry;
   double get activePassRemainingFraction => _activePassRemainingFraction;
+  String get sleepTimerLabel => _sleepTimerLabel;
+  String get eqPreset => _eqPreset;
+  bool get busBassBoost => _busBassBoost;
+  ThemeMode get themeMode => _themeMode;
+
+  void setSleepTimer(String label) {
+    _sleepTimerLabel = label;
+    notifyListeners();
+  }
+
+  void setEqPreset(String preset) {
+    _eqPreset = preset;
+    notifyListeners();
+  }
+
+  void toggleBusBassBoost() {
+    _busBassBoost = !_busBassBoost;
+    notifyListeners();
+  }
+
+  void setThemeMode(ThemeMode mode) {
+    if (_themeMode == mode) return;
+    _themeMode = mode;
+    notifyListeners();
+  }
 
   void updateUserProfile({
     required String name,
@@ -694,6 +988,7 @@ class DundaStateController extends ChangeNotifier {
     _savedSongKeys = Set<String>.from(_defaultSavedSongKeys);
     _savedAlbumIds = Set<String>.from(_defaultSavedAlbumIds);
     _savedPlaylistIds = Set<String>.from(_defaultSavedPlaylistIds);
+    _savedPodcastIds = Set<String>.from(_defaultSavedPodcastIds);
     _downloadedSongKeys = <String>{};
     _downloadedAlbumIds = <String>{};
     _downloadedPlaylistIds = <String>{};
@@ -719,6 +1014,12 @@ class DundaStateController extends ChangeNotifier {
     _activePassName = '7-Day Unlimited Commuter';
     _activePassExpiry = '3 Days, 14 Hours';
     _activePassRemainingFraction = 0.58;
+    _customPlaylists.clear();
+    _playlistTrackOverrides.clear();
+    _sleepTimerLabel = 'Off';
+    _eqPreset = 'Zed Bass';
+    _busBassBoost = true;
+    _themeMode = ThemeMode.system;
     notifyListeners();
   }
 }

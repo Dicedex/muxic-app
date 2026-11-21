@@ -128,51 +128,53 @@ class _DundaMiniPlayerState extends State<DundaMiniPlayer> {
                     borderRadius: BorderRadius.circular(16),
                     child: BackdropFilter(
                       filter: ui.ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: DundaColors.surfaceContainerHighest
-                              .withValues(alpha: 0.94),
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                            color:
-                                DundaColors.surfaceDim.withValues(alpha: 0.75),
-                            width: 1,
-                          ),
-                          boxShadow: DundaElevation.cardHigh,
-                        ),
-                        clipBehavior: Clip.antiAlias,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(12, 10, 6, 9),
-                              child: Row(
-                                children: [
-                                  // Artwork Thumbnail (matching Radio 46x46 rounded 10)
-                                  GestureDetector(
-                                    onTap: _expandNowPlaying,
-                                    child: ClipRRect(
-                                      borderRadius: BorderRadius.circular(10),
-                                      child: SizedBox(
-                                        width: 46,
-                                        height: 46,
-                                        child: Image.network(
-                                          displayArt,
-                                          fit: BoxFit.cover,
-                                          errorBuilder: (_, __, ___) =>
-                                              Container(
-                                            color: DundaColors.primaryContainer,
-                                            alignment: Alignment.center,
-                                            child: const Icon(
-                                              Icons.music_note_rounded,
-                                              color: DundaColors.secondary,
-                                              size: 22,
+                      child: Builder(
+                        builder: (context) {
+                          final p = DundaPalette.of(context);
+                          return Container(
+                            decoration: BoxDecoration(
+                              color: p.glassSurface,
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(
+                                color: p.border.withValues(alpha: 0.85),
+                                width: 1,
+                              ),
+                              boxShadow: p.highShadow,
+                            ),
+                            clipBehavior: Clip.antiAlias,
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Padding(
+                                  padding:
+                                      const EdgeInsets.fromLTRB(12, 10, 6, 9),
+                                  child: Row(
+                                    children: [
+                                      // Artwork Thumbnail (matching Radio 46x46 rounded 10)
+                                      GestureDetector(
+                                        onTap: _expandNowPlaying,
+                                        child: ClipRRect(
+                                          borderRadius:
+                                              BorderRadius.circular(10),
+                                          child: SizedBox(
+                                            width: 46,
+                                            height: 46,
+                                            child: DundaNetworkImage(
+                                              url: displayArt,
+                                              fit: BoxFit.cover,
+                                              errorWidget: Container(
+                                                color: p.accentSoft,
+                                                alignment: Alignment.center,
+                                                child: Icon(
+                                                  Icons.music_note_rounded,
+                                                  color: p.accent,
+                                                  size: 22,
+                                                ),
+                                              ),
                                             ),
                                           ),
                                         ),
                                       ),
-                                    ),
-                                  ),
                                   const SizedBox(width: 12),
 
                                   // Title + Status Subtitle (tap expands full player)
@@ -209,7 +211,7 @@ class _DundaMiniPlayerState extends State<DundaMiniPlayer> {
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
                                               style: DundaTypography.labelMd(
-                                                color: DundaColors.onSurface,
+                                                color: p.onSurface,
                                                 fontWeight: FontWeight.w700,
                                               ).copyWith(fontSize: 13),
                                             ),
@@ -219,8 +221,7 @@ class _DundaMiniPlayerState extends State<DundaMiniPlayer> {
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
                                               style: DundaTypography.labelSm(
-                                                color:
-                                                    DundaColors.onSurfaceVariant,
+                                                color: p.onSurfaceVariant,
                                                 fontWeight: FontWeight.w600,
                                               ),
                                             ),
@@ -246,8 +247,8 @@ class _DundaMiniPlayerState extends State<DundaMiniPlayer> {
                                         ),
                                         decoration: BoxDecoration(
                                           color: isPlaying
-                                              ? DundaColors.secondary
-                                              : DundaColors.onSurfaceVariant
+                                              ? p.accent
+                                              : p.onSurfaceVariant
                                                   .withValues(alpha: 0.4),
                                           borderRadius:
                                               BorderRadius.circular(2),
@@ -268,7 +269,7 @@ class _DundaMiniPlayerState extends State<DundaMiniPlayer> {
                                         isPlaying
                                             ? Icons.pause_rounded
                                             : Icons.play_arrow_rounded,
-                                        color: DundaColors.onSurface,
+                                        color: p.onSurface,
                                         size: 22,
                                       ),
                                     ),
@@ -284,9 +285,7 @@ class _DundaMiniPlayerState extends State<DundaMiniPlayer> {
                                         isSaved
                                             ? Icons.check_circle_rounded
                                             : Icons.add_circle_outline_rounded,
-                                        color: isSaved
-                                            ? DundaColors.secondary
-                                            : DundaColors.onSurface,
+                                        color: isSaved ? p.accent : p.onSurface,
                                         size: 20,
                                       ),
                                     ),
@@ -299,11 +298,11 @@ class _DundaMiniPlayerState extends State<DundaMiniPlayer> {
                                       pressedScale: 0.90,
                                       onTap: widget.onClose ??
                                           appState.dismissMiniPlayer,
-                                      child: const Padding(
-                                        padding: EdgeInsets.all(6),
+                                      child: Padding(
+                                        padding: const EdgeInsets.all(6),
                                         child: Icon(
                                           Icons.close_rounded,
-                                          color: DundaColors.onSurface,
+                                          color: p.onSurface,
                                           size: 20,
                                         ),
                                       ),
@@ -317,15 +316,14 @@ class _DundaMiniPlayerState extends State<DundaMiniPlayer> {
                             Container(
                               height: 2.5,
                               width: double.infinity,
-                              color:
-                                  DundaColors.surfaceDim.withValues(alpha: 0.8),
+                              color: p.cardSubtle.withValues(alpha: 0.8),
                               alignment: Alignment.centerLeft,
                               child: FractionallySizedBox(
                                 widthFactor: progress,
                                 child: Container(
-                                  decoration: const BoxDecoration(
-                                    color: DundaColors.secondary,
-                                    borderRadius: BorderRadius.horizontal(
+                                  decoration: BoxDecoration(
+                                    color: p.accent,
+                                    borderRadius: const BorderRadius.horizontal(
                                       right: Radius.circular(9999),
                                     ),
                                   ),
@@ -334,6 +332,8 @@ class _DundaMiniPlayerState extends State<DundaMiniPlayer> {
                             ),
                           ],
                         ),
+                      );
+                        },
                       ),
                     ),
                   ),

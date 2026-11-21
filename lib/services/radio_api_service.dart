@@ -15,9 +15,16 @@ class RadioStationModel {
   final String imageUrl;
   final String streamUrl;
   final String category;
+  final List<String>? _categories;
   final double rating;
   final bool isFeatured;
   final bool disabled;
+  final DateTime? createdAt;
+
+  List<String> get categories {
+    final cats = _categories;
+    return (cats != null && cats.isNotEmpty) ? cats : <String>[category];
+  }
 
   const RadioStationModel({
     required this.id,
@@ -27,25 +34,177 @@ class RadioStationModel {
     required this.imageUrl,
     required this.streamUrl,
     this.category = 'Live',
+    List<String>? categories,
     this.rating = 0.0,
     this.isFeatured = false,
     this.disabled = false,
-  });
+    this.createdAt,
+  }) : _categories = categories;
 
-  factory RadioStationModel.fromJson(Map<String, dynamic> json, int index) {
-    final rawName =
-        (json['name'] ?? json['title'] ?? json['station_name'] ?? 'FM Station')
-            .toString()
-            .trim();
-    final rawImageRaw = (json['logoUrl'] ??
-            json['imageUrl'] ??
-            json['image'] ??
-            json['logo'] ??
-            json['cover'] ??
-            json['artwork'] ??
-            '')
-        .toString()
-        .trim();
+  static bool _parseBool(dynamic value, {bool defaultValue = false}) {
+    if (value is bool) return value;
+    if (value is num) return value != 0;
+    if (value is String) {
+      final lower = value.trim().toLowerCase();
+      if (lower == 'true' ||
+          lower == '1' ||
+          lower == 'yes' ||
+          lower == 'active') {
+        return true;
+      }
+      if (lower == 'false' ||
+          lower == '0' ||
+          lower == 'no' ||
+          lower == 'inactive' ||
+          lower == 'disabled') {
+        return false;
+      }
+    }
+    return defaultValue;
+  }
+
+  static double _parseDouble(dynamic value) {
+    if (value is num) return value.toDouble();
+    if (value is String) return double.tryParse(value.trim()) ?? 0.0;
+    return 0.0;
+  }
+
+  static DateTime? _parseDateTime(dynamic value) {
+    if (value == null) return null;
+    if (value is int) {
+      return value > 100000000000
+          ? DateTime.fromMillisecondsSinceEpoch(value)
+          : DateTime.fromMillisecondsSinceEpoch(value * 1000);
+    }
+    final str = value.toString().trim();
+    if (str.isEmpty) return null;
+    final numeric = int.tryParse(str);
+    if (numeric != null) {
+      return numeric > 100000000000
+          ? DateTime.fromMillisecondsSinceEpoch(numeric)
+          : DateTime.fromMillisecondsSinceEpoch(numeric * 1000);
+    }
+    return DateTime.tryParse(str);
+  }
+
+  static String _cleanText(dynamic value) {
+    if (value == null) return '';
+    return value.toString().replaceAll(RegExp(r'\s+'), ' ').trim();
+  }
+
+  static String _firstNonEmpty(Map<String, dynamic> json, List<String> keys) {
+    for (final key in keys) {
+      final cleaned = _cleanText(json[key]);
+      if (cleaned.isNotEmpty && cleaned.toLowerCase() != 'null') {
+        return cleaned;
+      }
+    }
+    return '';
+  }
+
+  static String _normalizeCategoryLabel(String raw) {
+    final cleaned = _cleanText(raw);
+    if (cleaned.isEmpty) return '';
+    if (cleaned == cleaned.toLowerCase()) {
+      return cleaned
+          .split(' ')
+          .where((w) => w.isNotEmpty)
+          .map((w) => '${w[0].toUpperCase()}${w.substring(1)}')
+          .join(' ');
+    }
+    return cleaned;
+  }
+
+  static List<String> _parseCategoriesList(Map<String, dynamic> json) {
+    final result = <String>[];
+    final seenLower = <String>{};
+
+    void addCategory(String candidate, {bool skipFrequencyTokens = false, int? maxAdd}) {
+      for (final part in candidate.split(',')) {
+        if (maxAdd != null && result.length >= maxAdd) break;
+        final cleaned = _normalizeCategoryLabel(part);
+        if (cleaned.isEmpty) continue;
+        if (skipFrequencyTokens &&
+            RegExp(r'^\d+(?:\.\d+)?\s*(?:fm|am|khz|mhz)$', caseSensitive: false)
+                .hasMatch(cleaned)) {
+          continue;
+        }
+        final lower = cleaned.toLowerCase();
+        if (seenLower.add(lower)) {
+          result.add(cleaned);
+        }
+      }
+    }
+
+    final primary = json['category'] ??
+        json['categoryName'] ??
+        json['category_name'] ??
+        json['section'] ??
+        json['type'] ??
+        json['genre'];
+    if (primary != null) {
+      addCategory(primary.toString());
+    }
+
+    for (final key in const ['categories', 'genres']) {
+      final raw = json[key];
+      if (raw is List) {
+        for (final item in raw) {
+          if (item is Map) {
+            final label = item['name'] ?? item['title'] ?? item['label'];
+            if (label != null) addCategory(label.toString());
+          } else if (item != null) {
+            addCategory(item.toString());
+          }
+        }
+      } else if (raw is String && raw.trim().isNotEmpty) {
+        addCategory(raw);
+      }
+    }
+
+    // Fallback to Radio-Browser `tags` only when explicit category/categories/genres
+    // were omitted, capping to 3 clean tags so dense tag rows stay readable.
+    if (result.isEmpty) {
+      final rawTags = json['tags'];
+      if (rawTags is List) {
+        for (final item in rawTags) {
+          if (result.length >= 3) break;
+          if (item != null) {
+            addCategory(item.toString(), skipFrequencyTokens: true, maxAdd: 3);
+          }
+        }
+      } else if (rawTags is String && rawTags.trim().isNotEmpty) {
+        addCategory(rawTags, skipFrequencyTokens: true, maxAdd: 3);
+      }
+    }
+
+    if (result.isEmpty) result.add('Live');
+    return List<String>.unmodifiable(result);
+  }
+
+  factory RadioStationModel.fromJson(
+    Map<String, dynamic> json,
+    int index, {
+    String baseUrl = RadioApiService.defaultBaseUrl,
+  }) {
+    final rawName = _firstNonEmpty(
+      json,
+      const ['name', 'title', 'station_name', 'stationName'],
+    );
+    final rawImageRaw = _firstNonEmpty(
+      json,
+      const [
+        'logoUrl',
+        'logo_url',
+        'imageUrl',
+        'image_url',
+        'favicon',
+        'image',
+        'logo',
+        'cover',
+        'artwork',
+      ],
+    );
     String rawImage = '';
     if (rawImageRaw.startsWith('http://localhost:') ||
         rawImageRaw.startsWith('http://127.0.0.1:')) {
@@ -55,46 +214,93 @@ class RadioStationModel {
             ? parsedUri.path.substring(1)
             : parsedUri.path;
       }
+    } else if (rawImageRaw.startsWith('/')) {
+      rawImage = '$baseUrl$rawImageRaw';
     } else if (rawImageRaw.isNotEmpty) {
       rawImage = rawImageRaw;
     }
-    final rawStream = (json['streamUrl'] ??
-            json['stream_url'] ??
-            json['url'] ??
-            json['stream'] ??
-            '')
-        .toString()
-        .trim();
-    final rawCategory =
-        (json['category'] ?? json['section'] ?? json['type'] ?? 'Live')
-            .toString()
-            .trim();
-    final rawFreq = (json['frequency'] ??
-            json['freq'] ??
-            json['fm'] ??
-            (rawCategory.isNotEmpty ? rawCategory : 'Live FM'))
-        .toString()
-        .trim();
-    final rawSubtitle = (json['subtitle'] ??
-            json['tagline'] ??
-            json['genre'] ??
-            (json['language'] != null && rawCategory.isNotEmpty
-                ? '$rawCategory • ${json['language']}'
-                : rawCategory))
-        .toString()
-        .trim();
+
+    final rawStream = _firstNonEmpty(
+      json,
+      const [
+        'streamUrl',
+        'stream_url',
+        'url_resolved',
+        'resolvedUrl',
+        'url',
+        'stream',
+      ],
+    );
+    final parsedCategories = _parseCategoriesList(json);
+    final rawCategory = parsedCategories.first;
+    final rawFreq = _firstNonEmpty(json, const ['frequency', 'freq', 'fm']);
+    final explicitSubtitle = _firstNonEmpty(
+      json,
+      const ['subtitle', 'tagline', 'description', 'genre'],
+    );
+    final rawLang = _firstNonEmpty(json, const ['language', 'lang']);
+    final rawCountry = _firstNonEmpty(json, const ['country', 'countrycode']);
+    final metaDetail = rawLang.isNotEmpty ? rawLang : rawCountry;
+    final rawSubtitle = explicitSubtitle.isNotEmpty
+        ? explicitSubtitle
+        : (metaDetail.isNotEmpty && rawCategory.isNotEmpty
+            ? '$rawCategory • $metaDetail'
+            : rawCategory);
+
+    final explicitDisabled =
+        _parseBool(json['disabled'] ?? json['isDisabled'], defaultValue: false);
+    final explicitEnabled = json.containsKey('enabled')
+        ? _parseBool(json['enabled'], defaultValue: true)
+        : true;
+    final explicitCheckOk = json.containsKey('lastcheckok')
+        ? _parseBool(json['lastcheckok'], defaultValue: true)
+        : true;
+    final statusLower = _cleanText(json['status']).toLowerCase();
+    final explicitActive = json.containsKey('isActive')
+        ? _parseBool(json['isActive'], defaultValue: true)
+        : (statusLower != 'disabled' && statusLower != 'inactive');
+
+    final id = _firstNonEmpty(
+      json,
+      const [
+        'id',
+        'document ID',
+        'documentId',
+        'stationuuid',
+        '_id',
+        'uuid',
+        'changeuuid',
+      ],
+    );
 
     return RadioStationModel(
-      id: (json['id'] ?? json['document ID'] ?? 'station_$index').toString(),
+      id: id.isEmpty ? 'station_$index' : id,
       name: rawName.isEmpty ? 'FM Station' : rawName,
-      frequency: rawFreq.isEmpty ? 'Live FM' : rawFreq,
+      frequency: rawFreq.isEmpty
+          ? (rawCategory.isNotEmpty ? rawCategory : 'Live FM')
+          : rawFreq,
       subtitle: rawSubtitle.isEmpty ? 'Live Broadcast' : rawSubtitle,
       imageUrl: rawImage,
       streamUrl: rawStream,
-      category: rawCategory.isEmpty ? 'Live' : rawCategory,
-      rating: (json['rating'] is num) ? (json['rating'] as num).toDouble() : 0.0,
-      isFeatured: json['featured'] == true || json['isFeatured'] == true,
-      disabled: json['disabled'] == true,
+      category: rawCategory,
+      categories: parsedCategories,
+      rating: _parseDouble(json['rating']),
+      isFeatured: _parseBool(json['featured'] ?? json['isFeatured']),
+      disabled: explicitDisabled ||
+          !explicitEnabled ||
+          !explicitActive ||
+          !explicitCheckOk,
+      createdAt: _parseDateTime(
+        json['createdAt'] ??
+            json['created_at'] ??
+            json['addedAt'] ??
+            json['added_at'] ??
+            json['updatedAt'] ??
+            json['updated_at'] ??
+            json['lastchangetime_iso8601'] ??
+            json['lastchangetime'] ??
+            json['clicktimestamp_iso8601'],
+      ),
     );
   }
 }
@@ -112,9 +318,24 @@ class RadioApiService {
     'RADIO_STATIONS',
     'radio_stations',
     'radioStations',
+    'stations',
+    'data',
+    'items',
+    'results',
+    'result',
+    'records',
+  ];
+
+  static const List<String> _categoryWrapperKeys = [
+    'categories',
+    'RADIO_CATEGORIES',
+    'radio_categories',
+    'radioCategories',
+    'genres',
   ];
 
   static List<RadioStationModel> _cachedStations = const [];
+  static List<String> _cachedCategories = const [];
   static DateTime? _lastFetchedAt;
   static String? _lastError;
 
@@ -125,18 +346,26 @@ class RadioApiService {
   /// Clears in-memory SWR cache (useful for tests or manual hard refresh).
   static void clearCache() {
     _cachedStations = const [];
+    _cachedCategories = const [];
     _lastFetchedAt = null;
     _lastError = null;
   }
 
   /// Seeds in-memory SWR cache.
-  static void saveCachedStations(List<RadioStationModel> stations) {
+  static void saveCachedStations(
+    List<RadioStationModel> stations, {
+    List<String>? categories,
+  }) {
     _cachedStations = List<RadioStationModel>.unmodifiable(stations);
+    if (categories != null) {
+      _cachedCategories = List<String>.unmodifiable(categories);
+    }
     _lastFetchedAt = DateTime.now();
     _lastError = null;
   }
 
   static List<RadioStationModel> get cachedStations => _cachedStations;
+  static List<String> get cachedCategories => _cachedCategories;
   static String? get lastError => _lastError;
 
   static bool get isCacheFresh {
@@ -144,19 +373,78 @@ class RadioApiService {
     return DateTime.now().difference(_lastFetchedAt!) < cacheTtl;
   }
 
+  /// Combines explicit DB categories and station-derived categories into a
+  /// deduplicated ordered list (excluding `'All'`).
+  static List<String> allCategoriesFor(
+    List<RadioStationModel> stations, {
+    List<String> extraCategories = const [],
+  }) {
+    final result = <String>[];
+    final seenLower = <String>{};
+
+    void addCat(String raw) {
+      final trimmed = raw.trim();
+      if (trimmed.isEmpty) return;
+      final lower = trimmed.toLowerCase();
+      if (lower == 'all') return;
+      if (seenLower.add(lower)) {
+        result.add(trimmed);
+      }
+    }
+
+    for (final c in _cachedCategories) {
+      addCat(c);
+    }
+    for (final c in extraCategories) {
+      addCat(c);
+    }
+    for (final s in stations) {
+      for (final c in s.categories) {
+        addCat(c);
+      }
+    }
+    result.sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+    return result;
+  }
+
+  /// Returns stations ordered so recently added DB records (by `createdAt` desc,
+  /// or newest items if timestamps are omitted) appear first.
+  static List<RadioStationModel> recentlyAddedFor(
+    List<RadioStationModel> stations,
+  ) {
+    if (stations.isEmpty) return const [];
+    final hasTimestamps = stations.any((s) => s.createdAt != null);
+    if (hasTimestamps) {
+      final sorted = List<RadioStationModel>.from(stations)
+        ..sort((a, b) {
+          final da = a.createdAt;
+          final db = b.createdAt;
+          if (da != null && db != null) return db.compareTo(da);
+          if (db != null) return 1;
+          if (da != null) return -1;
+          return 0;
+        });
+      return sorted;
+    }
+    return stations.reversed.toList();
+  }
+
   /// SWR stream: immediately yields cached stations if available (even if stale),
   /// then fetches fresh stations from `GET /radio` in the background.
   Stream<List<RadioStationModel>> watchStations({
     Duration timeout = const Duration(seconds: 15),
+    bool forceRefresh = false,
   }) async* {
     if (_cachedStations.isNotEmpty) {
       yield _cachedStations;
     }
 
     try {
-      final fresh = await fetchStations(timeout: timeout);
+      final fresh = await fetchStations(
+        timeout: timeout,
+        forceRefresh: forceRefresh,
+      );
       if (fresh.isNotEmpty) {
-        saveCachedStations(fresh);
         yield fresh;
       }
     } catch (_) {
@@ -164,16 +452,40 @@ class RadioApiService {
     }
   }
 
-  /// Fetches enabled radio stations from `GET /radio`.
-  /// Returns an empty list on network/parse failure and records `lastError`.
+  /// Fetches enabled radio stations (and any DB category list) from `GET /radio`.
+  /// Uses a cache-busting query parameter when [forceRefresh] is true so
+  /// newly added stations/categories in Cloudflare appear immediately.
   Future<List<RadioStationModel>> fetchStations({
     Duration timeout = const Duration(seconds: 15),
+    bool forceRefresh = false,
   }) async {
     try {
-      final uri = Uri.parse('$baseUrl/radio');
+      final bust =
+          forceRefresh ? '?_t=${DateTime.now().millisecondsSinceEpoch}' : '';
+      final uri = Uri.parse('$baseUrl/radio$bust');
       final body = await httpGetText(uri, timeout);
-      final parsed = parseStations(body);
-      _lastError = null;
+      final parsed = parseStations(body, baseUrl: baseUrl);
+      final explicitCats = parseCategories(body);
+
+      // Optional category discovery endpoint on the worker if defined.
+      List<String> extraCats = explicitCats;
+      if (extraCats.isEmpty) {
+        try {
+          final catBody = await httpGetText(
+            Uri.parse('$baseUrl/radio/categories$bust'),
+            const Duration(seconds: 4),
+          );
+          extraCats = parseCategories(catBody);
+        } catch (_) {
+          // Optional endpoint; ignore when only /radio is exposed.
+        }
+      }
+
+      if (parsed.isNotEmpty || extraCats.isNotEmpty) {
+        saveCachedStations(parsed, categories: extraCats);
+      } else {
+        _lastError = null;
+      }
       return parsed;
     } catch (e) {
       _lastError = e.toString();
@@ -181,23 +493,121 @@ class RadioApiService {
     }
   }
 
-  /// Parses raw JSON returned by the worker's `GET /radio` route, supporting
-  /// both top-level arrays and wrapped objects (`radio-stations`, `RADIO_STATIONS`,
-  /// `radio_stations`, `radioStations`), and filtering out `disabled: true` items.
-  static List<RadioStationModel> parseStations(String rawJson) {
+  static dynamic _decodeJsonResilient(String rawJson) {
+    try {
+      return jsonDecode(rawJson);
+    } on FormatException {
+      final sanitized = rawJson
+          .replaceAll(RegExp(r'[\x00-\x1F]+'), ' ')
+          .replaceAll(RegExp(r':\s*True\b'), ':true')
+          .replaceAll(RegExp(r':\s*False\b'), ':false')
+          .replaceAll(RegExp(r':\s*None\b'), ':null')
+          .replaceAllMapped(
+            RegExp(r'\}\s*,\s*"([^"]+)"\s*:'),
+            (m) => '},{"${m[1]}":',
+          )
+          .replaceAllMapped(RegExp(r',\s*([}\]])'), (m) => m[1]!);
+      return jsonDecode(sanitized);
+    }
+  }
+
+  /// Parses raw category lists from `/radio` or `/radio/categories` payloads.
+  static List<String> parseCategories(String rawJson) {
     if (rawJson.trim().isEmpty) return const [];
     try {
-      final dynamic decoded = jsonDecode(rawJson);
+      final dynamic decoded = _decodeJsonResilient(rawJson);
+      List<dynamic>? rawList;
+      if (decoded is List &&
+          decoded.isNotEmpty &&
+          decoded.every((e) =>
+              e is String ||
+              (e is Map &&
+                  !e.containsKey('streamUrl') &&
+                  !e.containsKey('url') &&
+                  !e.containsKey('url_resolved')))) {
+        rawList = decoded;
+      } else if (decoded is Map) {
+        final map = Map<String, dynamic>.from(decoded);
+        for (final key in _categoryWrapperKeys) {
+          if (map[key] is List) {
+            rawList = map[key] as List;
+            break;
+          }
+        }
+        if (rawList == null && map['data'] is Map) {
+          final nested = Map<String, dynamic>.from(map['data'] as Map);
+          for (final key in _categoryWrapperKeys) {
+            if (nested[key] is List) {
+              rawList = nested[key] as List;
+              break;
+            }
+          }
+        }
+      }
+      if (rawList == null) return const [];
+
+      final cats = <String>[];
+      final seenLower = <String>{};
+      for (final item in rawList) {
+        String? candidate;
+        if (item is String) {
+          candidate = RadioStationModel._normalizeCategoryLabel(item);
+        } else if (item is Map) {
+          if (RadioStationModel._parseBool(item['disabled'],
+              defaultValue: false)) {
+            continue;
+          }
+          final raw = item['name'] ??
+              item['title'] ??
+              item['label'] ??
+              item['category'];
+          candidate = raw != null
+              ? RadioStationModel._normalizeCategoryLabel(raw.toString())
+              : null;
+        }
+        if (candidate != null &&
+            candidate.isNotEmpty &&
+            candidate.toLowerCase() != 'all' &&
+            seenLower.add(candidate.toLowerCase())) {
+          cats.add(candidate);
+        }
+      }
+      return cats;
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  /// Parses raw JSON returned by the worker's `GET /radio` route, supporting
+  /// top-level arrays, wrapped objects (`radio-stations`, `RADIO_STATIONS`,
+  /// `stations`, `data`, `results`, etc.), and filtering out disabled items.
+  static List<RadioStationModel> parseStations(
+    String rawJson, {
+    String baseUrl = defaultBaseUrl,
+  }) {
+    if (rawJson.trim().isEmpty) return const [];
+    try {
+      final dynamic decoded = _decodeJsonResilient(rawJson);
       List<dynamic>? rawList;
 
       if (decoded is List) {
         rawList = decoded;
-      } else if (decoded is Map<String, dynamic>) {
+      } else if (decoded is Map) {
+        final map = Map<String, dynamic>.from(decoded);
         for (final key in _radioWrapperKeys) {
-          final candidate = decoded[key];
+          final candidate = map[key];
           if (candidate is List) {
             rawList = candidate;
             break;
+          } else if (candidate is Map) {
+            final nested = Map<String, dynamic>.from(candidate);
+            for (final innerKey in _radioWrapperKeys) {
+              if (nested[innerKey] is List) {
+                rawList = nested[innerKey] as List;
+                break;
+              }
+            }
+            if (rawList != null) break;
           }
         }
       }
@@ -209,7 +619,7 @@ class RadioApiService {
         final entry = rawList[i];
         if (entry is Map) {
           final map = Map<String, dynamic>.from(entry);
-          final station = RadioStationModel.fromJson(map, i);
+          final station = RadioStationModel.fromJson(map, i, baseUrl: baseUrl);
           if (!station.disabled) {
             stations.add(station);
           }
@@ -251,8 +661,7 @@ class RadioFavoritesController extends ChangeNotifier {
 
   List<RadioStationModel> get favorites => List.unmodifiable(_favorites);
 
-  bool isFavorite(String stationId) =>
-      _favorites.any((s) => s.id == stationId);
+  bool isFavorite(String stationId) => _favorites.any((s) => s.id == stationId);
 
   void toggle(RadioStationModel station) {
     if (isFavorite(station.id)) {
@@ -327,9 +736,11 @@ class RadioAudioController extends ChangeNotifier {
   bool _audioSessionConfigured = false;
   bool _isTryingCandidates = false;
   int _playRequestId = 0;
+  int _liveReconnectCount = 0;
 
   RadioAudioState get state => _state;
   double get volume => _volume;
+  int get liveReconnectCount => _liveReconnectCount;
 
   Future<void> _configureAudioSession() async {
     if (_audioSessionConfigured || kIsWeb || isFlutterTestEnv) return;
@@ -354,9 +765,9 @@ class RadioAudioController extends ChangeNotifier {
       androidApplyAudioAttributes: true,
       audioLoadConfiguration: const AudioLoadConfiguration(
         androidLoadControl: AndroidLoadControl(
-          minBufferDuration: Duration(seconds: 5),
-          maxBufferDuration: Duration(seconds: 15),
-          bufferForPlaybackDuration: Duration(milliseconds: 1000),
+          minBufferDuration: Duration(seconds: 2),
+          maxBufferDuration: Duration(seconds: 8),
+          bufferForPlaybackDuration: Duration(milliseconds: 800),
           bufferForPlaybackAfterRebufferDuration: Duration(seconds: 2),
         ),
       ),
@@ -462,9 +873,11 @@ class RadioAudioController extends ChangeNotifier {
 
   Future<void> play(
     RadioStationModel station,
-    List<RadioStationModel> playlist,
-  ) async {
-    if (_state.currentStation?.id == station.id &&
+    List<RadioStationModel> playlist, {
+    bool forceReconnectLive = false,
+  }) async {
+    if (!forceReconnectLive &&
+        _state.currentStation?.id == station.id &&
         (_state.isPlaying || _state.isLoading) &&
         !_state.isError) {
       _state = _state.copyWith(playlist: playlist);
@@ -671,49 +1084,55 @@ class RadioAudioController extends ChangeNotifier {
     }
   }
 
+  /// Pauses live radio by tearing down the active buffer connection while
+  /// keeping [RadioAudioState.currentStation] active, so [resume] re-attaches
+  /// directly to the live broadcast edge instead of playing stale buffered audio.
+  Future<void> pause() async {
+    if (_state.currentStation == null) return;
+    _playRequestId++;
+    _isTryingCandidates = false;
+
+    _state = _state.copyWith(
+      isPlaying: false,
+      isLoading: false,
+      isError: false,
+      clearError: true,
+    );
+    notifyListeners();
+
+    if (kIsWeb) {
+      webAudioPause();
+      return;
+    }
+    if (isFlutterTestEnv) return;
+
+    try {
+      await _player?.stop();
+    } on MissingPluginException {
+      // Fallback for headless tests
+    }
+  }
+
+  /// Resumes a paused live radio station by re-connecting cleanly at the live
+  /// feed edge so playback never lags behind the live broadcast.
+  Future<void> resume() async {
+    final station = _state.currentStation;
+    if (station == null) return;
+    _liveReconnectCount++;
+    await play(station, _state.playlist, forceReconnectLive: true);
+  }
+
   void togglePlayPause() {
     if (_state.currentStation == null) return;
     if (_state.isError) {
-      play(_state.currentStation!, _state.playlist);
+      _liveReconnectCount++;
+      unawaited(play(_state.currentStation!, _state.playlist, forceReconnectLive: true));
       return;
     }
-    if (kIsWeb) {
-      if (_state.isPlaying) {
-        webAudioPause();
-      } else {
-        webAudioResume();
-      }
-      _state = _state.copyWith(isPlaying: !_state.isPlaying);
-      notifyListeners();
-      return;
-    }
-    if (isFlutterTestEnv) {
-      _state = _state.copyWith(isPlaying: !_state.isPlaying);
-      notifyListeners();
-      return;
-    }
-    final player = _player;
-    if (player == null) {
-      play(_state.currentStation!, _state.playlist);
-      return;
-    }
-    try {
-      if (player.playing) {
-        unawaited(player.pause());
-        _state = _state.copyWith(isPlaying: false, isLoading: false);
-        notifyListeners();
-      } else if (player.processingState == ProcessingState.idle ||
-          player.processingState == ProcessingState.completed) {
-        // Reconnect live stream if the connection closed while paused/idle.
-        play(_state.currentStation!, _state.playlist);
-      } else {
-        unawaited(player.play());
-        _state = _state.copyWith(isPlaying: true);
-        notifyListeners();
-      }
-    } on MissingPluginException {
-      _state = _state.copyWith(isPlaying: !_state.isPlaying);
-      notifyListeners();
+    if (_state.isPlaying) {
+      unawaited(pause());
+    } else {
+      unawaited(resume());
     }
   }
 

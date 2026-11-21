@@ -31,6 +31,7 @@ import 'screens/soundscape_step1_screen.dart';
 import 'screens/subscription_screen.dart';
 import 'screens/verify_otp_screen.dart';
 import 'screens/vibe_step3_screen.dart';
+import 'state/dunda_state_controller.dart';
 import 'widgets/dunda_motion.dart';
 
 void main() {
@@ -118,6 +119,92 @@ class DundaDarkColors {
   static const Color surfaceContainerHighest = Color(0xFF2A2A34);
   static const Color outline = Color(0xFF9A9AA6);
   static const Color outlineVariant = Color(0xFF2E2E38);
+}
+
+/// Adaptive theme palette helper resolving Light or Obsidian Dark tokens
+/// dynamically from the active [BuildContext] brightness.
+class DundaPalette {
+  final bool isDark;
+  final Color surface;
+  final Color card;
+  final Color cardElevated;
+  final Color cardSubtle;
+  final Color onSurface;
+  final Color onSurfaceVariant;
+  final Color accent;
+  final Color accentSoft;
+  final Color primary;
+  final Color onPrimary;
+  final Color border;
+  final Color glassSurface;
+
+  const DundaPalette._({
+    required this.isDark,
+    required this.surface,
+    required this.card,
+    required this.cardElevated,
+    required this.cardSubtle,
+    required this.onSurface,
+    required this.onSurfaceVariant,
+    required this.accent,
+    required this.accentSoft,
+    required this.primary,
+    required this.onPrimary,
+    required this.border,
+    required this.glassSurface,
+  });
+
+  static const DundaPalette light = DundaPalette._(
+    isDark: false,
+    surface: DundaColors.surface,
+    card: DundaColors.surfaceContainer,
+    cardElevated: DundaColors.surfaceContainerHigh,
+    cardSubtle: DundaColors.surfaceDim,
+    onSurface: DundaColors.onSurface,
+    onSurfaceVariant: DundaColors.onSurfaceVariant,
+    accent: DundaColors.secondary,
+    accentSoft: Color(0xFFEDEBFD),
+    primary: DundaColors.primary,
+    onPrimary: DundaColors.onPrimary,
+    border: Color(0xFFE4E4DD),
+    glassSurface: Color(0xEEFFFFFF),
+  );
+
+  static const DundaPalette dark = DundaPalette._(
+    isDark: true,
+    surface: DundaDarkColors.surface,
+    card: DundaDarkColors.surfaceContainer,
+    cardElevated: DundaDarkColors.surfaceContainerHigh,
+    cardSubtle: DundaDarkColors.surfaceContainerHighest,
+    onSurface: DundaDarkColors.onSurface,
+    onSurfaceVariant: DundaDarkColors.onSurfaceVariant,
+    accent: Color(0xFF9183FF),
+    accentSoft: Color(0xFF262245),
+    primary: DundaDarkColors.primary,
+    onPrimary: DundaDarkColors.onPrimary,
+    border: DundaDarkColors.outlineVariant,
+    glassSurface: Color(0xEB14141A),
+  );
+
+  static DundaPalette of(BuildContext context) {
+    return Theme.of(context).brightness == Brightness.dark ? dark : light;
+  }
+
+  List<BoxShadow> get cardShadow => [
+        BoxShadow(
+          color: Colors.black.withValues(alpha: isDark ? 0.28 : 0.06),
+          blurRadius: 14,
+          offset: const Offset(0, 4),
+        ),
+      ];
+
+  List<BoxShadow> get highShadow => [
+        BoxShadow(
+          color: Colors.black.withValues(alpha: isDark ? 0.42 : 0.10),
+          blurRadius: 20,
+          offset: const Offset(0, 6),
+        ),
+      ];
 }
 
 /// Exact typography tokens mapped from the Tailwind configuration.
@@ -228,13 +315,31 @@ class DundaApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Dunda',
-      debugShowCheckedModeBanner: false,
-      theme: buildDundaTheme(),
-      darkTheme: buildDundaDarkTheme(),
-      themeMode: ThemeMode.system,
-      home: const DundaHomeScreen(),
+    return AnimatedBuilder(
+      animation: DundaStateController.instance,
+      builder: (context, _) {
+        final mode = DundaStateController.instance.themeMode;
+        final isDark = mode == ThemeMode.dark ||
+            (mode == ThemeMode.system &&
+                MediaQuery.platformBrightnessOf(context) == Brightness.dark);
+
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          value: SystemUiOverlayStyle(
+            statusBarColor: Colors.transparent,
+            statusBarIconBrightness:
+                isDark ? Brightness.light : Brightness.dark,
+            systemNavigationBarColor:
+                isDark ? DundaDarkColors.surface : DundaColors.surface,
+            systemNavigationBarIconBrightness:
+                isDark ? Brightness.light : Brightness.dark,
+          ),
+          child: MaterialApp(
+            title: 'Dunda',
+            debugShowCheckedModeBanner: false,
+            theme: buildDundaTheme(),
+            darkTheme: buildDundaDarkTheme(),
+            themeMode: mode,
+            home: const DundaHomeScreen(),
       routes: {
         '/home': (context) => const DundaHomeScreen(),
         '/explore': (context) => const DundaExploreScreen(),
@@ -279,6 +384,9 @@ class DundaApp extends StatelessWidget {
           default:
             return null;
         }
+      },
+          ),
+        );
       },
     );
   }

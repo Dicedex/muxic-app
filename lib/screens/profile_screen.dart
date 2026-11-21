@@ -2,6 +2,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import '../main.dart';
 import '../state/dunda_state_controller.dart';
+import '../widgets/dunda_bottom_nav_bar.dart';
 import '../widgets/dunda_mini_player.dart';
 import '../widgets/dunda_motion.dart';
 import 'subscription_screen.dart';
@@ -101,12 +102,13 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final p = DundaPalette.of(context);
     final mediaQuery = MediaQuery.of(context);
     final topPadding = mediaQuery.padding.top;
     final bottomPadding = mediaQuery.padding.bottom;
 
     return Scaffold(
-      backgroundColor: DundaColors.surface,
+      backgroundColor: p.surface,
       body: Stack(
         children: [
           Positioned.fill(
@@ -212,20 +214,21 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
   }
 
   Widget _buildFixedTopHeader(double topPadding) {
+    final p = DundaPalette.of(context);
     return ClipRect(
       child: BackdropFilter(
         filter: ui.ImageFilter.blur(sigmaX: 24, sigmaY: 24),
         child: Container(
           padding: EdgeInsets.only(top: topPadding),
           decoration: BoxDecoration(
-            color: DundaColors.surfaceContainerLowest.withValues(alpha: 0.92),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.06),
-                blurRadius: 10,
-                offset: const Offset(0, 2),
+            color: p.glassSurface,
+            border: Border(
+              bottom: BorderSide(
+                color: p.border.withValues(alpha: 0.7),
+                width: 0.8,
               ),
-            ],
+            ),
+            boxShadow: p.cardShadow,
           ),
           child: SizedBox(
             height: 60,
@@ -243,7 +246,7 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: DundaTypography.headlineMd(
-                          color: DundaColors.onSurface,
+                          color: p.onSurface,
                         ).copyWith(fontWeight: FontWeight.w700),
                       ),
                     ),
@@ -259,12 +262,12 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
                           Navigator.of(context).pushReplacementNamed('/home');
                         }
                       },
-                      child: const SizedBox(
+                      child: SizedBox(
                         width: 40,
                         height: 40,
                         child: Icon(
                           Icons.arrow_back_rounded,
-                          color: DundaColors.onSurface,
+                          color: p.onSurface,
                           size: 24,
                         ),
                       ),
@@ -280,12 +283,14 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
   }
 
   Widget _buildIdentityCard() {
+    final p = DundaPalette.of(context);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: DundaColors.surfaceContainer,
+        color: p.card,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: _cardShadow,
+        border: Border.all(color: p.border.withValues(alpha: 0.7)),
+        boxShadow: p.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -298,7 +303,7 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: DundaColors.secondary.withValues(alpha: 0.16),
+                    color: p.accent.withValues(alpha: 0.25),
                     width: 2,
                   ),
                 ),
@@ -321,15 +326,15 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: DundaTypography.headlineMd(
-                              color: DundaColors.onSurface,
+                              color: p.onSurface,
                             ).copyWith(fontWeight: FontWeight.w800),
                           ),
                         ),
                         const SizedBox(width: 5),
-                        const Icon(
+                        Icon(
                           Icons.verified_rounded,
                           size: 18,
-                          color: DundaColors.secondary,
+                          color: p.accent,
                         ),
                       ],
                     ),
@@ -339,7 +344,7 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: DundaTypography.bodySm(
-                        color: DundaColors.secondary,
+                        color: p.accent,
                       ).copyWith(fontWeight: FontWeight.w600),
                     ),
                     const SizedBox(height: 3),
@@ -348,7 +353,7 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: DundaTypography.bodySm(
-                        color: DundaColors.onSurfaceVariant,
+                        color: p.onSurfaceVariant,
                       ),
                     ),
                   ],
@@ -530,7 +535,10 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
       decoration: BoxDecoration(
         color: DundaColors.surfaceContainer,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: _cardShadow,
+        border: Border.all(
+          color: DundaColors.surfaceDim.withValues(alpha: 0.7),
+        ),
+        boxShadow: DundaElevation.cardLow,
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -955,12 +963,17 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
   }
 
   Widget _buildNotificationsAndLanguageCard() {
+    final currentMode = _appState.themeMode;
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: DundaColors.surfaceContainer,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: _cardShadow,
+        border: Border.all(
+          color: DundaColors.surfaceDim.withValues(alpha: 0.7),
+        ),
+        boxShadow: DundaElevation.cardLow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -970,6 +983,48 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
             title: 'Alerts & Language',
           ),
           const SizedBox(height: 12),
+
+          Text(
+            'App Appearance Theme',
+            style: DundaTypography.bodyMd(
+              color: DundaColors.onSurface,
+            ).copyWith(fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: _buildThemeOptionChip(
+                  chipKey: const Key('theme_mode_system'),
+                  label: 'System',
+                  icon: Icons.brightness_auto_rounded,
+                  selected: currentMode == ThemeMode.system,
+                  onTap: () => _appState.setThemeMode(ThemeMode.system),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _buildThemeOptionChip(
+                  chipKey: const Key('theme_mode_light'),
+                  label: 'Light',
+                  icon: Icons.light_mode_rounded,
+                  selected: currentMode == ThemeMode.light,
+                  onTap: () => _appState.setThemeMode(ThemeMode.light),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _buildThemeOptionChip(
+                  chipKey: const Key('theme_mode_dark'),
+                  label: 'Dark',
+                  icon: Icons.dark_mode_rounded,
+                  selected: currentMode == ThemeMode.dark,
+                  onTap: () => _appState.setThemeMode(ThemeMode.dark),
+                ),
+              ),
+            ],
+          ),
+          _buildHairlineDivider(),
 
           _buildSwitchRow(
             title: 'Studio DJ "ON AIR" Alerts',
@@ -1035,6 +1090,57 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
             ],
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildThemeOptionChip({
+    required Key chipKey,
+    required String label,
+    required IconData icon,
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    return PressableScaleButton(
+      key: chipKey,
+      pressedScale: 0.96,
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 160),
+        padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 6),
+        decoration: BoxDecoration(
+          color: selected ? DundaColors.secondary : DundaColors.surface,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: selected
+                ? DundaColors.secondary
+                : DundaColors.surfaceDim,
+          ),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              icon,
+              size: 15,
+              color: selected
+                  ? DundaColors.primary
+                  : DundaColors.onSurfaceVariant,
+            ),
+            const SizedBox(width: 5),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: DundaTypography.labelSm(
+                  color: selected ? Colors.white : DundaColors.onSurface,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -1379,82 +1485,9 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
   }
 
   Widget _buildBottomNavBar(double bottomPadding) {
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-        child: Container(
-          padding: EdgeInsets.only(bottom: bottomPadding),
-          decoration: BoxDecoration(
-            color: DundaColors.surfaceContainerLowest.withValues(alpha: 0.92),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.08),
-                blurRadius: 12,
-                offset: const Offset(0, -1),
-              ),
-            ],
-          ),
-          child: SizedBox(
-            height: 64,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: [
-                  _buildNavTab(
-                    icon: Icons.radio_outlined,
-                    label: 'Home',
-                    onTap: () =>
-                        Navigator.of(context).pushReplacementNamed('/home'),
-                  ),
-                  _buildNavTab(
-                    icon: Icons.travel_explore_rounded,
-                    label: 'Explore',
-                    onTap: () =>
-                        Navigator.of(context).pushReplacementNamed('/explore'),
-                  ),
-                  _buildNavTab(
-                    icon: Icons.waves_rounded,
-                    label: 'Library',
-                    onTap: () =>
-                        Navigator.of(context).pushReplacementNamed('/library'),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildNavTab({
-    required IconData icon,
-    required String label,
-    required VoidCallback onTap,
-  }) {
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: SizedBox(
-        width: 56,
-        height: 48,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, size: 24, color: DundaColors.onSurfaceVariant),
-            const SizedBox(height: 2),
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: DundaTypography.labelSm(
-                color: DundaColors.onSurfaceVariant,
-              ).copyWith(letterSpacing: 0.3),
-            ),
-          ],
-        ),
-      ),
+    return DundaBottomNavBar(
+      activeTab: '',
+      bottomPadding: bottomPadding,
     );
   }
 }

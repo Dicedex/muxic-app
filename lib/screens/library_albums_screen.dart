@@ -118,13 +118,28 @@ class _DundaLibraryAlbumsScreenState extends State<DundaLibraryAlbumsScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Expanded(
-                          child: Text(
-                            '${albums.length} saved albums',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: DundaTypography.bodySm(
-                              color: DundaColors.onSurfaceVariant,
-                            ),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 4,
+                                height: 16,
+                                decoration: BoxDecoration(
+                                  color: DundaColors.secondary,
+                                  borderRadius: BorderRadius.circular(9999),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  '${albums.length} saved albums',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: DundaTypography.bodySm(
+                                    color: DundaColors.onSurfaceVariant,
+                                  ).copyWith(fontWeight: FontWeight.w600),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                         PressableScaleButton(
@@ -544,6 +559,10 @@ class _DundaLibraryAlbumsScreenState extends State<DundaLibraryAlbumsScreen> {
               ),
             ),
             const SizedBox(width: 4),
+            AddToLibraryIcon(
+              isInLibrary: _appState.isAlbumInLibrary(album.id),
+              onAdd: () => _appState.addAlbumToLibrary(album.id),
+            ),
             DownloadOfflineIcon(
               size: 19,
               buttonSize: 30,
@@ -561,10 +580,6 @@ class _DundaLibraryAlbumsScreenState extends State<DundaLibraryAlbumsScreen> {
                       : 'Downloaded "${album.title}" & added to Library',
                 );
               },
-            ),
-            AddToLibraryIcon(
-              isInLibrary: _appState.isAlbumInLibrary(album.id),
-              onAdd: () => _appState.addAlbumToLibrary(album.id),
             ),
             const SizedBox(width: 4),
             Tooltip(

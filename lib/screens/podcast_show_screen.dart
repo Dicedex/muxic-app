@@ -547,6 +547,9 @@ class _DundaPodcastShowScreenState extends State<DundaPodcastShowScreen> {
           decoration: BoxDecoration(
             color: DundaColors.surfaceContainerLow,
             borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: DundaColors.surfaceDim.withValues(alpha: 0.7),
+            ),
             boxShadow: DundaElevation.cardLow,
           ),
           child: Row(

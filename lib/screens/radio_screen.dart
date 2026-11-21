@@ -61,18 +61,26 @@ class _DundaRadioScreenState extends State<DundaRadioScreen>
     });
   }
 
-  Future<void> _loadStationsFromWorker() async {
+  Future<void> _loadStationsFromWorker({bool forceRefresh = false}) async {
     if (_stations.isEmpty && mounted) {
       setState(() => _isLoading = true);
     }
     var receivedAny = false;
-    await for (final stations in _radioApi.watchStations()) {
+    await for (final stations
+        in _radioApi.watchStations(forceRefresh: forceRefresh)) {
       if (!mounted) return;
       receivedAny = true;
+      final dynamicCats = RadioApiService.allCategoriesFor(stations);
       setState(() {
         _stations = stations;
         _isLoading = false;
         _heroPageIndex = 0;
+        if (_selectedCategory != 'All' &&
+            !dynamicCats.any(
+              (c) => c.toLowerCase() == _selectedCategory.toLowerCase(),
+            )) {
+          _selectedCategory = 'All';
+        }
       });
       _ensureHeroAutoSlide();
     }
@@ -105,9 +113,9 @@ class _DundaRadioScreenState extends State<DundaRadioScreen>
 
   List<RadioStationModel> get _filteredStations {
     if (_selectedCategory == 'All') return _stations;
+    final target = _selectedCategory.toLowerCase();
     return _stations
-        .where((s) =>
-            s.category.trim().toLowerCase() == _selectedCategory.toLowerCase())
+        .where((s) => s.categories.any((c) => c.toLowerCase() == target))
         .toList();
   }
 
@@ -131,13 +139,14 @@ class _DundaRadioScreenState extends State<DundaRadioScreen>
 
   @override
   Widget build(BuildContext context) {
+    final p = DundaPalette.of(context);
     final mediaQuery = MediaQuery.of(context);
     final topPadding = mediaQuery.padding.top;
     final bottomPadding = mediaQuery.padding.bottom;
     final activeStation = _radioAudio.state.currentStation;
 
     return Scaffold(
-      backgroundColor: DundaColors.surface,
+      backgroundColor: p.surface,
       body: Stack(
         children: [
           _buildBody(topPadding, bottomPadding, activeStation != null),
@@ -180,11 +189,12 @@ class _DundaRadioScreenState extends State<DundaRadioScreen>
     final filtered = _filteredStations;
     final heroStations = _heroStations;
     final topStations = _stations.take(10).toList();
+    final recentStations = RadioApiService.recentlyAddedFor(_stations).take(10).toList();
     final genreEntries = _groupedByCategory();
 
     return RefreshIndicator(
       color: DundaColors.primary,
-      onRefresh: _loadStationsFromWorker,
+      onRefresh: () => _loadStationsFromWorker(forceRefresh: true),
       child: CustomScrollView(
         physics: const AlwaysScrollableScrollPhysics(
           parent: BouncingScrollPhysics(),
@@ -210,6 +220,19 @@ class _DundaRadioScreenState extends State<DundaRadioScreen>
               child: _buildTopStationsSection(topStations),
             ),
           ),
+          if (_selectedCategory == 'All' && recentStations.isNotEmpty) ...[
+            const SliverToBoxAdapter(child: SizedBox(height: 24)),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: _buildTopStationsSection(
+                  recentStations,
+                  sectionTitle: 'RECENTLY ADDED',
+                  showNewBadge: true,
+                ),
+              ),
+            ),
+          ],
           if (_selectedCategory == 'All' && genreEntries.isNotEmpty) ...[
             const SliverToBoxAdapter(child: SizedBox(height: 28)),
             SliverPadding(
@@ -468,6 +491,19 @@ class _DundaRadioScreenState extends State<DundaRadioScreen>
                       ).copyWith(
                         fontWeight: FontWeight.w800,
                         letterSpacing: -0.5,
+                      ),
+                    ),
+                  ),
+                  PressableScaleButton(
+                    key: const Key('radio_refresh_button'),
+                    pressedScale: 0.92,
+                    onTap: () => _loadStationsFromWorker(forceRefresh: true),
+                    child: const Padding(
+                      padding: EdgeInsets.all(8),
+                      child: Icon(
+                        Icons.refresh_rounded,
+                        color: DundaColors.onSurface,
+                        size: 22,
                       ),
                     ),
                   ),
@@ -734,7 +770,11 @@ class _DundaRadioScreenState extends State<DundaRadioScreen>
     );
   }
 
-  Widget _buildTopStationsSection(List<RadioStationModel> stations) {
+  Widget _buildTopStationsSection(
+    List<RadioStationModel> stations, {
+    String sectionTitle = 'TOP STATIONS',
+    bool showNewBadge = false,
+  }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -749,7 +789,7 @@ class _DundaRadioScreenState extends State<DundaRadioScreen>
             ),
           ),
           child: Text(
-            'TOP STATIONS',
+            sectionTitle,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: DundaTypography.headlineLg(
@@ -815,7 +855,9 @@ class _DundaRadioScreenState extends State<DundaRadioScreen>
                                     borderRadius: BorderRadius.circular(6),
                                   ),
                                   child: Text(
-                                    station.category.toUpperCase(),
+                                    showNewBadge
+                                        ? 'NEW • ${station.category.toUpperCase()}'
+                                        : station.category.toUpperCase(),
                                     style: DundaTypography.labelSm(
                                       color: DundaColors.onSurface,
                                       fontWeight: FontWeight.w700,
@@ -860,8 +902,9 @@ class _DundaRadioScreenState extends State<DundaRadioScreen>
   IconData _categoryIcon(String category) {
     final c = category.toLowerCase();
     if (c == 'all') return Icons.radio_rounded;
+    if (c.contains('sport')) return Icons.sports_soccer_rounded;
     if (c.contains('news') || c.contains('talk')) return Icons.newspaper_rounded;
-    if (c.contains('hip') || c.contains('rap') || c.contains('urban')) {
+    if (c.contains('hip') || c.contains('rap') || c.contains('urban') || c.contains('r&b')) {
       return Icons.bolt_rounded;
     }
     if (c.contains('electronic') || c.contains('dance') || c.contains('house')) {
@@ -874,10 +917,16 @@ class _DundaRadioScreenState extends State<DundaRadioScreen>
     if (c.contains('gospel') || c.contains('christian')) {
       return Icons.church_outlined;
     }
+    if (c.contains('latin') || c.contains('regional') || c.contains('world')) {
+      return Icons.public_rounded;
+    }
     if (c.contains('rock') || c.contains('indie') || c.contains('alt')) {
       return Icons.audiotrack_rounded;
     }
     if (c.contains('country') || c.contains('folk')) {
+      return Icons.music_note_rounded;
+    }
+    if (c == 'music' || c.contains('top') || c.contains('pop') || c.contains('hits')) {
       return Icons.music_note_rounded;
     }
     return Icons.podcasts_rounded;
@@ -885,11 +934,29 @@ class _DundaRadioScreenState extends State<DundaRadioScreen>
 
   List<MapEntry<String, List<RadioStationModel>>> _groupedByCategory() {
     final map = <String, List<RadioStationModel>>{};
-    for (final s in _stations) {
-      final cat = s.category.trim().isEmpty ? 'Live' : s.category.trim();
-      map.putIfAbsent(cat, () => []).add(s);
+    final displayNames = <String, String>{};
+
+    for (final cat in RadioApiService.cachedCategories) {
+      final clean = cat.trim();
+      if (clean.isEmpty || clean.toLowerCase() == 'all') continue;
+      final key = clean.toLowerCase();
+      displayNames.putIfAbsent(key, () => clean);
+      map.putIfAbsent(key, () => []);
     }
-    final entries = map.entries.toList()
+
+    for (final s in _stations) {
+      for (final rawCat in s.categories) {
+        final cat = rawCat.trim().isEmpty ? 'Live' : rawCat.trim();
+        final key = cat.toLowerCase();
+        displayNames.putIfAbsent(key, () => cat);
+        map.putIfAbsent(key, () => []).add(s);
+      }
+    }
+
+    final entries = map.entries
+        .where((e) => e.value.isNotEmpty)
+        .map((e) => MapEntry(displayNames[e.key]!, e.value))
+        .toList()
       ..sort((a, b) => a.key.toLowerCase().compareTo(b.key.toLowerCase()));
     return entries;
   }
@@ -1261,12 +1328,7 @@ class _DundaRadioScreenState extends State<DundaRadioScreen>
   Widget _buildCategoryFilterRow() {
     final cats = <String>[
       'All',
-      ..._stations
-          .map((s) => s.category)
-          .where((c) => c.isNotEmpty)
-          .toSet()
-          .toList()
-        ..sort(),
+      ...RadioApiService.allCategoriesFor(_stations),
     ];
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,

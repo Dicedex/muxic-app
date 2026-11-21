@@ -4,6 +4,22 @@ import '../main.dart';
 import '../widgets/dunda_motion.dart';
 import '../widgets/library_toggle_button.dart';
 
+class _PodcastEpisodeItem {
+  final String showTitle;
+  final String hostName;
+  final String episodeTitle;
+  final String durationLabel;
+  final String imageUrl;
+
+  const _PodcastEpisodeItem({
+    required this.showTitle,
+    required this.hostName,
+    required this.episodeTitle,
+    required this.durationLabel,
+    required this.imageUrl,
+  });
+}
+
 class _PodcastChapter {
   final String time;
   final String title;
@@ -159,7 +175,7 @@ class _DundaPodcastPlayerScreenState extends State<DundaPodcastPlayerScreen>
       speaker: 'Slapdee',
       time: '24:18',
       quote:
-          '“Radio towers met raw street energy. When we merged those two worlds, the movement became unstoppable.”',
+          '“Studio microphones met raw street energy. When we merged those two worlds, the movement became unstoppable.”',
       chapterIndex: 2,
     ),
     _TranscriptLine(
@@ -172,15 +188,40 @@ class _DundaPodcastPlayerScreenState extends State<DundaPodcastPlayerScreen>
   ];
 
   final ScrollController _scrollController = ScrollController();
+  late final PageController _artworkPageController;
   late final AnimationController _snapBackController;
+  late final List<_PodcastEpisodeItem> _episodes;
 
   bool _isPlaying = true;
   bool _isSaved = false;
   int _speedIndex = 1;
   int _timerIndex = 3;
+  int _activeEpisodeIndex = 0;
   int _activeChapterIndex = 2;
   int _activeTranscriptIndex = 2;
   double _progress = 0.52;
+
+  _PodcastEpisodeItem get _activeEpisode => _episodes[_activeEpisodeIndex];
+
+  void _selectEpisode(int index) {
+    if (index < 0 || index >= _episodes.length) return;
+    if (_activeEpisodeIndex == index) return;
+    setState(() {
+      _activeEpisodeIndex = index;
+      _activeChapterIndex = 0;
+      _progress = _chapters.first.progress;
+    });
+    if (_artworkPageController.hasClients) {
+      final page = _artworkPageController.page?.round();
+      if (page != index) {
+        _artworkPageController.animateToPage(
+          index,
+          duration: const Duration(milliseconds: 260),
+          curve: Curves.easeOutCubic,
+        );
+      }
+    }
+  }
 
   double _dragOffsetY = 0.0;
   double _snapStartY = 0.0;
@@ -193,6 +234,41 @@ class _DundaPodcastPlayerScreenState extends State<DundaPodcastPlayerScreen>
   @override
   void initState() {
     super.initState();
+    _episodes = [
+      _PodcastEpisodeItem(
+        showTitle: widget.showTitle,
+        hostName: widget.hostName,
+        episodeTitle: widget.episodeTitle,
+        durationLabel: widget.durationLabel,
+        imageUrl: widget.imageUrl,
+      ),
+      const _PodcastEpisodeItem(
+        showTitle: 'That Zed Podcast',
+        hostName: 'Hosted by Royce & K-Star',
+        episodeTitle:
+            'Ep. 145: Inside Lusaka’s Night Studio Boom & Afro-Pop Mixing',
+        durationLabel: '58m',
+        imageUrl:
+            'https://lh3.googleusercontent.com/aida-public/AB6AXuCJD-ZV6CUOFYgzV7klrNSNSRWouNtMcqSUfFAl-dmvGALDeilLJgEObjeCNBdLcVflQyMRcSq8xhNOtr1T9EBFsq7xrqLQuN2VEBL_CngkrrAtzofstvzj7RquXNeFg1tsrs9hMxQTawRVHVOYq2kbB-8Gt-kBOlPvKkiU9vwQveJ4g9maOd86Zq85MCuS9i4a-m5NKqoqGLOZMYbdA1Aqdj9bfc9ZBhmuIro-yOY',
+      ),
+      const _PodcastEpisodeItem(
+        showTitle: 'Copperbelt Unplugged',
+        hostName: 'Hosted by Chanda M.',
+        episodeTitle: 'Ep. 144: Why Live Band Arrangements Are Back in 2025',
+        durationLabel: '46m',
+        imageUrl:
+            'https://lh3.googleusercontent.com/aida-public/AB6AXuDnbdBFEHr58_ykE0A0u_Ve3le3L0Nif0h2dpg4D7HEiS2He8CI4sJmnwf7XG9jIPWV9E3B8wKEWDoeSBFSYSgwgRH3H0ZIg15Ac4C5hE2Dkk3CxdQOBfslllrdfrtYNNmf5DQ3_I8Eodjt1w5z1ZdhxmP74XQtAzZOZvzro0NiGcjejbP_PHnvL63oup8Dju83IeLl6qU_UpdwZ0AHToCLx-XpbSj3fZr9DjtDxFs',
+      ),
+      const _PodcastEpisodeItem(
+        showTitle: 'Zed Culture Roundtable',
+        hostName: 'Hosted by DJ Mzenga',
+        episodeTitle: 'Ep. 143: Building Offline-First Audio Apps for Commuters',
+        durationLabel: '51m',
+        imageUrl:
+            'https://lh3.googleusercontent.com/aida-public/AB6AXuCew6al6y-A8ahG2CF59tHnpDcBMvWmbE_5trGK1uOnyFYLwz2PnvBvtbTFNiveVNHNnMbynIgMRNMDQjK6afXKcpJbD2vfE-cTkTMzjqem4AvJeHjkxmAouzX2Zf1kSp1WR5fRDfJ3bF0RDvlDTN4w1JF0dwE-x2TWYMCNBgX6zttbcyek3_1I0Fc0Y1Wl96wEraCMbBCWxRb0C9j0X5nXGhkP80DWRF3YyGPcdO4',
+      ),
+    ];
+    _artworkPageController = PageController(initialPage: 0);
     _snapBackController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 220),
@@ -208,6 +284,7 @@ class _DundaPodcastPlayerScreenState extends State<DundaPodcastPlayerScreen>
   @override
   void dispose() {
     _scrollController.dispose();
+    _artworkPageController.dispose();
     _snapBackController.dispose();
     super.dispose();
   }
@@ -319,15 +396,6 @@ class _DundaPodcastPlayerScreenState extends State<DundaPodcastPlayerScreen>
     return '-${rem.toString().padLeft(2, '0')}:42';
   }
 
-  void _jumpChapter(int delta) {
-    final next = (_activeChapterIndex + delta).clamp(0, _chapters.length - 1);
-    if (next == _activeChapterIndex) return;
-    setState(() {
-      _activeChapterIndex = next;
-      _progress = _chapters[next].progress;
-    });
-  }
-
   void _openFullScreenTranscript() {
     Navigator.of(context).push(
       PageRouteBuilder<void>(
@@ -335,9 +403,9 @@ class _DundaPodcastPlayerScreenState extends State<DundaPodcastPlayerScreen>
         transitionDuration: const Duration(milliseconds: 260),
         reverseTransitionDuration: const Duration(milliseconds: 220),
         pageBuilder: (_, __, ___) => _FullScreenTranscriptView(
-          showTitle: widget.showTitle,
-          episodeTitle: widget.episodeTitle,
-          imageUrl: widget.imageUrl,
+          showTitle: _activeEpisode.showTitle,
+          episodeTitle: _activeEpisode.episodeTitle,
+          imageUrl: _activeEpisode.imageUrl,
           lines: _transcript,
           initialActiveIndex: _activeTranscriptIndex,
           onSelectLine: (index) {
@@ -380,10 +448,11 @@ class _DundaPodcastPlayerScreenState extends State<DundaPodcastPlayerScreen>
     final cornerRadius =
         _dragOffsetY > 0 ? (28.0 * (dragFraction * 4).clamp(0.0, 1.0)) : 0.0;
 
+    final p = DundaPalette.of(context);
     return Scaffold(
       backgroundColor: _dragOffsetY > 0
           ? Colors.black.withValues(alpha: (1.0 - dragFraction) * 0.35)
-          : DundaColors.surface,
+          : p.surface,
       body: Listener(
         onPointerDown: _onBodyPointerDown,
         onPointerMove: _onBodyPointerMove,
@@ -401,9 +470,9 @@ class _DundaPodcastPlayerScreenState extends State<DundaPodcastPlayerScreen>
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    DundaColors.secondary.withValues(alpha: 0.10),
-                    DundaColors.surface,
-                    DundaColors.surface,
+                    p.accent.withValues(alpha: p.isDark ? 0.16 : 0.10),
+                    p.surface,
+                    p.surface,
                   ],
                   stops: const [0.0, 0.42, 1.0],
                 ),
@@ -547,7 +616,7 @@ class _DundaPodcastPlayerScreenState extends State<DundaPodcastPlayerScreen>
                 ),
                 const SizedBox(height: 1),
                 Text(
-                  widget.showTitle,
+                  _activeEpisode.showTitle,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
@@ -577,78 +646,90 @@ class _DundaPodcastPlayerScreenState extends State<DundaPodcastPlayerScreen>
   }
 
   Widget _buildArtworkHero() {
-    return GestureDetector(
-      onHorizontalDragEnd: (details) {
-        final velocity = details.primaryVelocity ?? 0;
-        if (velocity < -140) {
-          _jumpChapter(1);
-        } else if (velocity > 140) {
-          _jumpChapter(-1);
-        }
-      },
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 24),
-        child: LayoutBuilder(
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        LayoutBuilder(
           builder: (context, constraints) {
             final double size =
-                math.min(constraints.maxWidth, 340.0).clamp(180.0, 340.0).toDouble();
+                math.min(constraints.maxWidth - 48, 340.0).clamp(180.0, 340.0).toDouble();
 
-            return Center(
-              child: AnimatedScale(
-                scale: _isPlaying ? 1.0 : 0.93,
-                duration: const Duration(milliseconds: 260),
-                curve: Curves.easeOutCubic,
-                child: Container(
-                  width: size,
-                  height: size,
-                  decoration: BoxDecoration(
-                    color: DundaColors.surfaceContainer,
-                    borderRadius: BorderRadius.circular(20),
-                    boxShadow: [
-                      BoxShadow(
-                        color: DundaColors.secondary
-                            .withValues(alpha: _isPlaying ? 0.24 : 0.12),
-                        blurRadius: _isPlaying ? 28 : 14,
-                        offset: Offset(0, _isPlaying ? 12 : 6),
-                      ),
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.10),
-                        blurRadius: 12,
-                        offset: const Offset(0, 5),
-                      ),
-                    ],
-                  ),
-                  clipBehavior: Clip.antiAlias,
-                  child: DundaNetworkImage(
-                    url: widget.imageUrl,
-                    fit: BoxFit.cover,
-                    errorWidget: Container(
-                      color: DundaColors.primaryContainer,
-                      alignment: Alignment.center,
-                      child: const Icon(
-                        Icons.podcasts_rounded,
-                        size: 80,
-                        color: DundaColors.secondary,
+            return SizedBox(
+              height: size + 24,
+              child: PageView.builder(
+                key: const Key('podcast_artwork_pageview'),
+                controller: _artworkPageController,
+                physics: const BouncingScrollPhysics(),
+                itemCount: _episodes.length,
+                onPageChanged: _selectEpisode,
+                itemBuilder: (context, index) {
+                  final ep = _episodes[index];
+                  final isCurrent = index == _activeEpisodeIndex;
+
+                  return Center(
+                    child: AnimatedScale(
+                      scale: (isCurrent && _isPlaying) ? 1.0 : 0.93,
+                      duration: const Duration(milliseconds: 260),
+                      curve: Curves.easeOutCubic,
+                      child: Container(
+                        width: size,
+                        height: size,
+                        decoration: BoxDecoration(
+                          color: DundaColors.surfaceContainer,
+                          borderRadius: BorderRadius.circular(20),
+                          boxShadow: [
+                            BoxShadow(
+                              color: DundaColors.secondary.withValues(
+                                alpha: (isCurrent && _isPlaying) ? 0.24 : 0.12,
+                              ),
+                              blurRadius: (isCurrent && _isPlaying) ? 28 : 14,
+                              offset: Offset(
+                                0,
+                                (isCurrent && _isPlaying) ? 12 : 6,
+                              ),
+                            ),
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.10),
+                              blurRadius: 12,
+                              offset: const Offset(0, 5),
+                            ),
+                          ],
+                        ),
+                        clipBehavior: Clip.antiAlias,
+                        child: DundaNetworkImage(
+                          url: ep.imageUrl,
+                          fit: BoxFit.cover,
+                          errorWidget: Container(
+                            color: DundaColors.primaryContainer,
+                            alignment: Alignment.center,
+                            child: const Icon(
+                              Icons.podcasts_rounded,
+                              size: 80,
+                              color: DundaColors.secondary,
+                            ),
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                ),
+                  );
+                },
               ),
             );
           },
         ),
-      ),
+      ],
     );
   }
 
   Widget _buildEpisodeMetadata() {
+    final ep = _activeEpisode;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            widget.episodeTitle,
+            ep.episodeTitle,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: DundaTypography.headlineMd(
@@ -662,7 +743,7 @@ class _DundaPodcastPlayerScreenState extends State<DundaPodcastPlayerScreen>
           ),
           const SizedBox(height: 6),
           Text(
-            widget.hostName,
+            '${ep.hostName} • ${ep.durationLabel}',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: DundaTypography.titleSm(

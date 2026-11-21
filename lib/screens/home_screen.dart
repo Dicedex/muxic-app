@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../main.dart';
 import '../services/radio_api_service.dart';
 import '../state/dunda_state_controller.dart';
+import '../widgets/dunda_bottom_nav_bar.dart';
 import '../widgets/dunda_mini_player.dart';
 import '../widgets/dunda_motion.dart';
 import 'album_detail_screen.dart';
@@ -370,11 +371,12 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final p = DundaPalette.of(context);
     final topPadding = MediaQuery.paddingOf(context).top;
     final bottomPadding = MediaQuery.paddingOf(context).bottom;
 
     return Scaffold(
-      backgroundColor: DundaColors.surface,
+      backgroundColor: p.surface,
       body: Stack(
         children: [
           // Main Scrollable Feed (pt-16 pb-[148px])
@@ -513,14 +515,21 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
   }
 
   Widget _buildFixedTopHeader(double topPadding) {
+    final p = DundaPalette.of(context);
     return ClipRect(
       child: BackdropFilter(
         filter: ui.ImageFilter.blur(sigmaX: 20, sigmaY: 20),
         child: Container(
           padding: EdgeInsets.only(top: topPadding),
           decoration: BoxDecoration(
-            color: DundaColors.surface.withValues(alpha: 0.88),
-            boxShadow: DundaElevation.cardLow,
+            color: p.glassSurface,
+            border: Border(
+              bottom: BorderSide(
+                color: p.border.withValues(alpha: 0.7),
+                width: 0.8,
+              ),
+            ),
+            boxShadow: p.cardShadow,
           ),
           child: SizedBox(
             height: 64, // h-16
@@ -539,7 +548,7 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: DundaTypography.headlineMd(
-                          color: DundaColors.onSurface,
+                          color: p.onSurface,
                         ).copyWith(fontWeight: FontWeight.w700),
                       ),
                     ),
@@ -569,7 +578,7 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
                           Text(
                             'DUNDA',
                             style: DundaTypography.headlineMd(
-                              color: DundaColors.secondary,
+                              color: p.accent,
                             ).copyWith(
                               fontWeight: FontWeight.w800,
                               letterSpacing: -0.4,
@@ -578,14 +587,479 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
                         ],
                       ),
 
-                      // Spacer to keep centered header balanced (profile logo lives only in Library)
-                      const SizedBox(width: 36, height: 36),
+                      // Quick Search & Release Radar Alerts (profile logo stays exclusively in Library)
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          PressableScaleButton(
+                            key: const Key('home_search_button'),
+                            pressedScale: 0.90,
+                            onTap: _openHomeSearchSheet,
+                            child: Container(
+                              width: 34,
+                              height: 34,
+                              decoration: BoxDecoration(
+                                color: p.card,
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: p.border.withValues(alpha: 0.85),
+                                ),
+                                boxShadow: p.cardShadow,
+                              ),
+                              alignment: Alignment.center,
+                              child: Icon(
+                                Icons.search_rounded,
+                                size: 19,
+                                color: p.onSurface,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          PressableScaleButton(
+                            key: const Key('home_notifications_button'),
+                            pressedScale: 0.90,
+                            onTap: _openNotificationsSheet,
+                            child: Stack(
+                              clipBehavior: Clip.none,
+                              children: [
+                                Container(
+                                  width: 34,
+                                  height: 34,
+                                  decoration: BoxDecoration(
+                                    color: p.card,
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: p.border.withValues(alpha: 0.85),
+                                    ),
+                                    boxShadow: p.cardShadow,
+                                  ),
+                                  alignment: Alignment.center,
+                                  child: Icon(
+                                    Icons.notifications_none_rounded,
+                                    size: 19,
+                                    color: p.onSurface,
+                                  ),
+                                ),
+                                Positioned(
+                                  top: 5,
+                                  right: 6,
+                                  child: Container(
+                                    width: 7,
+                                    height: 7,
+                                    decoration: BoxDecoration(
+                                      color: p.accent,
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: p.card,
+                                        width: 1.2,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                     ],
                   ),
                 ],
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  void _openHomeSearchSheet() {
+    String query = '';
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: DundaColors.surfaceContainer,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetCtx) {
+        return StatefulBuilder(
+          builder: (_, setModalState) {
+            final q = query.trim().toLowerCase();
+            final trackMatches = DundaStateController.catalogTracks
+                .where(
+                  (t) =>
+                      q.isEmpty ||
+                      t.title.toLowerCase().contains(q) ||
+                      t.artist.toLowerCase().contains(q),
+                )
+                .toList();
+            final albumMatches = DundaAlbumData.catalog
+                .where(
+                  (a) =>
+                      q.isEmpty ||
+                      a.title.toLowerCase().contains(q) ||
+                      a.artist.toLowerCase().contains(q),
+                )
+                .toList();
+
+            return Padding(
+              padding: EdgeInsets.fromLTRB(
+                20,
+                14,
+                20,
+                MediaQuery.of(sheetCtx).viewInsets.bottom + 24,
+              ),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: MediaQuery.sizeOf(sheetCtx).height * 0.72,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 40,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: DundaColors.surfaceDim,
+                          borderRadius: BorderRadius.circular(9999),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    Row(
+                      children: [
+                        Container(
+                          width: 4,
+                          height: 22,
+                          decoration: BoxDecoration(
+                            color: DundaColors.secondary,
+                            borderRadius: BorderRadius.circular(9999),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          'Search Dunda',
+                          style: DundaTypography.headlineMd(
+                            color: DundaColors.onSurface,
+                          ).copyWith(fontWeight: FontWeight.w800),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      key: const Key('home_search_input'),
+                      autofocus: true,
+                      onChanged: (v) => setModalState(() => query = v),
+                      style: DundaTypography.bodyMd(
+                        color: DundaColors.onSurface,
+                      ),
+                      decoration: InputDecoration(
+                        hintText: 'Tracks, albums, artists...',
+                        prefixIcon: const Icon(
+                          Icons.search_rounded,
+                          color: DundaColors.secondary,
+                        ),
+                        filled: true,
+                        fillColor: DundaColors.surface,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide: BorderSide.none,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Flexible(
+                      child: ListView(
+                        shrinkWrap: true,
+                        children: [
+                          if (trackMatches.isEmpty && albumMatches.isEmpty)
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 20),
+                              child: Text(
+                                'No matches found for "$query"',
+                                textAlign: TextAlign.center,
+                                style: DundaTypography.bodySm(
+                                  color: DundaColors.onSurfaceVariant,
+                                ),
+                              ),
+                            ),
+                          for (final t in trackMatches.take(4))
+                            ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              leading: ClipRRect(
+                                borderRadius: BorderRadius.circular(8),
+                                child: SizedBox(
+                                  width: 42,
+                                  height: 42,
+                                  child: Image.network(
+                                    t.artworkUrl,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (_, __, ___) => Container(
+                                      color: DundaColors.primaryContainer,
+                                      child: const Icon(
+                                        Icons.music_note_rounded,
+                                        color: DundaColors.secondary,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              title: Text(
+                                t.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: DundaTypography.titleSm(
+                                  color: DundaColors.onSurface,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              subtitle: Text(
+                                '${t.artist} • Track',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              trailing: const Icon(
+                                Icons.play_circle_filled_rounded,
+                                color: DundaColors.secondary,
+                              ),
+                              onTap: () {
+                                Navigator.of(sheetCtx).pop();
+                                _appState.selectTrackById(t.id);
+                                if (!_appState.isPlaying) {
+                                  _appState.togglePlayPause();
+                                }
+                                Navigator.of(context).pushNamed('/player');
+                              },
+                            ),
+                          for (final album in albumMatches.take(3))
+                            ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              leading: ClipRRect(
+                                borderRadius: BorderRadius.circular(8),
+                                child: SizedBox(
+                                  width: 42,
+                                  height: 42,
+                                  child: Image.network(
+                                    album.imageUrl,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (_, __, ___) => Container(
+                                      color: DundaColors.primaryContainer,
+                                      child: const Icon(
+                                        Icons.album_rounded,
+                                        color: DundaColors.secondary,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              title: Text(
+                                album.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: DundaTypography.titleSm(
+                                  color: DundaColors.onSurface,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              subtitle: Text(
+                                '${album.artist} • Album',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              trailing: const Icon(
+                                Icons.chevron_right_rounded,
+                                color: DundaColors.onSurfaceVariant,
+                              ),
+                              onTap: () {
+                                Navigator.of(sheetCtx).pop();
+                                Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) =>
+                                        DundaAlbumDetailScreen(album: album),
+                                  ),
+                                );
+                              },
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  void _openNotificationsSheet() {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: DundaColors.surfaceContainer,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetCtx) {
+        return SafeArea(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.sizeOf(sheetCtx).height * 0.72,
+            ),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 14, 20, 22),
+              child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: DundaColors.surfaceDim,
+                      borderRadius: BorderRadius.circular(9999),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    Container(
+                      width: 4,
+                      height: 22,
+                      decoration: BoxDecoration(
+                        color: DundaColors.secondary,
+                        borderRadius: BorderRadius.circular(9999),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      'Notifications & Release Radar',
+                      style: DundaTypography.headlineMd(
+                        color: DundaColors.onSurface,
+                      ).copyWith(fontWeight: FontWeight.w800),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                _buildAlertRow(
+                  icon: Icons.album_rounded,
+                  badge: 'NEW DROP',
+                  title: 'Yo Maps — Komando (Deluxe Live Band)',
+                  subtitle: '5 tracks ready for offline download • 12m ago',
+                  onTap: () {
+                    Navigator.of(sheetCtx).pop();
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => DundaAlbumDetailScreen(
+                          album: DundaAlbumData.catalog.first,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+                const SizedBox(height: 10),
+                _buildAlertRow(
+                  icon: Icons.radio_rounded,
+                  badge: 'LIVE ON AIR',
+                  title: '98.9 FM • Morning Drive Broadcast',
+                  subtitle: 'Host spinning Zed Hip-Hop Exclusives right now',
+                  onTap: () {
+                    Navigator.of(sheetCtx).pop();
+                    Navigator.of(context).pushNamed('/radio-station');
+                  },
+                ),
+                const SizedBox(height: 10),
+                _buildAlertRow(
+                  icon: Icons.verified_rounded,
+                  badge: 'CREATOR HUB',
+                  title: 'Chef 187 • Copperbelt Anthem Vault',
+                  subtitle: 'Explore top charted tracks & concert updates',
+                  onTap: () {
+                    Navigator.of(sheetCtx).pop();
+                    Navigator.of(context).pushNamed('/artist');
+                  },
+                ),
+              ],
+            ),
+          ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildAlertRow({
+    required IconData icon,
+    required String badge,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: DundaColors.surface,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: DundaColors.surfaceDim.withValues(alpha: 0.7),
+          ),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: DundaColors.primaryContainer,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(icon, color: DundaColors.secondary, size: 20),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    badge,
+                    style: DundaTypography.labelSm(
+                      color: DundaColors.secondary,
+                      fontWeight: FontWeight.w800,
+                    ).copyWith(fontSize: 9.5, letterSpacing: 0.8),
+                  ),
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: DundaTypography.titleSm(
+                      color: DundaColors.onSurface,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  Text(
+                    subtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: DundaTypography.bodySm(
+                      color: DundaColors.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(
+              Icons.chevron_right_rounded,
+              color: DundaColors.onSurfaceVariant,
+            ),
+          ],
         ),
       ),
     );
@@ -1920,55 +2394,9 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
   }
 
   Widget _buildBottomNavigationBar(double bottomPadding) {
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-        child: Container(
-          padding: EdgeInsets.only(bottom: bottomPadding),
-          decoration: BoxDecoration(
-            color: DundaColors.surface.withValues(alpha: 0.92),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.08),
-                blurRadius: 12,
-                offset: const Offset(0, -2),
-              ),
-            ],
-          ),
-          child: SizedBox(
-            height: 64, // h-16
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4), // px-space-xs
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: [
-                  const _BottomNavTab(
-                    icon: Icons.radio_outlined,
-                    label: 'Home',
-                    isActive: true,
-                  ),
-                  _BottomNavTab(
-                    icon: Icons.travel_explore_rounded,
-                    label: 'Explore',
-                    isActive: false,
-                    onTap: () {
-                      Navigator.of(context).pushReplacementNamed('/explore');
-                    },
-                  ),
-                  _BottomNavTab(
-                    icon: Icons.waves_rounded,
-                    label: 'Library',
-                    isActive: false,
-                    onTap: () {
-                      Navigator.of(context).pushReplacementNamed('/library');
-                    },
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
+    return DundaBottomNavBar(
+      activeTab: 'home',
+      bottomPadding: bottomPadding,
     );
   }
 }
@@ -2168,75 +2596,6 @@ class _CreatorSpotlightData {
     required this.hasGradientRing,
     required this.imageUrl,
   });
-}
-
-class _BottomNavTab extends StatefulWidget {
-  final IconData icon;
-  final String label;
-  final bool isActive;
-  final VoidCallback? onTap;
-
-  const _BottomNavTab({
-    required this.icon,
-    required this.label,
-    required this.isActive,
-    this.onTap,
-  });
-
-  @override
-  State<_BottomNavTab> createState() => _BottomNavTabState();
-}
-
-class _BottomNavTabState extends State<_BottomNavTab> {
-  bool _isHovered = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = widget.isActive
-        ? DundaColors.secondary
-        : (_isHovered ? DundaColors.onSurface : DundaColors.onSurfaceVariant);
-
-    return MouseRegion(
-      onEnter: (_) => setState(() => _isHovered = true),
-      onExit: (_) => setState(() => _isHovered = false),
-      cursor: SystemMouseCursors.click,
-      child: GestureDetector(
-        onTap: widget.onTap,
-        behavior: HitTestBehavior.opaque,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minWidth: 56, minHeight: 48),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
-                decoration: BoxDecoration(
-                  color: widget.isActive
-                      ? DundaColors.primaryContainer
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(9999),
-                ),
-                child: Icon(
-                  widget.icon,
-                  size: 22,
-                  color: color,
-                ),
-              ),
-              const SizedBox(height: 2), // mt-0.5
-              Text(
-                widget.label,
-                style: DundaTypography.labelSm(
-                  color: color,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 /// Tailwind `animate-pulse` effect for the radio icon.

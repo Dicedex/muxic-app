@@ -17,6 +17,7 @@ class LibraryToggleButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = DundaPalette.of(context);
     return Semantics(
       button: true,
       label: isInLibrary ? 'Remove from Library' : 'Add to Library',
@@ -38,9 +39,7 @@ class LibraryToggleButton extends StatelessWidget {
                 child: Icon(
                   isInLibrary ? Icons.check_rounded : Icons.add_rounded,
                   key: ValueKey<bool>(isInLibrary),
-                  color: isInLibrary
-                      ? DundaColors.secondary
-                      : DundaColors.onSurface,
+                  color: isInLibrary ? p.accent : p.onSurface,
                   size: size,
                 ),
               ),
@@ -58,19 +57,20 @@ class AddToLibraryIcon extends StatelessWidget {
   final bool isInLibrary;
   final VoidCallback onAdd;
   final double size;
-  final Color color;
+  final Color? color;
 
   const AddToLibraryIcon({
     super.key,
     required this.isInLibrary,
     required this.onAdd,
     this.size = 20,
-    this.color = DundaColors.onSurface,
+    this.color,
   });
 
   @override
   Widget build(BuildContext context) {
     if (isInLibrary) return const SizedBox.shrink();
+    final p = DundaPalette.of(context);
 
     return Semantics(
       button: true,
@@ -87,7 +87,7 @@ class AddToLibraryIcon extends StatelessWidget {
               child: Icon(
                 Icons.add_rounded,
                 size: size,
-                color: color,
+                color: color ?? p.onSurface,
               ),
             ),
           ),
@@ -104,7 +104,7 @@ class DownloadOfflineIcon extends StatelessWidget {
   final VoidCallback onToggle;
   final double size;
   final double buttonSize;
-  final Color color;
+  final Color? color;
 
   const DownloadOfflineIcon({
     super.key,
@@ -112,11 +112,12 @@ class DownloadOfflineIcon extends StatelessWidget {
     required this.onToggle,
     this.size = 20,
     this.buttonSize = 32,
-    this.color = DundaColors.onSurfaceVariant,
+    this.color,
   });
 
   @override
   Widget build(BuildContext context) {
+    final p = DundaPalette.of(context);
     return Semantics(
       button: true,
       label: isDownloaded ? 'Downloaded offline' : 'Download offline',
@@ -136,7 +137,7 @@ class DownloadOfflineIcon extends StatelessWidget {
                     ? Icons.download_done_rounded
                     : Icons.download_for_offline_outlined,
                 size: size,
-                color: isDownloaded ? DundaColors.secondary : color,
+                color: isDownloaded ? p.accent : (color ?? p.onSurfaceVariant),
               ),
             ),
           ),

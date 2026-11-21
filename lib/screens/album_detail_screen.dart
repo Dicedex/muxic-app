@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import '../main.dart';
 import '../state/dunda_state_controller.dart';
+import '../widgets/add_to_playlist_sheet.dart';
 import '../widgets/dunda_mini_player.dart';
 import '../widgets/library_toggle_button.dart';
 import '../widgets/swipeable_song_row.dart';
@@ -1050,6 +1051,14 @@ class _DundaAlbumDetailScreenState extends State<DundaAlbumDetailScreen> {
               ),
             ),
             const SizedBox(width: 4),
+            AddToLibraryIcon(
+              size: 18,
+              isInLibrary: _appState.isSongInLibrary(track.title),
+              onAdd: () {
+                _appState.addSongToLibrary(track.title);
+                showDundaToast(context, 'Added "${track.title}" to Songs');
+              },
+            ),
             DownloadOfflineIcon(
               size: 18,
               buttonSize: 28,
@@ -1065,19 +1074,36 @@ class _DundaAlbumDetailScreenState extends State<DundaAlbumDetailScreen> {
                 );
               },
             ),
-            AddToLibraryIcon(
-              size: 18,
-              isInLibrary: _appState.isSongInLibrary(track.title),
-              onAdd: () {
-                _appState.addSongToLibrary(track.title);
-                showDundaToast(context, 'Added "${track.title}" to Songs');
-              },
+            PressableScaleButton(
+              pressedScale: 0.88,
+              onTap: () => showAddToPlaylistSheet(
+                context,
+                title: track.title,
+                artist: track.artist,
+                albumTitle: widget.album.title,
+                duration: track.duration,
+                imageUrl: widget.album.imageUrl,
+              ),
+              child: const SizedBox(
+                width: 28,
+                height: 28,
+                child: Icon(
+                  Icons.playlist_add_rounded,
+                  size: 18,
+                  color: DundaColors.secondary,
+                ),
+              ),
             ),
-            Text(
-              track.duration,
-              style: DundaTypography.bodySm(
-                color: DundaColors.onSurfaceVariant,
-              ).copyWith(fontSize: 11.5),
+            const SizedBox(width: 4),
+            SizedBox(
+              width: 36,
+              child: Text(
+                track.duration,
+                textAlign: TextAlign.right,
+                style: DundaTypography.bodySm(
+                  color: DundaColors.onSurfaceVariant,
+                ).copyWith(fontSize: 11.5),
+              ),
             ),
             const SizedBox(width: 10),
             PressableScaleButton(

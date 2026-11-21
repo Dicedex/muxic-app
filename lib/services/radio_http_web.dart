@@ -56,11 +56,22 @@ void webAudioPlay(
 }
 
 void webAudioPause() {
-  _webAudio?.pause();
+  final audio = _webAudio;
+  if (audio != null) {
+    audio.pause();
+    // Drop the buffered HTTP/HLS stream so resuming re-attaches at the live edge
+    // instead of playing stale audio captured at pause time.
+    audio.removeAttribute('src');
+    audio.load();
+  }
 }
 
-void webAudioResume() {
-  _webAudio?.play().catchError((_) {});
+void webAudioResume(String liveUrl, double volume) {
+  final audio = _ensureWebAudio();
+  audio.pause();
+  audio.src = liveUrl;
+  audio.volume = volume.clamp(0.0, 1.0);
+  audio.play().catchError((_) {});
 }
 
 void webAudioSetVolume(double volume) {

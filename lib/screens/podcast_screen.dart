@@ -179,7 +179,7 @@ class _DundaPodcastScreenState extends State<DundaPodcastScreen> {
     ),
     _PodcastEpisode(
       id: 'ep_138',
-      showName: 'Culture Radio',
+      showName: 'Culture Talk',
       title: 'Hip-Hop Roots: Slapdee & Macky 2',
       category: 'Music & Culture',
       duration: '1h 05m',
@@ -416,8 +416,9 @@ class _DundaPodcastScreenState extends State<DundaPodcastScreen> {
         : _episodes.take(4).toList();
     final continueListening = _episodes.where((e) => e.progress > 0).toList();
 
+    final p = DundaPalette.of(context);
     return Scaffold(
-      backgroundColor: DundaColors.surface,
+      backgroundColor: p.surface,
       body: Stack(
         children: [
           CustomScrollView(

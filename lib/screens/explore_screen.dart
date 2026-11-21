@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import '../main.dart';
 import '../state/dunda_state_controller.dart';
+import '../widgets/dunda_bottom_nav_bar.dart';
 import '../widgets/dunda_mini_player.dart';
 import '../widgets/dunda_motion.dart';
 import '../widgets/library_toggle_button.dart';
@@ -427,11 +428,12 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
 
   @override
   Widget build(BuildContext context) {
+    final p = DundaPalette.of(context);
     final topPadding = MediaQuery.paddingOf(context).top;
     final bottomPadding = MediaQuery.paddingOf(context).bottom;
 
     return Scaffold(
-      backgroundColor: DundaColors.surface,
+      backgroundColor: p.surface,
       body: Stack(
         children: [
           // Main Scrollable Content with Sticky Search Deck
@@ -500,14 +502,21 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
   }
 
   Widget _buildFixedTopHeader(double topPadding) {
+    final p = DundaPalette.of(context);
     return ClipRect(
       child: BackdropFilter(
         filter: ui.ImageFilter.blur(sigmaX: 20, sigmaY: 20),
         child: Container(
           padding: EdgeInsets.only(top: topPadding),
           decoration: BoxDecoration(
-            color: DundaColors.surface.withValues(alpha: 0.88),
-            boxShadow: DundaElevation.cardLow,
+            color: p.glassSurface,
+            border: Border(
+              bottom: BorderSide(
+                color: p.border.withValues(alpha: 0.7),
+                width: 0.8,
+              ),
+            ),
+            boxShadow: p.cardShadow,
           ),
           child: SizedBox(
             height: 64, // h-16
@@ -524,7 +533,7 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: DundaTypography.headlineMd(
-                        color: DundaColors.onSurface,
+                        color: p.onSurface,
                       ).copyWith(fontWeight: FontWeight.w700),
                     ),
                   ),
@@ -539,12 +548,12 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
                           SizedBox(
                             height: 32, // h-8
                             width: 32,
-                            child: Image.network(
-                              _dundaLogoUrl,
+                            child: DundaNetworkImage(
+                              url: _dundaLogoUrl,
                               fit: BoxFit.contain,
-                              errorBuilder: (_, __, ___) => const Icon(
+                              errorWidget: Icon(
                                 Icons.graphic_eq_rounded,
-                                color: DundaColors.secondary,
+                                color: p.accent,
                                 size: 24,
                               ),
                             ),
@@ -553,7 +562,7 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
                           Text(
                             'DUNDA',
                             style: DundaTypography.headlineMd(
-                              color: DundaColors.secondary,
+                              color: p.accent,
                             ).copyWith(
                               fontWeight: FontWeight.w800,
                               letterSpacing: -0.4,
@@ -576,6 +585,7 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
   }
 
   Widget _buildStickySearchDeck() {
+    final p = DundaPalette.of(context);
     return ClipRect(
       child: BackdropFilter(
         filter: ui.ImageFilter.blur(sigmaX: 20, sigmaY: 20),
@@ -587,8 +597,8 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
             bottom: 12, // pb-space-md
           ),
           decoration: BoxDecoration(
-            color: DundaColors.surface.withValues(alpha: 0.92),
-            boxShadow: DundaElevation.cardLow,
+            color: p.glassSurface,
+            boxShadow: p.cardShadow,
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -600,7 +610,7 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
                 padding:
                     const EdgeInsets.symmetric(horizontal: 12), // px-space-md
                 decoration: BoxDecoration(
-                  color: DundaColors.surfaceContainer,
+                  color: p.card,
                   borderRadius: BorderRadius.circular(9999),
                   border: _isSearchFocused
                       ? Border.all(
@@ -1287,56 +1297,9 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
   }
 
   Widget _buildBottomNavigationBar(double bottomPadding) {
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-        child: Container(
-          padding: EdgeInsets.only(bottom: bottomPadding),
-          decoration: BoxDecoration(
-            color: DundaColors.surface.withValues(alpha: 0.92),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.08),
-                blurRadius: 12,
-                offset: const Offset(0, -2),
-              ),
-            ],
-          ),
-          child: SizedBox(
-            height: 64, // h-16
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: [
-                  _ExploreBottomNavTab(
-                    icon: Icons.radio_outlined,
-                    label: 'Home',
-                    isActive: false,
-                    onTap: () {
-                      Navigator.of(context).pushReplacementNamed('/home');
-                    },
-                  ),
-                  _ExploreBottomNavTab(
-                    icon: Icons.travel_explore_rounded,
-                    label: 'Explore',
-                    isActive: true,
-                    onTap: () {},
-                  ),
-                  _ExploreBottomNavTab(
-                    icon: Icons.waves_rounded,
-                    label: 'Library',
-                    isActive: false,
-                    onTap: () {
-                      Navigator.of(context).pushReplacementNamed('/library');
-                    },
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
+    return DundaBottomNavBar(
+      activeTab: 'explore',
+      bottomPadding: bottomPadding,
     );
   }
 }
@@ -1833,76 +1796,6 @@ class _GenreVibeTileState extends State<_GenreVibeTile> {
                 ),
               ],
             ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ExploreBottomNavTab extends StatefulWidget {
-  final IconData icon;
-  final String label;
-  final bool isActive;
-  final VoidCallback onTap;
-
-  const _ExploreBottomNavTab({
-    required this.icon,
-    required this.label,
-    required this.isActive,
-    required this.onTap,
-  });
-
-  @override
-  State<_ExploreBottomNavTab> createState() => _ExploreBottomNavTabState();
-}
-
-class _ExploreBottomNavTabState extends State<_ExploreBottomNavTab> {
-  bool _isHovered = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = widget.isActive
-        ? DundaColors.secondary
-        : (_isHovered ? DundaColors.onSurface : DundaColors.onSurfaceVariant);
-
-    return MouseRegion(
-      onEnter: (_) => setState(() => _isHovered = true),
-      onExit: (_) => setState(() => _isHovered = false),
-      cursor: SystemMouseCursors.click,
-      child: GestureDetector(
-        onTap: widget.onTap,
-        behavior: HitTestBehavior.opaque,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minWidth: 56, minHeight: 48),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
-                decoration: BoxDecoration(
-                  color: widget.isActive
-                      ? DundaColors.primaryContainer
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(9999),
-                ),
-                child: Icon(
-                  widget.icon,
-                  size: 22,
-                  color: color,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                widget.label,
-                style: DundaTypography.labelSm(
-                  color: color,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
           ),
         ),
       ),
