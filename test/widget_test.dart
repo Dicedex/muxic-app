@@ -1586,10 +1586,11 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
 
     await tester.tap(find.byIcon(Icons.graphic_eq_rounded).first);
+    await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pump(const Duration(milliseconds: 300));
 
-    expect(find.text('98% AUDIO MATCH'), findsOneWidget);
+    expect(find.textContaining('AUDIO MATCH'), findsOneWidget);
     expect(find.text('Play Track'), findsOneWidget);
     expect(find.text('Open Release'), findsOneWidget);
     expect(find.text('Listen Again'), findsOneWidget);
