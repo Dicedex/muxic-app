@@ -9,6 +9,7 @@ import '../widgets/dunda_mini_player.dart';
 import '../widgets/dunda_motion.dart';
 import 'album_detail_screen.dart';
 import 'creator_catalog_screen.dart';
+import 'explore_screen.dart';
 import 'radio_station_screen.dart';
 
 class DundaHomeScreen extends StatefulWidget {
@@ -595,7 +596,7 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
                           PressableScaleButton(
                             key: const Key('home_search_button'),
                             pressedScale: 0.90,
-                            onTap: _openHomeSearchSheet,
+                            onTap: _openExploreSearch,
                             child: Container(
                               width: 34,
                               height: 34,
@@ -673,226 +674,11 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
     );
   }
 
-  void _openHomeSearchSheet() {
-    String query = '';
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: DundaColors.surfaceContainer,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+  void _openExploreSearch() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const DundaExploreScreen(autoFocusSearch: true),
       ),
-      builder: (sheetCtx) {
-        return StatefulBuilder(
-          builder: (_, setModalState) {
-            final q = query.trim().toLowerCase();
-            final trackMatches = DundaStateController.catalogTracks
-                .where(
-                  (t) =>
-                      q.isEmpty ||
-                      t.title.toLowerCase().contains(q) ||
-                      t.artist.toLowerCase().contains(q),
-                )
-                .toList();
-            final albumMatches = DundaAlbumData.catalog
-                .where(
-                  (a) =>
-                      q.isEmpty ||
-                      a.title.toLowerCase().contains(q) ||
-                      a.artist.toLowerCase().contains(q),
-                )
-                .toList();
-
-            return Padding(
-              padding: EdgeInsets.fromLTRB(
-                20,
-                14,
-                20,
-                MediaQuery.of(sheetCtx).viewInsets.bottom + 24,
-              ),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxHeight: MediaQuery.sizeOf(sheetCtx).height * 0.72,
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Center(
-                      child: Container(
-                        width: 40,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: DundaColors.surfaceDim,
-                          borderRadius: BorderRadius.circular(9999),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    Row(
-                      children: [
-                        Container(
-                          width: 4,
-                          height: 22,
-                          decoration: BoxDecoration(
-                            color: DundaColors.secondary,
-                            borderRadius: BorderRadius.circular(9999),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          'Search Dunda',
-                          style: DundaTypography.headlineMd(
-                            color: DundaColors.onSurface,
-                          ).copyWith(fontWeight: FontWeight.w800),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    TextField(
-                      key: const Key('home_search_input'),
-                      autofocus: true,
-                      onChanged: (v) => setModalState(() => query = v),
-                      style: DundaTypography.bodyMd(
-                        color: DundaColors.onSurface,
-                      ),
-                      decoration: InputDecoration(
-                        hintText: 'Tracks, albums, artists...',
-                        prefixIcon: Icon(
-                          Icons.search_rounded,
-                          color: DundaColors.secondary,
-                        ),
-                        filled: true,
-                        fillColor: DundaColors.surface,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(14),
-                          borderSide: BorderSide.none,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Flexible(
-                      child: ListView(
-                        shrinkWrap: true,
-                        children: [
-                          if (trackMatches.isEmpty && albumMatches.isEmpty)
-                            Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 20),
-                              child: Text(
-                                'No matches found for "$query"',
-                                textAlign: TextAlign.center,
-                                style: DundaTypography.bodySm(
-                                  color: DundaColors.onSurfaceVariant,
-                                ),
-                              ),
-                            ),
-                          for (final t in trackMatches.take(4))
-                            ListTile(
-                              contentPadding: EdgeInsets.zero,
-                              leading: ClipRRect(
-                                borderRadius: BorderRadius.circular(8),
-                                child: SizedBox(
-                                  width: 42,
-                                  height: 42,
-                                  child: Image.network(
-                                    t.artworkUrl,
-                                    fit: BoxFit.cover,
-                                    errorBuilder: (_, __, ___) => Container(
-                                      color: DundaColors.primaryContainer,
-                                      child: Icon(
-                                        Icons.music_note_rounded,
-                                        color: DundaColors.secondary,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              title: Text(
-                                t.title,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: DundaTypography.titleSm(
-                                  color: DundaColors.onSurface,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                              subtitle: Text(
-                                '${t.artist} • Track',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              trailing: Icon(
-                                Icons.play_circle_filled_rounded,
-                                color: DundaColors.secondary,
-                              ),
-                              onTap: () {
-                                Navigator.of(sheetCtx).pop();
-                                _appState.selectTrackById(t.id);
-                                if (!_appState.isPlaying) {
-                                  _appState.togglePlayPause();
-                                }
-                                Navigator.of(context).pushNamed('/player');
-                              },
-                            ),
-                          for (final album in albumMatches.take(3))
-                            ListTile(
-                              contentPadding: EdgeInsets.zero,
-                              leading: ClipRRect(
-                                borderRadius: BorderRadius.circular(8),
-                                child: SizedBox(
-                                  width: 42,
-                                  height: 42,
-                                  child: Image.network(
-                                    album.imageUrl,
-                                    fit: BoxFit.cover,
-                                    errorBuilder: (_, __, ___) => Container(
-                                      color: DundaColors.primaryContainer,
-                                      child: Icon(
-                                        Icons.album_rounded,
-                                        color: DundaColors.secondary,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              title: Text(
-                                album.title,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: DundaTypography.titleSm(
-                                  color: DundaColors.onSurface,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                              subtitle: Text(
-                                '${album.artist} • Album',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              trailing: Icon(
-                                Icons.chevron_right_rounded,
-                                color: DundaColors.onSurfaceVariant,
-                              ),
-                              onTap: () {
-                                Navigator.of(sheetCtx).pop();
-                                Navigator.of(context).push(
-                                  MaterialPageRoute<void>(
-                                    builder: (_) =>
-                                        DundaAlbumDetailScreen(album: album),
-                                  ),
-                                );
-                              },
-                            ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
-        );
-      },
     );
   }
 

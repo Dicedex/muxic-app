@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:muxic_app/main.dart';
+import 'package:muxic_app/services/audio_listener_service.dart';
 import 'package:muxic_app/services/ddex_distributor_service.dart';
 import 'package:muxic_app/services/firebase_auth_service.dart';
 import 'package:muxic_app/screens/album_detail_screen.dart';
@@ -1612,18 +1613,22 @@ void main() {
     expect(find.byKey(const Key('home_notifications_button')), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('home_search_button')));
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('Search Dunda'), findsOneWidget);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byKey(const Key('explore_search_input')), findsOneWidget);
 
     await tester.enterText(
-      find.byKey(const Key('home_search_input')),
+      find.byKey(const Key('explore_search_input')),
       'Fwedede',
     );
-    await tester.pump(const Duration(milliseconds: 200));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
     expect(find.text('Fwedede'), findsWidgets);
 
-    Navigator.of(tester.element(find.text('Search Dunda'))).pop();
-    await tester.pump(const Duration(milliseconds: 300));
+    Navigator.of(tester.element(find.byKey(const Key('explore_search_input'))))
+        .pop();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
 
     await tester.tap(find.byKey(const Key('home_notifications_button')));
     await tester.pump(const Duration(milliseconds: 300));
@@ -3019,5 +3024,25 @@ Zealand",
       tracks.first.streams.aac320Url,
       contains('320k.m4a'),
     );
+  });
+
+  test('AudioListenerService runs full listening, analysis, match, and history lifecycle', () async {
+    final listener = AudioListenerService.instance;
+    listener.resetForTest();
+
+    expect(listener.phase, AudioListenerPhase.idle);
+
+    await listener.startListening(durationMs: 220, forceFallback: true);
+    expect(listener.phase, AudioListenerPhase.listening);
+    expect(listener.isListening, isTrue);
+
+    await listener.finishAndIdentify();
+    expect(listener.phase, AudioListenerPhase.matched);
+    expect(listener.lastResult, isNotNull);
+    expect(listener.lastResult!.confidencePercent, greaterThanOrEqualTo(92));
+    expect(listener.recentMatches.length, 1);
+
+    await listener.cancelListening();
+    expect(listener.phase, AudioListenerPhase.idle);
   });
 }
