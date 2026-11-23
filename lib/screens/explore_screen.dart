@@ -208,7 +208,7 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
     ),
   ];
 
-  static const List<_BeatmakerData> _beatmakers = [
+  static final List<_BeatmakerData> _beatmakers = [
     _BeatmakerData(
       name: 'Mr Stash',
       subtitle: '42 Hit Tracks',
@@ -269,73 +269,73 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
       imageUrl:
           'https://lh3.googleusercontent.com/aida-public/AB6AXuD4fldyF9L3abWj2Q6R3WEylT2WDwYpdK-3caIR3tGiyCDtOL_l8Rv50UAibOoiH0VfRWM7p8gTMMNWeYrLUDBpDP_21P_u4WtHcOJH5N1gaAG_58a2_vZZr448PFUq0IyyWLIbMWER3Rj_SIIiN9wv5ONts4T61_1Vyt4Hbym62sk73bbrRTpmXEa8hSsuqhWQrL-I1mHIppo0KecVo8vDdpNMKXOuEUXloMQVrAg',
     ),
-    const _GenreTileData(
+    _GenreTileData(
       badgeText: 'Continental',
       title: 'Afrobeats & Pan-African',
       titleColor: DundaColors.onSurface,
       gradientColors: [
-        Color(0xFFD97706), // amber-600
+        const Color(0xFFD97706), // amber-600
         DundaColors.secondaryContainer,
         DundaColors.surfaceContainerLowest,
       ],
       imageUrl:
           'https://lh3.googleusercontent.com/aida-public/AB6AXuCY7XV_JgjtL3Z-mCHKCEOgvugXvlreLAF5lspx8JSfsCcepy_bcSjidOIBOlZTaggO0TavQF1ZQNPKNL-4ly99TAV_K7NX80dxQ1qTfT0EHapgiYScCtjBiVdMACzogrFyFeI9w-tLrZY9WuczDa2xjDe3K1lvvAQP60K4DSi8KF660TwGORJISK4B2iHNv5xqYZI8agMewneQA3qiYkbORft9DTsZSMMzlT8c36w',
     ),
-    const _GenreTileData(
+    _GenreTileData(
       badgeText: 'Log Drum',
       title: 'Amapiano Groove',
       titleColor: DundaColors.onSurface,
       gradientColors: [
-        Color(0xFF6B21A8), // purple-800
+        const Color(0xFF6B21A8), // purple-800
         DundaColors.surfaceContainerHigh,
         DundaColors.surfaceContainerLowest,
       ],
       imageUrl:
           'https://lh3.googleusercontent.com/aida-public/AB6AXuB4tzLOX3sFJ5jjhHXz-uIn3zklGHJ7_QbPsPtQZXIFon7NF7nnESoh4l7KFQnFk5Wf72NGm8DlLGNphD6mrVkytD_VmiAjeIobZ1HkhhWXggTOr6e0YKXEnlLUXHaxsXEiNg6jlSJai8Z-DDYgeae_qC6yWxWaF1JFm1mTV-6dCS3iTTgHlczLaF5Eze2wpi4tDQe3y5xZETb3KWrUPM_7htO9a11ac2PHbQ9nvnU',
     ),
-    const _GenreTileData(
+    _GenreTileData(
       badgeText: 'Bars & Rhymes',
       title: 'Hip-Hop & Drill',
       titleColor: DundaColors.onSurface,
       gradientColors: [
-        Color(0xFF991B1B), // red-800
+        const Color(0xFF991B1B), // red-800
         DundaColors.surfaceContainer,
         DundaColors.surfaceContainerLowest,
       ],
       imageUrl:
           'https://lh3.googleusercontent.com/aida-public/AB6AXuCLYK0An70lVeBH2XCkOyVe0ePhAiU9tD0f2w0jNNw9aX4JxXyuWXsWXDB-K0D8VOc3LLmAgF4sNPKUjC4nPu18BuZAkboGya-CgkKgel6OfMKF_IfDLUKUjQUVOAgZt1m7JZ0OlQ7GNBHodNWgyj8bnjy_ALMOX8Dm8XOwQ45GGGaNIJF7VHgphQgesh33PyIk32qc-Ml3JhsEGIik-3YK9zRYh7q0GwDWFSX0Mj8',
     ),
-    const _GenreTileData(
+    _GenreTileData(
       badgeText: 'Inspiration',
       title: 'Gospel & Soul Uplift',
       titleColor: DundaColors.onSurface,
       gradientColors: [
-        Color(0xFF0F766E), // teal-700
+        const Color(0xFF0F766E), // teal-700
         DundaColors.surfaceContainerHigh,
         DundaColors.surfaceContainerLowest,
       ],
       imageUrl:
           'https://lh3.googleusercontent.com/aida-public/AB6AXuAyIy8RxHTUuyRxjw87MceXj7QZJ2WwpwEgWUg0uVlfVvkFuFU2Da6wV4T7xYgTFsq0CbvEqStCI8-tDVRHBZLQ3nWENln9gk3bGd0mnUuPVBK-xR6BvKVPrqStmgG9LYdl4wp8F7sVl4T7s7YncJUibBcx1JxDlefIUZqq3AAKWLbjkFwgWItkl2_FCjLWkzX-y4O-ieKgt7gHLhuKd-F6oovh4KUbF1SJp3-bjFc',
     ),
-    const _GenreTileData(
+    _GenreTileData(
       badgeText: 'Smooth',
       title: 'Late Night R&B',
       titleColor: DundaColors.onSurface,
       gradientColors: [
-        Color(0xFF312E81), // indigo-900
+        const Color(0xFF312E81), // indigo-900
         DundaColors.surfaceContainer,
         DundaColors.surfaceContainerLowest,
       ],
       imageUrl:
           'https://lh3.googleusercontent.com/aida-public/AB6AXuCYrC5zbehIhn8RSMXZAbnEMmZiUl44E-_DuQ-Goc9X3kMlVnjkb026u8QYdyAgcTVEHjXhRE6GfskSP_DmozhnBbdx5xiGNSQIlDUKXjIkAPBRgHXa7gzGiIMtAd2OPEP8erkI60K9zeMmilheZ495R56k9NN-EbDJwQklbJ0utzBeriE7pXayvLVsfLF7C0dyHtYepmce5-Y2RxAzpLm5MynvGkDPp7LfmB7Rmx0',
     ),
-    const _GenreTileData(
+    _GenreTileData(
       badgeText: 'Radio Replay',
       trailingBadgeIcon: Icons.radio_outlined,
       title: 'Live FM Studio Tapes',
       titleColor: DundaColors.onSurface,
       gradientColors: [
-        Color(0xFF9A3412), // orange-800
+        const Color(0xFF9A3412), // orange-800
         DundaColors.secondaryContainer,
         DundaColors.surfaceContainerLowest,
       ],
@@ -705,7 +705,7 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
                     overflow: TextOverflow.ellipsis,
                     style: DundaTypography.bodySm(color: p.onSurfaceVariant),
                   ),
-                  trailing: const Icon(
+                  trailing: Icon(
                     Icons.open_in_new_rounded,
                     color: DundaColors.secondary,
                   ),
@@ -1029,7 +1029,7 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
                 ),
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.search_rounded,
                       size: 22,
                       color: DundaColors.onSurfaceVariant,
@@ -1058,8 +1058,8 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
                     if (_searchQuery.isNotEmpty) ...[
                       GestureDetector(
                         onTap: _searchController.clear,
-                        child: const Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 4),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
                           child: Icon(
                             Icons.close_rounded,
                             size: 18,
@@ -1148,7 +1148,7 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
                             Container(
                               width: 6, // w-1.5
                               height: 6, // h-1.5
-                              decoration: const BoxDecoration(
+                              decoration: BoxDecoration(
                                 color: DundaColors.secondary,
                                 shape: BoxShape.circle,
                               ),
@@ -1847,7 +1847,7 @@ class _VoiceSearchCircleButtonState extends State<_VoiceSearchCircleButton> {
         child: Container(
           width: 32, // w-8
           height: 32, // h-8
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             color: DundaColors.surfaceContainerHigh,
             shape: BoxShape.circle,
           ),
@@ -2295,7 +2295,7 @@ class _SongRecognitionSheetState extends State<_SongRecognitionSheet> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.graphic_eq_rounded,
                       size: 14,
                       color: DundaColors.secondary,
@@ -2314,7 +2314,7 @@ class _SongRecognitionSheetState extends State<_SongRecognitionSheet> {
               const Spacer(),
               IconButton(
                 onPressed: () => Navigator.of(context).pop(),
-                icon: const Icon(
+                icon: Icon(
                   Icons.close_rounded,
                   color: DundaColors.onSurfaceVariant,
                 ),
@@ -2488,7 +2488,7 @@ class _SongRecognitionSheetState extends State<_SongRecognitionSheet> {
                     ),
                   );
                 },
-                icon: const Icon(
+                icon: Icon(
                   Icons.album_outlined,
                   size: 18,
                   color: DundaColors.onSurface,
@@ -2508,7 +2508,7 @@ class _SongRecognitionSheetState extends State<_SongRecognitionSheet> {
                     _matched = widget.onRecognizeAgain(_scanIndex);
                   });
                 },
-                icon: const Icon(
+                icon: Icon(
                   Icons.refresh_rounded,
                   size: 18,
                   color: DundaColors.secondary,

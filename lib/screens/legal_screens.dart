@@ -216,7 +216,7 @@ class _DundaTermsOfServiceScreenState extends State<DundaTermsOfServiceScreen> {
           ),
           child: Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.support_agent_rounded,
                 size: 20,
                 color: DundaColors.onSurface,
@@ -462,7 +462,7 @@ class _DundaMusicRightsScreenState extends State<DundaMusicRightsScreen> {
           ),
           child: Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.verified_outlined,
                 size: 20,
                 color: DundaColors.onSurface,

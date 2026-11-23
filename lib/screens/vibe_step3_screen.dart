@@ -254,12 +254,12 @@ class _DundaVibeStep3ScreenState extends State<DundaVibeStep3Screen> {
                 child: Container(
                   width: 40, // w-10
                   height: 40, // h-10
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     color: DundaColors.surfaceContainer,
                     shape: BoxShape.circle,
                   ),
                   alignment: Alignment.center,
-                  child: const Icon(
+                  child: Icon(
                     Icons.arrow_back_rounded,
                     size: 18, // text-headline-md
                     color: DundaColors.onSurface,
@@ -346,7 +346,7 @@ class _DundaVibeStep3ScreenState extends State<DundaVibeStep3Screen> {
           // Header Block
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.bolt_rounded,
                 size: 16, // text-title-sm
                 color: DundaColors.secondary,
@@ -902,7 +902,7 @@ class _DundaVibeStep3ScreenState extends State<DundaVibeStep3Screen> {
                           Container(
                             width: 8, // w-2
                             height: 8, // h-2
-                            decoration: const BoxDecoration(
+                            decoration: BoxDecoration(
                               color: DundaColors.primaryContainer,
                               shape: BoxShape.circle,
                             ),

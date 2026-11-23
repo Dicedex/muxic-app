@@ -337,7 +337,7 @@ class _DundaLibrarySongsScreenState extends State<DundaLibrarySongsScreen> {
                       PressableScaleButton(
                         pressedScale: 0.92,
                         onTap: () => Navigator.of(context).pop(),
-                        child: const SizedBox(
+                        child: SizedBox(
                           width: 40,
                           height: 40,
                           child: Icon(
@@ -377,7 +377,7 @@ class _DundaLibrarySongsScreenState extends State<DundaLibrarySongsScreen> {
                             pressedScale: 0.92,
                             onTap: () =>
                                 Navigator.of(context).pushNamed('/settings'),
-                            child: const SizedBox(
+                            child: SizedBox(
                               width: 38,
                               height: 38,
                               child: Icon(
@@ -416,7 +416,7 @@ class _DundaLibrarySongsScreenState extends State<DundaLibrarySongsScreen> {
           hintStyle: DundaTypography.bodyMd(
             color: DundaColors.onSurfaceVariant,
           ),
-          prefixIcon: const Icon(
+          prefixIcon: Icon(
             Icons.search_rounded,
             color: DundaColors.secondary,
             size: 20,
@@ -459,7 +459,7 @@ class _DundaLibrarySongsScreenState extends State<DundaLibrarySongsScreen> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.shuffle_rounded,
                     size: 20,
                     color: DundaColors.secondary,
@@ -515,7 +515,7 @@ class _DundaLibrarySongsScreenState extends State<DundaLibrarySongsScreen> {
                     ? Icons.download_done_rounded
                     : Icons.download_rounded,
                 color: allDownloaded
-                    ? DundaColors.primary
+                    ? DundaColors.onPrimary
                     : DundaColors.secondary,
                 size: 23,
               ),
@@ -577,7 +577,7 @@ class _DundaLibrarySongsScreenState extends State<DundaLibrarySongsScreen> {
                   _genres[i],
                   style: DundaTypography.labelMd(
                     color: _selectedGenre == _genres[i]
-                        ? DundaColors.primary
+                        ? DundaColors.onPrimary
                         : DundaColors.onSurface,
                     fontWeight: FontWeight.w700,
                   ),
@@ -624,7 +624,7 @@ class _DundaLibrarySongsScreenState extends State<DundaLibrarySongsScreen> {
                 ),
               ),
               const SizedBox(width: 2),
-              const Icon(
+              Icon(
                 Icons.expand_more_rounded,
                 size: 16,
                 color: DundaColors.secondary,
@@ -719,7 +719,7 @@ class _DundaLibrarySongsScreenState extends State<DundaLibrarySongsScreen> {
                   fit: BoxFit.cover,
                   errorBuilder: (_, __, ___) => Container(
                     color: DundaColors.primaryContainer,
-                    child: const Icon(
+                    child: Icon(
                       Icons.music_note_rounded,
                       color: DundaColors.secondary,
                     ),
@@ -749,7 +749,7 @@ class _DundaLibrarySongsScreenState extends State<DundaLibrarySongsScreen> {
                       ),
                       if (isCurrent) ...[
                         const SizedBox(width: 5),
-                        const Icon(
+                        Icon(
                           Icons.volume_up_rounded,
                           size: 14,
                           color: DundaColors.secondary,
@@ -810,7 +810,7 @@ class _DundaLibrarySongsScreenState extends State<DundaLibrarySongsScreen> {
                       : Icons.play_arrow_rounded,
                   size: 20,
                   color: isCurrent
-                      ? DundaColors.primary
+                      ? DundaColors.onPrimary
                       : DundaColors.onSurface,
                 ),
               ),
@@ -820,7 +820,7 @@ class _DundaLibrarySongsScreenState extends State<DundaLibrarySongsScreen> {
               key: Key('song_menu_${song.id}'),
               pressedScale: 0.90,
               onTap: () => _openSongActionsSheet(song),
-              child: const SizedBox(
+              child: SizedBox(
                 width: 32,
                 height: 32,
                 child: Icon(
@@ -884,7 +884,7 @@ class _DundaLibrarySongsScreenState extends State<DundaLibrarySongsScreen> {
                 const SizedBox(height: 12),
                 ListTile(
                   dense: true,
-                  leading: const Icon(
+                  leading: Icon(
                     Icons.playlist_add_rounded,
                     color: DundaColors.secondary,
                   ),
@@ -902,7 +902,7 @@ class _DundaLibrarySongsScreenState extends State<DundaLibrarySongsScreen> {
                 ),
                 ListTile(
                   dense: true,
-                  leading: const Icon(
+                  leading: Icon(
                     Icons.queue_music_rounded,
                     color: DundaColors.secondary,
                   ),
@@ -937,7 +937,7 @@ class _DundaLibrarySongsScreenState extends State<DundaLibrarySongsScreen> {
                 ),
                 ListTile(
                   dense: true,
-                  leading: const Icon(
+                  leading: Icon(
                     Icons.album_rounded,
                     color: DundaColors.secondary,
                   ),

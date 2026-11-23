@@ -253,7 +253,7 @@ class _DundaLibraryScreenState extends State<DundaLibraryScreen> {
           hintStyle: DundaTypography.bodyMd(
             color: DundaColors.onSurfaceVariant,
           ),
-          prefixIcon: const Icon(
+          prefixIcon: Icon(
             Icons.search_rounded,
             color: DundaColors.onSurfaceVariant,
             size: 20,

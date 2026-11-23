@@ -674,7 +674,7 @@ class _DundaPodcastPlayerScreenState extends State<DundaPodcastPlayerScreen>
           PressableScaleButton(
             pressedScale: 0.90,
             onTap: _dismiss,
-            child: const SizedBox(
+            child: SizedBox(
               width: 40,
               height: 40,
               child: Center(
@@ -804,7 +804,7 @@ class _DundaPodcastPlayerScreenState extends State<DundaPodcastPlayerScreen>
                           errorWidget: Container(
                             color: DundaColors.primaryContainer,
                             alignment: Alignment.center,
-                            child: const Icon(
+                            child: Icon(
                               Icons.podcasts_rounded,
                               size: 80,
                               color: DundaColors.secondary,
@@ -969,7 +969,7 @@ class _DundaPodcastPlayerScreenState extends State<DundaPodcastPlayerScreen>
               setState(() => _progress = (_progress - 0.06).clamp(0.0, 1.0));
               _syncPodcastNotification();
             },
-            child: const SizedBox(
+            child: SizedBox(
               width: 44,
               height: 44,
               child: Icon(
@@ -1013,7 +1013,7 @@ class _DundaPodcastPlayerScreenState extends State<DundaPodcastPlayerScreen>
               setState(() => _progress = (_progress + 0.08).clamp(0.0, 1.0));
               _syncPodcastNotification();
             },
-            child: const SizedBox(
+            child: SizedBox(
               width: 44,
               height: 44,
               child: Icon(
@@ -1037,7 +1037,7 @@ class _DundaPodcastPlayerScreenState extends State<DundaPodcastPlayerScreen>
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.bedtime_rounded,
                     size: 13,
                     color: DundaColors.secondary,
@@ -1116,7 +1116,7 @@ class _DundaPodcastPlayerScreenState extends State<DundaPodcastPlayerScreen>
                         isCurrent ? '${ch.time} • Playing' : ch.time,
                         style: DundaTypography.labelSm(
                           color: isCurrent
-                              ? DundaColors.primary
+                              ? DundaColors.onPrimary
                               : DundaColors.secondary,
                           fontWeight: FontWeight.w700,
                         ),
@@ -1126,8 +1126,9 @@ class _DundaPodcastPlayerScreenState extends State<DundaPodcastPlayerScreen>
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: DundaTypography.titleSm(
-                          color:
-                              isCurrent ? Colors.white : DundaColors.onSurface,
+                          color: isCurrent
+                              ? DundaColors.onPrimary
+                              : DundaColors.onSurface,
                           fontWeight: FontWeight.w700,
                         ).copyWith(fontSize: 13.5),
                       ),
@@ -1137,7 +1138,7 @@ class _DundaPodcastPlayerScreenState extends State<DundaPodcastPlayerScreen>
                         overflow: TextOverflow.ellipsis,
                         style: DundaTypography.bodySm(
                           color: isCurrent
-                              ? Colors.white.withValues(alpha: 0.80)
+                              ? DundaColors.onPrimary.withValues(alpha: 0.78)
                               : DundaColors.onSurfaceVariant,
                         ).copyWith(fontSize: 11),
                       ),

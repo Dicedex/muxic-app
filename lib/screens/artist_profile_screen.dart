@@ -303,7 +303,7 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
                         _brandLogoUrl,
                         height: 28, // h-7
                         fit: BoxFit.contain,
-                        errorBuilder: (_, __, ___) => const Icon(
+                        errorBuilder: (_, __, ___) => Icon(
                           Icons.graphic_eq_rounded,
                           color: DundaColors.primaryContainer,
                           size: 24,
@@ -612,12 +612,12 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
                         child: Container(
                           width: 48, // w-12
                           height: 48, // h-12
-                          decoration: const BoxDecoration(
+                          decoration: BoxDecoration(
                             color: DundaColors.surfaceContainerHigh,
                             shape: BoxShape.circle,
                           ),
                           alignment: Alignment.center,
-                          child: const Icon(
+                          child: Icon(
                             Icons.share_outlined,
                             size: 22,
                             color: DundaColors.onSurfaceVariant,
@@ -1163,7 +1163,7 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
               Expanded(
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.graphic_eq_rounded,
                       size: 22,
                       color: DundaColors.secondary,
@@ -1242,7 +1242,7 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
                 Image.network(
                   beat.imageUrl,
                   fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => const Icon(
+                  errorBuilder: (_, __, ___) => Icon(
                     Icons.music_note_rounded,
                     color: DundaColors.secondary,
                   ),
@@ -1382,7 +1382,7 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(
+                                Icon(
                                   Icons.confirmation_number_outlined,
                                   size: 14,
                                   color: DundaColors.secondary,
@@ -1454,7 +1454,7 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
                 const SizedBox(height: 4), // gap-1
                 Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.location_on_outlined,
                       size: 18,
                       color: DundaColors.secondary,
@@ -1485,7 +1485,7 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
                       Expanded(
                         child: Row(
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.payments_outlined,
                               size: 20,
                               color: DundaColors.secondaryContainer,
@@ -1742,7 +1742,7 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
                 ),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: const Icon(
+                  leading: Icon(
                     Icons.queue_music_rounded,
                     color: DundaColors.secondary,
                   ),
@@ -1787,7 +1787,7 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
                 ),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: const Icon(
+                  leading: Icon(
                     Icons.share_outlined,
                     color: DundaColors.onSurfaceVariant,
                   ),
@@ -2045,7 +2045,7 @@ class _ArtistTrackRowItemState extends State<_ArtistTrackRowItem> {
                       child: Container(
                         width: 30,
                         height: 30,
-                        decoration: const BoxDecoration(
+                        decoration: BoxDecoration(
                           color: DundaColors.secondary,
                           shape: BoxShape.circle,
                         ),

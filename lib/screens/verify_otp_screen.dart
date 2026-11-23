@@ -168,7 +168,7 @@ class _DundaVerifyOtpScreenState extends State<DundaVerifyOtpScreen> {
                 ),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: const Icon(
+                  leading: Icon(
                     Icons.auto_fix_high_rounded,
                     color: DundaColors.secondary,
                   ),
@@ -261,12 +261,12 @@ class _DundaVerifyOtpScreenState extends State<DundaVerifyOtpScreen> {
             child: Container(
               width: 40, // w-10
               height: 40, // h-10
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: DundaColors.surfaceContainer,
                 shape: BoxShape.circle,
               ),
               alignment: Alignment.center,
-              child: const Icon(
+              child: Icon(
                 Icons.arrow_back_rounded,
                 size: 18, // text-headline-md
                 color: DundaColors.onSurface,
@@ -374,7 +374,7 @@ class _DundaVerifyOtpScreenState extends State<DundaVerifyOtpScreen> {
                 Container(
                   width: 64, // w-16
                   height: 64, // h-16
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     color: DundaColors.surfaceContainerHigh,
                     shape: BoxShape.circle,
                   ),
@@ -392,7 +392,7 @@ class _DundaVerifyOtpScreenState extends State<DundaVerifyOtpScreen> {
                   child: Container(
                     width: 24, // w-6
                     height: 24, // h-6
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       color: DundaColors.surfaceContainerLowest,
                       shape: BoxShape.circle,
                     ),
@@ -669,7 +669,7 @@ class _DundaVerifyOtpScreenState extends State<DundaVerifyOtpScreen> {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.schedule_rounded,
                     size: 14, // text-body-md
                     color: DundaColors.onSurfaceVariant,
@@ -810,7 +810,7 @@ class _DundaVerifyOtpScreenState extends State<DundaVerifyOtpScreen> {
                         shape: BoxShape.circle,
                       ),
                       alignment: Alignment.center,
-                      child: const Icon(
+                      child: Icon(
                         Icons.radio_rounded,
                         size: 16, // text-body-lg
                         color: DundaColors.secondary,
@@ -1061,7 +1061,7 @@ class _DundaVerifyOtpScreenState extends State<DundaVerifyOtpScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(
+              Icon(
                 Icons.lock_outline_rounded,
                 size: 12, // text-body-sm
                 color: DundaColors.outline,

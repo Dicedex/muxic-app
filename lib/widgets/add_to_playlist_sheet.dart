@@ -213,7 +213,7 @@ class _AddToPlaylistSheetBodyState extends State<_AddToPlaylistSheetBody> {
                   ),
                   child: Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.add_circle_rounded,
                         color: DundaColors.secondary,
                         size: 22,
@@ -327,7 +327,7 @@ class _AddToPlaylistSheetBodyState extends State<_AddToPlaylistSheetBody> {
                                 fit: BoxFit.cover,
                                 errorBuilder: (_, __, ___) => Container(
                                   color: DundaColors.primaryContainer,
-                                  child: const Icon(
+                                  child: Icon(
                                     Icons.queue_music_rounded,
                                     color: DundaColors.secondary,
                                   ),
@@ -360,7 +360,7 @@ class _AddToPlaylistSheetBodyState extends State<_AddToPlaylistSheetBody> {
                               ],
                             ),
                           ),
-                          const Icon(
+                          Icon(
                             Icons.add_rounded,
                             color: DundaColors.secondary,
                             size: 22,

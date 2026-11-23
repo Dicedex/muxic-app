@@ -427,7 +427,7 @@ class _DundaSignupScreenState extends State<DundaSignupScreen> {
           child: Stack(
             alignment: Alignment.centerLeft,
             children: [
-              const Positioned(
+              Positioned(
                 left: 14, // left-3.5
                 child: IgnorePointer(
                   child: Icon(
@@ -593,7 +593,7 @@ class _DundaSignupScreenState extends State<DundaSignupScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 4), // px-1
           child: Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.bolt_rounded,
                 size: 14,
                 color: DundaColors.outline,
@@ -632,7 +632,7 @@ class _DundaSignupScreenState extends State<DundaSignupScreen> {
           child: Stack(
             alignment: Alignment.center,
             children: [
-              const Positioned(
+              Positioned(
                 left: 14, // left-3.5
                 child: IgnorePointer(
                   child: Icon(
@@ -973,7 +973,7 @@ class _SignupPulseDotState extends State<_SignupPulseDot>
       child: Container(
         width: 8, // w-2
         height: 8, // h-2
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           color: DundaColors.primaryContainer,
           shape: BoxShape.circle,
         ),

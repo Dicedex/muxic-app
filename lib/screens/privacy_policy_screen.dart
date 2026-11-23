@@ -194,8 +194,8 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Padding(
-                        padding: EdgeInsets.only(top: 2),
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
                         child: Icon(
                           Icons.gavel_rounded,
                           size: 18,
@@ -520,7 +520,7 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
           children: [
             Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.badge_outlined,
                   size: 20,
                   color: DundaColors.onSurface,
@@ -560,7 +560,7 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
                 children: [
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.mail_outline_rounded,
                         size: 16,
                         color: DundaColors.onSurface,
@@ -585,8 +585,8 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Padding(
-                        padding: EdgeInsets.only(top: 2),
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
                         child: Icon(
                           Icons.apartment_rounded,
                           size: 16,
@@ -636,7 +636,7 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.chat_outlined,
                       size: 18,
                       color: DundaColors.onSurface,
@@ -686,7 +686,7 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.download_for_offline_outlined,
                       size: 18,
                       color: DundaColors.onSurface,
@@ -751,7 +751,7 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
                   Expanded(
                     child: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.file_download_outlined,
                           size: 20,
                           color: DundaColors.onSurface,
@@ -772,7 +772,7 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  const Icon(
+                  Icon(
                     Icons.arrow_forward_rounded,
                     size: 18,
                     color: DundaColors.onSurfaceVariant,

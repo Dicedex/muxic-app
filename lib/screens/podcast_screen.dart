@@ -337,7 +337,7 @@ class _DundaPodcastScreenState extends State<DundaPodcastScreen> {
                     IconButton(
                       onPressed: () => Navigator.of(sheetCtx).pop(),
                       tooltip: 'Cancel',
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.close_rounded,
                         color: DundaColors.onSurfaceVariant,
                       ),
@@ -437,7 +437,7 @@ class _DundaPodcastScreenState extends State<DundaPodcastScreen> {
                   padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
                   child: Container(
                     padding: const EdgeInsets.only(left: 12),
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       border: Border(
                         left: BorderSide(
                           color: DundaColors.secondary,
@@ -624,7 +624,7 @@ class _DundaPodcastScreenState extends State<DundaPodcastScreen> {
                       width: 40,
                       height: 40,
                       alignment: Alignment.center,
-                      child: const Icon(
+                      child: Icon(
                         Icons.arrow_back_rounded,
                         color: DundaColors.onSurface,
                         size: 24,
@@ -671,8 +671,8 @@ class _DundaPodcastScreenState extends State<DundaPodcastScreen> {
                       hintText: 'Search saved episodes…',
                       emptyMessage: 'No saved episodes yet',
                     ),
-                    child: const Padding(
-                      padding: EdgeInsets.all(8),
+                    child: Padding(
+                      padding: const EdgeInsets.all(8),
                       child: Icon(
                         Icons.add_rounded,
                         color: DundaColors.onSurface,
@@ -689,8 +689,8 @@ class _DundaPodcastScreenState extends State<DundaPodcastScreen> {
                       hintText: 'Search podcasts, hosts, topics…',
                       emptyMessage: 'No podcasts or episodes found',
                     ),
-                    child: const Padding(
-                      padding: EdgeInsets.all(8),
+                    child: Padding(
+                      padding: const EdgeInsets.all(8),
                       child: Icon(
                         Icons.search_rounded,
                         color: DundaColors.onSurface,
@@ -821,7 +821,7 @@ class _DundaPodcastScreenState extends State<DundaPodcastScreen> {
                       Container(
                         width: 8,
                         height: 8,
-                        decoration: const BoxDecoration(
+                        decoration: BoxDecoration(
                           color: DundaColors.secondary,
                           shape: BoxShape.circle,
                         ),
@@ -1166,7 +1166,7 @@ class _DundaPodcastScreenState extends State<DundaPodcastScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Container(
             padding: const EdgeInsets.only(left: 12),
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               border: Border(
                 left: BorderSide(
                   color: DundaColors.secondary,
@@ -1332,7 +1332,7 @@ class _DundaPodcastScreenState extends State<DundaPodcastScreen> {
       rows.add(MapEntry(_selectedCategory, filteredEpisodes));
     }
 
-    const accents = [
+    final accents = [
       DundaColors.secondary,
       DundaColors.primary,
       DundaColors.tertiary,
@@ -1754,8 +1754,8 @@ class _DundaPodcastScreenState extends State<DundaPodcastScreen> {
                               _activeEpisode = null;
                             });
                           },
-                          child: const Padding(
-                            padding: EdgeInsets.all(6),
+                          child: Padding(
+                            padding: const EdgeInsets.all(6),
                             child: Icon(
                               Icons.close_rounded,
                               color: DundaColors.onSurface,
@@ -1880,13 +1880,13 @@ class _PodcastSearchSheetState extends State<_PodcastSearchSheet> {
                 hintText: widget.hintText,
                 hintStyle:
                     DundaTypography.bodyMd(color: DundaColors.onSurfaceVariant),
-                prefixIcon: const Icon(
+                prefixIcon: Icon(
                   Icons.search_rounded,
                   color: DundaColors.onSurfaceVariant,
                 ),
                 suffixIcon: _controller.text.isNotEmpty
                     ? IconButton(
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.close_rounded,
                           color: DundaColors.onSurfaceVariant,
                           size: 18,
@@ -1973,7 +1973,7 @@ class _PodcastSearchSheetState extends State<_PodcastSearchSheet> {
                                 color: DundaColors.onSurfaceVariant,
                               ),
                             ),
-                            trailing: const Icon(
+                            trailing: Icon(
                               Icons.chevron_right_rounded,
                               color: DundaColors.onSurfaceVariant,
                             ),

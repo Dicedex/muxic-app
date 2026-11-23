@@ -38,22 +38,13 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
   bool _downloadWifiOnly = true;
   bool _smartOvernightCache = true;
 
-  // Notifications & Language
+  // Notifications & Alerts
   bool _djOnAirAlerts = true;
   bool _localReleaseRadar = true;
   bool _momoExpiryHeadsUp = true;
-  String _selectedLanguage = 'English (Global)';
 
   static const String _avatarUrl =
       'https://lh3.googleusercontent.com/aida-public/AB6AXuDnBD6U2uTso7WUb9yQj9yWAHYJ2UvsRwWECzwoxzkaLEHi4oohQn5zlr8KoXm8w-NgJOnAFJl_yS5uLR4LdDjhcjK6hEa-ml9J2fCvZXvK6a03Qm34U8gBkgLU1aLpOJ_waN8R_eMBgo-zEyKo5GIKJtHo5qQfX3KMwWjTLJf-oeTi2p0Nhp59PST8mjxKcPA-r0Thwk0MUYlCb0WwcmWI5P6__oNRwmNCYkxXpDE';
-
-  static const List<String> _languages = [
-    'English (Global)',
-    'Cibemba',
-    'Chinyanja',
-    'Chitonga',
-    'Silozi',
-  ];
 
   @override
   void initState() {
@@ -867,7 +858,7 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: DundaTypography.labelSm(
-                color: selected ? DundaColors.primary : DundaColors.onSurface,
+                color: selected ? DundaColors.onPrimary : DundaColors.onSurface,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -878,7 +869,7 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
               overflow: TextOverflow.ellipsis,
               style: DundaTypography.labelSm(
                 color: selected
-                    ? Colors.white.withValues(alpha: 0.85)
+                    ? DundaColors.onPrimary.withValues(alpha: 0.78)
                     : DundaColors.onSurfaceVariant,
               ).copyWith(fontSize: 10),
             ),
@@ -1075,7 +1066,7 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
               icon,
               size: 18,
               color: isSelected
-                  ? DundaColors.primary
+                  ? DundaColors.onPrimary
                   : DundaColors.onSurfaceVariant,
             ),
             const SizedBox(width: 8),
@@ -1089,7 +1080,7 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
                     overflow: TextOverflow.ellipsis,
                     style: DundaTypography.labelMd(
                       color: isSelected
-                          ? Colors.white
+                          ? DundaColors.onPrimary
                           : DundaColors.onSurface,
                       fontWeight: FontWeight.w700,
                     ),
@@ -1100,7 +1091,7 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
                     overflow: TextOverflow.ellipsis,
                     style: DundaTypography.labelSm(
                       color: isSelected
-                          ? Colors.white.withValues(alpha: 0.80)
+                          ? DundaColors.onPrimary.withValues(alpha: 0.78)
                           : DundaColors.onSurfaceVariant,
                     ).copyWith(fontSize: 10),
                   ),
@@ -1131,7 +1122,7 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
         children: [
           _buildCardSectionHeader(
             icon: Icons.tune_rounded,
-            title: 'Alerts & Language',
+            title: 'Appearance & Alerts',
           ),
           const SizedBox(height: 12),
 
@@ -1199,47 +1190,6 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
             value: _momoExpiryHeadsUp,
             onChanged: (v) => setState(() => _momoExpiryHeadsUp = v),
           ),
-          _buildHairlineDivider(),
-
-          Text(
-            'Language & Radio Prompts',
-            style: DundaTypography.bodyMd(
-              color: DundaColors.onSurface,
-            ).copyWith(fontWeight: FontWeight.w600),
-          ),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final lang in _languages)
-                PressableScaleButton(
-                  pressedScale: 0.96,
-                  onTap: () => setState(() => _selectedLanguage = lang),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 11,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: _selectedLanguage == lang
-                          ? DundaColors.secondary
-                          : DundaColors.surface,
-                      borderRadius: BorderRadius.circular(9999),
-                    ),
-                    child: Text(
-                      lang,
-                      style: DundaTypography.labelSm(
-                        color: _selectedLanguage == lang
-                            ? DundaColors.primary
-                            : DundaColors.onSurface,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
         ],
       ),
     );
@@ -1275,7 +1225,7 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
               icon,
               size: 15,
               color: selected
-                  ? DundaColors.primary
+                  ? DundaColors.onPrimary
                   : DundaColors.onSurfaceVariant,
             ),
             const SizedBox(width: 5),
@@ -1285,7 +1235,7 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: DundaTypography.labelSm(
-                  color: selected ? Colors.white : DundaColors.onSurface,
+                  color: selected ? DundaColors.onPrimary : DundaColors.onSurface,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -1325,7 +1275,7 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
                 Container(
                   width: 44,
                   height: 44,
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     color: DundaColors.secondary,
                     shape: BoxShape.circle,
                   ),
@@ -1394,7 +1344,7 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
                   ),
                 ),
                 const SizedBox(width: 8),
-                const Icon(
+                Icon(
                   Icons.chevron_right_rounded,
                   color: DundaColors.secondary,
                   size: 22,
@@ -1874,7 +1824,7 @@ class _DundaEditProfileScreenState extends State<DundaEditProfileScreen> {
                               child: ListTile(
                                 contentPadding: EdgeInsets.zero,
                                 onTap: _openPasswordSheet,
-                                leading: const Icon(
+                                leading: Icon(
                                   Icons.lock_outline_rounded,
                                   color: DundaColors.secondary,
                                 ),
@@ -1890,7 +1840,7 @@ class _DundaEditProfileScreenState extends State<DundaEditProfileScreen> {
                                     color: DundaColors.onSurfaceVariant,
                                   ),
                                 ),
-                                trailing: const Icon(
+                                trailing: Icon(
                                   Icons.chevron_right_rounded,
                                   color: DundaColors.onSurfaceVariant,
                                 ),
@@ -1948,7 +1898,7 @@ class _DundaEditProfileScreenState extends State<DundaEditProfileScreen> {
                           PressableScaleButton(
                             pressedScale: 0.92,
                             onTap: () => Navigator.of(context).pop(),
-                            child: const SizedBox(
+                            child: SizedBox(
                               width: 40,
                               height: 40,
                               child: Icon(
@@ -2010,7 +1960,7 @@ class _DundaEditProfileScreenState extends State<DundaEditProfileScreen> {
                 const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: DundaColors.surfaceDim),
+              borderSide: BorderSide(color: DundaColors.surfaceDim),
             ),
           ),
         ),

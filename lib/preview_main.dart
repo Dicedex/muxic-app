@@ -38,7 +38,7 @@ import 'widgets/dunda_motion.dart';
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setSystemUIOverlayStyle(
-    const SystemUiOverlayStyle(
+    SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
       statusBarIconBrightness: Brightness.light,
       systemNavigationBarColor: DundaColors.surface,
@@ -381,7 +381,7 @@ class _DundaPreviewAppState extends State<DundaPreviewApp> {
               Container(
                 width: 8,
                 height: 8,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   color: DundaColors.primaryContainer,
                   shape: BoxShape.circle,
                 ),
@@ -422,7 +422,7 @@ class _DundaPreviewAppState extends State<DundaPreviewApp> {
           IconButton(
             tooltip: 'Previous Screen',
             visualDensity: VisualDensity.compact,
-            icon: const Icon(
+            icon: Icon(
               Icons.chevron_left_rounded,
               size: 20,
               color: DundaColors.onSurfaceVariant,
@@ -432,7 +432,7 @@ class _DundaPreviewAppState extends State<DundaPreviewApp> {
           IconButton(
             tooltip: 'Next Screen',
             visualDensity: VisualDensity.compact,
-            icon: const Icon(
+            icon: Icon(
               Icons.chevron_right_rounded,
               size: 20,
               color: DundaColors.onSurfaceVariant,
@@ -539,7 +539,7 @@ class _DundaPreviewAppState extends State<DundaPreviewApp> {
           // Hide Toolbar Button
           IconButton(
             tooltip: 'Hide Preview Bar',
-            icon: const Icon(
+            icon: Icon(
               Icons.close_rounded,
               size: 18,
               color: DundaColors.onSurfaceVariant,

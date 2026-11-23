@@ -352,7 +352,7 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen>
           PressableScaleButton(
             pressedScale: 0.90,
             onTap: _goBack,
-            child: const SizedBox(
+            child: SizedBox(
               width: 40,
               height: 40,
               child: Center(
@@ -485,7 +485,7 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen>
                           errorWidget: Container(
                             color: DundaColors.primaryContainer,
                             alignment: Alignment.center,
-                            child: const Icon(
+                            child: Icon(
                               Icons.album_rounded,
                               size: 84,
                               color: DundaColors.secondary,
@@ -540,7 +540,7 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen>
                   ),
                 ),
                 const SizedBox(width: 5),
-                const Icon(
+                Icon(
                   Icons.verified_rounded,
                   size: 16,
                   color: DundaColors.secondary,
@@ -633,7 +633,7 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen>
           PressableScaleButton(
             pressedScale: 0.90,
             onTap: _appState.previousTrack,
-            child: const SizedBox(
+            child: SizedBox(
               width: 48,
               height: 48,
               child: Center(
@@ -678,7 +678,7 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen>
           PressableScaleButton(
             pressedScale: 0.90,
             onTap: _appState.nextTrack,
-            child: const SizedBox(
+            child: SizedBox(
               width: 48,
               height: 48,
               child: Center(
@@ -861,7 +861,7 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen>
                       ),
                     ),
                     trailing: active == opt
-                        ? const Icon(
+                        ? Icon(
                             Icons.check_circle_rounded,
                             color: DundaColors.secondary,
                           )
@@ -914,7 +914,7 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen>
               child: Container(
                 width: 4,
                 height: 4,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   color: DundaColors.secondary,
                   shape: BoxShape.circle,
                 ),
@@ -1233,7 +1233,7 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen>
                             color: DundaColors.primaryContainer,
                             borderRadius: BorderRadius.circular(8),
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.queue_music_rounded,
                             size: 18,
                             color: DundaColors.secondary,
@@ -1337,7 +1337,7 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen>
                             fit: BoxFit.cover,
                             errorBuilder: (_, __, ___) => Container(
                               color: DundaColors.primaryContainer,
-                              child: const Icon(
+                              child: Icon(
                                 Icons.music_note_rounded,
                                 color: DundaColors.secondary,
                               ),
@@ -1374,7 +1374,7 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen>
                       ),
                       const SizedBox(width: 8),
                       if (tracks[i].id == current.id)
-                        const Icon(
+                        Icon(
                           Icons.graphic_eq_rounded,
                           size: 20,
                           color: DundaColors.secondary,
@@ -1494,7 +1494,7 @@ class _FullScreenLyricsView extends StatelessWidget {
                                 errorWidget: Container(
                                   color: DundaColors.primaryContainer,
                                   alignment: Alignment.center,
-                                  child: const Icon(
+                                  child: Icon(
                                     Icons.music_note_rounded,
                                     size: 20,
                                     color: DundaColors.secondary,

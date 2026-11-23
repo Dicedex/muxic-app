@@ -395,7 +395,7 @@ class _DundaRadioScreenState extends State<DundaRadioScreen>
                 shape: BoxShape.circle,
                 boxShadow: DundaElevation.cardLow,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.radio_rounded,
                 size: 34,
                 color: DundaColors.onSurface,
@@ -472,7 +472,7 @@ class _DundaRadioScreenState extends State<DundaRadioScreen>
                       width: 40,
                       height: 40,
                       alignment: Alignment.center,
-                      child: const Icon(
+                      child: Icon(
                         Icons.arrow_back_rounded,
                         color: DundaColors.onSurface,
                         size: 24,
@@ -515,8 +515,8 @@ class _DundaRadioScreenState extends State<DundaRadioScreen>
                       hintText: 'Search favorites…',
                       emptyMessage: 'No favorite stations yet',
                     ),
-                    child: const Padding(
-                      padding: EdgeInsets.all(8),
+                    child: Padding(
+                      padding: const EdgeInsets.all(8),
                       child: Icon(
                         Icons.add_rounded,
                         color: DundaColors.onSurface,
@@ -531,8 +531,8 @@ class _DundaRadioScreenState extends State<DundaRadioScreen>
                       hintText: 'Search stations…',
                       emptyMessage: 'No stations found',
                     ),
-                    child: const Padding(
-                      padding: EdgeInsets.all(8),
+                    child: Padding(
+                      padding: const EdgeInsets.all(8),
                       child: Icon(
                         Icons.search_rounded,
                         color: DundaColors.onSurface,
@@ -720,7 +720,7 @@ class _DundaRadioScreenState extends State<DundaRadioScreen>
                     Container(
                       width: 4,
                       height: 4,
-                      decoration: const BoxDecoration(
+                      decoration: BoxDecoration(
                         color: DundaColors.outlineVariant,
                         shape: BoxShape.circle,
                       ),
@@ -953,7 +953,7 @@ class _DundaRadioScreenState extends State<DundaRadioScreen>
     required List<RadioStationModel> stations,
     required int accentIndex,
   }) {
-    const accents = [
+    final accents = [
       DundaColors.secondary,
       DundaColors.primary,
       DundaColors.tertiary,
@@ -1214,7 +1214,7 @@ class _DundaRadioScreenState extends State<DundaRadioScreen>
                     IconButton(
                       onPressed: () => Navigator.of(sheetCtx).pop(),
                       tooltip: 'Cancel',
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.close_rounded,
                         color: DundaColors.onSurfaceVariant,
                       ),
@@ -1520,8 +1520,8 @@ class _DundaRadioScreenState extends State<DundaRadioScreen>
                 PressableScaleButton(
                   pressedScale: 0.90,
                   onTap: _radioAudio.stop,
-                  child: const Padding(
-                    padding: EdgeInsets.all(6),
+                  child: Padding(
+                    padding: const EdgeInsets.all(6),
                     child: Icon(
                       Icons.close_rounded,
                       color: DundaColors.onSurface,
@@ -1862,13 +1862,13 @@ class _RadioSearchSheetState extends State<_RadioSearchSheet> {
                 hintText: widget.hintText,
                 hintStyle:
                     DundaTypography.bodyMd(color: DundaColors.onSurfaceVariant),
-                prefixIcon: const Icon(
+                prefixIcon: Icon(
                   Icons.search_rounded,
                   color: DundaColors.onSurfaceVariant,
                 ),
                 suffixIcon: _controller.text.isNotEmpty
                     ? IconButton(
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.close_rounded,
                           color: DundaColors.onSurfaceVariant,
                           size: 18,

@@ -237,7 +237,7 @@ class _DundaLibraryArtistsScreenState extends State<DundaLibraryArtistsScreen> {
                       PressableScaleButton(
                         pressedScale: 0.92,
                         onTap: () => Navigator.of(context).pop(),
-                        child: const SizedBox(
+                        child: SizedBox(
                           width: 40,
                           height: 40,
                           child: Icon(
@@ -297,7 +297,7 @@ class _DundaLibraryArtistsScreenState extends State<DundaLibraryArtistsScreen> {
           hintStyle: DundaTypography.bodyMd(
             color: DundaColors.onSurfaceVariant,
           ),
-          prefixIcon: const Icon(
+          prefixIcon: Icon(
             Icons.search_rounded,
             color: DundaColors.secondary,
             size: 20,
@@ -394,7 +394,7 @@ class _DundaLibraryArtistsScreenState extends State<DundaLibraryArtistsScreen> {
                       fit: BoxFit.cover,
                       errorBuilder: (_, __, ___) => Container(
                         color: DundaColors.primaryContainer,
-                        child: const Icon(
+                        child: Icon(
                           Icons.person_rounded,
                           color: DundaColors.secondary,
                           size: 36,
@@ -420,7 +420,7 @@ class _DundaLibraryArtistsScreenState extends State<DundaLibraryArtistsScreen> {
                       ],
                     ),
                     alignment: Alignment.center,
-                    child: const Icon(
+                    child: Icon(
                       Icons.verified_rounded,
                       size: 16,
                       color: DundaColors.secondary,
@@ -492,7 +492,7 @@ class _DundaLibraryArtistsScreenState extends State<DundaLibraryArtistsScreen> {
                       size: 13,
                       color: isFollowing
                           ? DundaColors.secondary
-                          : DundaColors.primary,
+                          : DundaColors.onPrimary,
                     ),
                     const SizedBox(width: 4),
                     Flexible(
@@ -503,7 +503,7 @@ class _DundaLibraryArtistsScreenState extends State<DundaLibraryArtistsScreen> {
                         style: DundaTypography.labelSm(
                           color: isFollowing
                               ? DundaColors.secondary
-                              : DundaColors.primary,
+                              : DundaColors.onPrimary,
                           fontWeight: FontWeight.w700,
                         ),
                       ),

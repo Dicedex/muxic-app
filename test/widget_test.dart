@@ -210,7 +210,8 @@ void main() {
     expect(find.text('Audio Quality & Playback'), findsOneWidget);
     expect(find.text('Data Saver Mode'), findsOneWidget);
     expect(find.text('Storage & SD Stash'), findsOneWidget);
-    expect(find.text('Alerts & Language'), findsOneWidget);
+    expect(find.text('Appearance & Alerts'), findsOneWidget);
+    expect(find.text('Language & Radio Prompts'), findsNothing);
     expect(find.text('Subscription'), findsOneWidget);
     expect(find.text('7-Day Unlimited Commuter'), findsOneWidget);
     expect(find.text('Rules & Legal Info'), findsOneWidget);

@@ -288,8 +288,8 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
     ),
   ];
 
-  static const List<_MusicGenreCardData> _musicGenres = [
-    _MusicGenreCardData(
+  static final List<_MusicGenreCardData> _musicGenres = [
+    const _MusicGenreCardData(
       title: 'Afrobeats',
       subtitle: 'Grooves & percussion',
       icon: Icons.music_note_rounded,
@@ -301,7 +301,7 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
       icon: Icons.graphic_eq_rounded,
       accent: DundaColors.secondary,
     ),
-    _MusicGenreCardData(
+    const _MusicGenreCardData(
       title: 'Hip-Hop & Rap',
       subtitle: 'Bars & boom-bap',
       icon: Icons.mic_rounded,
@@ -313,7 +313,7 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
       icon: Icons.album_rounded,
       accent: DundaColors.secondary,
     ),
-    _MusicGenreCardData(
+    const _MusicGenreCardData(
       title: 'R&B & Soul',
       subtitle: 'Smooth vocals & chords',
       icon: Icons.favorite_border_rounded,
@@ -327,7 +327,7 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
     ),
   ];
 
-  static const List<_CreatorSpotlightData> _creators = [
+  static final List<_CreatorSpotlightData> _creators = [
     _CreatorSpotlightData(
       name: 'Mr Stash',
       badgeText: 'Beats',
@@ -568,7 +568,7 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
                             child: Image.network(
                               _dundaLogoUrl,
                               fit: BoxFit.contain,
-                              errorBuilder: (_, __, ___) => const Icon(
+                              errorBuilder: (_, __, ___) => Icon(
                                 Icons.graphic_eq_rounded,
                                 color: DundaColors.secondary,
                                 size: 24,
@@ -758,7 +758,7 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
                       ),
                       decoration: InputDecoration(
                         hintText: 'Tracks, albums, artists...',
-                        prefixIcon: const Icon(
+                        prefixIcon: Icon(
                           Icons.search_rounded,
                           color: DundaColors.secondary,
                         ),
@@ -799,7 +799,7 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
                                     fit: BoxFit.cover,
                                     errorBuilder: (_, __, ___) => Container(
                                       color: DundaColors.primaryContainer,
-                                      child: const Icon(
+                                      child: Icon(
                                         Icons.music_note_rounded,
                                         color: DundaColors.secondary,
                                       ),
@@ -821,7 +821,7 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
-                              trailing: const Icon(
+                              trailing: Icon(
                                 Icons.play_circle_filled_rounded,
                                 color: DundaColors.secondary,
                               ),
@@ -847,7 +847,7 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
                                     fit: BoxFit.cover,
                                     errorBuilder: (_, __, ___) => Container(
                                       color: DundaColors.primaryContainer,
-                                      child: const Icon(
+                                      child: Icon(
                                         Icons.album_rounded,
                                         color: DundaColors.secondary,
                                       ),
@@ -869,7 +869,7 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
-                              trailing: const Icon(
+                              trailing: Icon(
                                 Icons.chevron_right_rounded,
                                 color: DundaColors.onSurfaceVariant,
                               ),
@@ -1056,7 +1056,7 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
                 ],
               ),
             ),
-            const Icon(
+            Icon(
               Icons.chevron_right_rounded,
               color: DundaColors.onSurfaceVariant,
             ),
@@ -1238,7 +1238,7 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
                                               ),
                                             ),
                                           if (!hasActiveRadio || isPlaying)
-                                            const Positioned(
+                                            Positioned(
                                               top: 4,
                                               right: 4,
                                               child: PingDot(
@@ -1369,7 +1369,7 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
                                     child: Container(
                                       width: 32,
                                       height: 32,
-                                      decoration: const BoxDecoration(
+                                      decoration: BoxDecoration(
                                         color: DundaColors.secondary,
                                         shape: BoxShape.circle,
                                       ),
@@ -1588,7 +1588,7 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
                                   Container(
                                     width: 4,
                                     height: 4,
-                                    decoration: const BoxDecoration(
+                                    decoration: BoxDecoration(
                                       color: DundaColors.outlineVariant,
                                       shape: BoxShape.circle,
                                     ),
@@ -2454,7 +2454,7 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
                           ? null
                           : DundaColors.surfaceContainerHighest,
                       gradient: creator.hasGradientRing
-                          ? const LinearGradient(
+                          ? LinearGradient(
                               begin: Alignment.bottomLeft,
                               end: Alignment.topRight,
                               colors: [
@@ -2491,7 +2491,7 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
                     child: Container(
                       width: 20, // w-5
                       height: 20, // h-5
-                      decoration: const BoxDecoration(
+                      decoration: BoxDecoration(
                         color: DundaColors.surfaceContainerLowest,
                         shape: BoxShape.circle,
                       ),
@@ -2748,7 +2748,7 @@ class _JumpBackGridCardState extends State<_JumpBackGridCard> {
                     child: Container(
                       width: 28,
                       height: 28,
-                      decoration: const BoxDecoration(
+                      decoration: BoxDecoration(
                         color: DundaColors.secondary,
                         shape: BoxShape.circle,
                       ),

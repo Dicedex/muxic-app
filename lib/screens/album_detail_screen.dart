@@ -685,7 +685,7 @@ class _DundaAlbumDetailScreenState extends State<DundaAlbumDetailScreen> {
                       PressableScaleButton(
                         pressedScale: 0.92,
                         onTap: () => Navigator.of(context).pop(),
-                        child: const SizedBox(
+                        child: SizedBox(
                           width: 40,
                           height: 40,
                           child: Icon(
@@ -772,7 +772,7 @@ class _DundaAlbumDetailScreenState extends State<DundaAlbumDetailScreen> {
                 fit: BoxFit.cover,
                 errorBuilder: (_, __, ___) => Container(
                   color: DundaColors.primaryContainer,
-                  child: const Icon(
+                  child: Icon(
                     Icons.album_rounded,
                     color: DundaColors.secondary,
                     size: 72,
@@ -910,7 +910,7 @@ class _DundaAlbumDetailScreenState extends State<DundaAlbumDetailScreen> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.shuffle_rounded,
                     size: 20,
                     color: DundaColors.secondary,
@@ -982,7 +982,7 @@ class _DundaAlbumDetailScreenState extends State<DundaAlbumDetailScreen> {
               width: 30,
               child: Center(
                 child: isCurrent
-                    ? const Icon(
+                    ? Icon(
                         Icons.graphic_eq_rounded,
                         size: 18,
                         color: DundaColors.secondary,
@@ -1084,7 +1084,7 @@ class _DundaAlbumDetailScreenState extends State<DundaAlbumDetailScreen> {
                 duration: track.duration,
                 imageUrl: widget.album.imageUrl,
               ),
-              child: const SizedBox(
+              child: SizedBox(
                 width: 28,
                 height: 28,
                 child: Icon(
@@ -1124,7 +1124,7 @@ class _DundaAlbumDetailScreenState extends State<DundaAlbumDetailScreen> {
                       : Icons.play_arrow_rounded,
                   size: 18,
                   color:
-                      isCurrent ? DundaColors.primary : DundaColors.onSurface,
+                      isCurrent ? DundaColors.onPrimary : DundaColors.onSurface,
                 ),
               ),
             ),

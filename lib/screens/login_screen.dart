@@ -433,7 +433,7 @@ class _DundaLoginScreenState extends State<DundaLoginScreen> {
                     ),
                   ),
                 ),
-                const Positioned(
+                Positioned(
                   right: 16, // right-4
                   child: IgnorePointer(
                     child: Icon(

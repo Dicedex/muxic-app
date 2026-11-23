@@ -390,42 +390,43 @@ class DundaPageTransitionsBuilder extends PageTransitionsBuilder {
   }
 }
 
-/// Shared ThemeData factory (High-Contrast Neo-Brutalist Light Mode) with smooth transitions.
+/// Shared ThemeData factory (Crisp High-Contrast Light Mode) with smooth transitions.
 ThemeData buildDundaTheme({Color? scaffoldBackgroundColor}) {
   return ThemeData.light(useMaterial3: true).copyWith(
-    scaffoldBackgroundColor: scaffoldBackgroundColor ?? DundaColors.surface,
+    scaffoldBackgroundColor:
+        scaffoldBackgroundColor ?? DundaLightColors.surface,
     colorScheme: const ColorScheme.light(
-      primary: DundaColors.primary,
-      onPrimary: DundaColors.onPrimary,
-      secondary: DundaColors.secondary,
-      onSecondary: DundaColors.onSecondary,
-      surface: DundaColors.surface,
-      onSurface: DundaColors.onSurface,
-      surfaceContainerLowest: DundaColors.surfaceContainerLowest,
-      surfaceContainerLow: DundaColors.surfaceContainerLow,
-      surfaceContainer: DundaColors.surfaceContainer,
-      surfaceContainerHigh: DundaColors.surfaceContainerHigh,
-      surfaceContainerHighest: DundaColors.surfaceContainerHighest,
-      outline: DundaColors.outline,
-      outlineVariant: DundaColors.outlineVariant,
+      primary: DundaLightColors.primary,
+      onPrimary: DundaLightColors.onPrimary,
+      secondary: DundaLightColors.secondary,
+      onSecondary: DundaLightColors.onSecondary,
+      surface: DundaLightColors.surface,
+      onSurface: DundaLightColors.onSurface,
+      surfaceContainerLowest: DundaLightColors.surfaceContainerLowest,
+      surfaceContainerLow: DundaLightColors.surfaceContainerLow,
+      surfaceContainer: DundaLightColors.surfaceContainer,
+      surfaceContainerHigh: DundaLightColors.surfaceContainerHigh,
+      surfaceContainerHighest: DundaLightColors.surfaceContainerHighest,
+      outline: DundaLightColors.outline,
+      outlineVariant: DundaLightColors.outlineVariant,
     ),
     bottomSheetTheme: const BottomSheetThemeData(
-      backgroundColor: DundaColors.surfaceContainer,
+      backgroundColor: DundaLightColors.surfaceContainer,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
     ),
     snackBarTheme: SnackBarThemeData(
-      backgroundColor: DundaColors.inverseSurface,
+      backgroundColor: DundaLightColors.onSurface,
       contentTextStyle: DundaTypography.bodyMd(
-        color: DundaColors.inverseOnSurface,
+        color: DundaLightColors.surfaceContainer,
       ).copyWith(fontWeight: FontWeight.w600),
       behavior: SnackBarBehavior.floating,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
     ),
     dividerTheme: DividerThemeData(
-      color: DundaColors.surfaceDim.withValues(alpha: 0.9),
+      color: DundaLightColors.surfaceDim.withValues(alpha: 0.9),
       thickness: 1,
     ),
     pageTransitionsTheme: const PageTransitionsTheme(

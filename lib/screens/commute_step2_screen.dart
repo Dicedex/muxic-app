@@ -165,12 +165,12 @@ class _DundaCommuteStep2ScreenState extends State<DundaCommuteStep2Screen>
                   child: Container(
                     width: 40, // w-10
                     height: 40, // h-10
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       color: DundaColors.surfaceContainer,
                       shape: BoxShape.circle,
                     ),
                     alignment: Alignment.center,
-                    child: const Icon(
+                    child: Icon(
                       Icons.arrow_back_rounded,
                       size: 20,
                       color: DundaColors.onSurface,
@@ -419,7 +419,7 @@ class _DundaCommuteStep2ScreenState extends State<DundaCommuteStep2Screen>
                             Container(
                               width: 24, // w-6
                               height: 24, // h-6
-                              decoration: const BoxDecoration(
+                              decoration: BoxDecoration(
                                 color: DundaColors.primaryContainer,
                                 shape: BoxShape.circle,
                               ),
@@ -512,7 +512,7 @@ class _DundaCommuteStep2ScreenState extends State<DundaCommuteStep2Screen>
                         Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.cached_rounded,
                               size: 14,
                               color: DundaColors.secondary,
@@ -627,7 +627,7 @@ class _DundaCommuteStep2ScreenState extends State<DundaCommuteStep2Screen>
                           ],
                         ),
                       ),
-                      const Icon(
+                      Icon(
                         Icons.headphones_rounded,
                         size: 20,
                         color: DundaColors.outline,
@@ -650,7 +650,7 @@ class _DundaCommuteStep2ScreenState extends State<DundaCommuteStep2Screen>
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.speed_rounded,
                           size: 14,
                           color: DundaColors.onSurfaceVariant,
@@ -705,7 +705,7 @@ class _DundaCommuteStep2ScreenState extends State<DundaCommuteStep2Screen>
                                 BorderRadius.circular(12), // rounded-xl
                           ),
                           alignment: Alignment.center,
-                          child: const Icon(
+                          child: Icon(
                             Icons.speaker_group_outlined,
                             size: 24,
                             color: DundaColors.secondary,
@@ -812,7 +812,7 @@ class _DundaCommuteStep2ScreenState extends State<DundaCommuteStep2Screen>
                     const SizedBox(width: 6),
                     _buildStaticEqBar(16, DundaColors.secondary), // h-4
                     const SizedBox(width: 6),
-                    const _Step2PulseBar(
+                    _Step2PulseBar(
                       width: 6,
                       height: 12, // h-3
                       color: DundaColors.secondary,
@@ -924,7 +924,7 @@ class _DundaCommuteStep2ScreenState extends State<DundaCommuteStep2Screen>
                         Expanded(
                           child: Row(
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.sd_storage_outlined,
                                 size: 16,
                                 color: DundaColors.secondary,
@@ -1061,7 +1061,7 @@ class _DundaCommuteStep2ScreenState extends State<DundaCommuteStep2Screen>
           ),
           child: Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.verified_user_outlined,
                 size: 22,
                 color: DundaColors.secondary,

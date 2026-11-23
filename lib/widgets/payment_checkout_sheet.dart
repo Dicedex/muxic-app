@@ -158,7 +158,7 @@ class _DundaPaymentCheckoutSheetState
                 IconButton(
                   onPressed: () => Navigator.of(context).pop(),
                   tooltip: 'Close',
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.close_rounded,
                     color: DundaColors.onSurfaceVariant,
                   ),
@@ -201,7 +201,7 @@ class _DundaPaymentCheckoutSheetState
                 overflow: TextOverflow.ellipsis,
                 style: DundaTypography.labelSm(
                   color: i == _step
-                      ? DundaColors.primary
+                      ? DundaColors.onPrimary
                       : (i < _step
                           ? DundaColors.secondary
                           : DundaColors.onSurfaceVariant),
@@ -235,7 +235,7 @@ class _DundaPaymentCheckoutSheetState
               color: DundaColors.secondary.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(10),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.receipt_long_rounded,
               color: DundaColors.secondary,
               size: 20,
@@ -335,7 +335,7 @@ class _DundaPaymentCheckoutSheetState
           style: DundaTypography.bodyMd(color: DundaColors.onSurface),
           decoration: InputDecoration(
             hintText: '+260 97 ...',
-            prefixIcon: const Icon(
+            prefixIcon: Icon(
               Icons.phone_rounded,
               color: DundaColors.secondary,
               size: 20,
@@ -349,7 +349,7 @@ class _DundaPaymentCheckoutSheetState
             fillColor: DundaColors.surface,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: DundaColors.surfaceDim),
+              borderSide: BorderSide(color: DundaColors.surfaceDim),
             ),
           ),
         ),
@@ -416,7 +416,7 @@ class _DundaPaymentCheckoutSheetState
         const SizedBox(height: 12),
         Row(
           children: [
-            const Icon(
+            Icon(
               Icons.shield_outlined,
               size: 16,
               color: DundaColors.onSurfaceVariant,
@@ -503,11 +503,11 @@ class _DundaPaymentCheckoutSheetState
               Container(
                 width: 48,
                 height: 48,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   color: DundaColors.primaryContainer,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.check_rounded,
                   color: DundaColors.secondary,
                   size: 28,
@@ -548,7 +548,7 @@ class _DundaPaymentCheckoutSheetState
                   Navigator.of(context).pop();
                   showDundaToast(context, 'Receipt $_receiptId saved');
                 },
-                icon: const Icon(
+                icon: Icon(
                   Icons.download_outlined,
                   size: 18,
                   color: DundaColors.onSurface,

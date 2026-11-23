@@ -580,7 +580,7 @@ class _DundaForgotPasswordScreenState extends State<DundaForgotPasswordScreen>
                 Container(
                   width: 6, // w-1.5
                   height: 6, // h-1.5
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     color: DundaColors.primaryContainer,
                     shape: BoxShape.circle,
                   ),
@@ -981,7 +981,7 @@ class _DundaForgotPasswordScreenState extends State<DundaForgotPasswordScreen>
                 ),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: const Icon(
+                  leading: Icon(
                     Icons.sms_rounded,
                     color: DundaColors.secondary,
                   ),

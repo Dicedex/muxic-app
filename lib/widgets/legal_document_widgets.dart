@@ -70,7 +70,7 @@ class _DundaLegalDocumentShellState extends State<DundaLegalDocumentShell> {
                                 Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    const Icon(
+                                    Icon(
                                       Icons.lock_outline_rounded,
                                       size: 16,
                                       color: DundaColors.onSurface,
@@ -325,7 +325,7 @@ class DundaLegalMetaBanner extends StatelessWidget {
           const SizedBox(height: 12),
           Container(
             padding: const EdgeInsets.only(left: 12),
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               border: Border(
                 left: BorderSide(
                   color: DundaColors.onSurface,
@@ -433,7 +433,7 @@ class DundaLegalSectionHeader extends StatelessWidget {
           Expanded(
             child: Container(
               padding: const EdgeInsets.only(left: 10),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 border: Border(
                   left: BorderSide(
                     color: DundaColors.onSurface,
@@ -515,7 +515,7 @@ class DundaLegalSummaryCard extends StatelessWidget {
                       Container(
                         width: 8,
                         height: 8,
-                        decoration: const BoxDecoration(
+                        decoration: BoxDecoration(
                           color: DundaColors.onSurface,
                           shape: BoxShape.circle,
                         ),
@@ -713,7 +713,7 @@ class DundaLegalAccordionCard extends StatelessWidget {
                 AnimatedRotation(
                   turns: isOpen ? 0.5 : 0.0,
                   duration: const Duration(milliseconds: 200),
-                  child: const Icon(
+                  child: Icon(
                     Icons.expand_more_rounded,
                     size: 24,
                     color: DundaColors.onSurface,
@@ -748,8 +748,8 @@ class DundaLegalBulletItem extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Padding(
-          padding: EdgeInsets.only(top: 3),
+        Padding(
+          padding: const EdgeInsets.only(top: 3),
           child: Icon(
             Icons.check_circle_outline_rounded,
             size: 16,

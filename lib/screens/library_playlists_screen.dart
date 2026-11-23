@@ -244,7 +244,7 @@ class _DundaLibraryPlaylistsScreenState
                                 color: DundaColors.primaryContainer,
                                 borderRadius: BorderRadius.circular(12),
                               ),
-                              child: const Icon(
+                              child: Icon(
                                 Icons.add_rounded,
                                 color: DundaColors.secondary,
                                 size: 28,
@@ -357,7 +357,7 @@ class _DundaLibraryPlaylistsScreenState
                       PressableScaleButton(
                         pressedScale: 0.92,
                         onTap: () => Navigator.of(context).pop(),
-                        child: const SizedBox(
+                        child: SizedBox(
                           width: 40,
                           height: 40,
                           child: Icon(
@@ -396,7 +396,7 @@ class _DundaLibraryPlaylistsScreenState
                           PressableScaleButton(
                             pressedScale: 0.92,
                             onTap: _openCreatePlaylistSheet,
-                            child: const SizedBox(
+                            child: SizedBox(
                               width: 38,
                               height: 38,
                               child: Icon(
@@ -435,7 +435,7 @@ class _DundaLibraryPlaylistsScreenState
           hintStyle: DundaTypography.bodyMd(
             color: DundaColors.onSurfaceVariant,
           ),
-          prefixIcon: const Icon(
+          prefixIcon: Icon(
             Icons.search_rounded,
             color: DundaColors.secondary,
             size: 20,
@@ -473,7 +473,7 @@ class _DundaLibraryPlaylistsScreenState
                   fit: BoxFit.cover,
                   errorBuilder: (_, __, ___) => Container(
                     color: DundaColors.primaryContainer,
-                    child: const Icon(
+                    child: Icon(
                       Icons.queue_music_rounded,
                       color: DundaColors.secondary,
                     ),
@@ -507,7 +507,7 @@ class _DundaLibraryPlaylistsScreenState
                   const SizedBox(height: 3),
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.download_done_rounded,
                         size: 13,
                         color: DundaColors.secondary,
@@ -557,11 +557,11 @@ class _DundaLibraryPlaylistsScreenState
             Container(
               width: 34,
               height: 34,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: DundaColors.primaryContainer,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.play_arrow_rounded,
                 color: DundaColors.secondary,
                 size: 20,

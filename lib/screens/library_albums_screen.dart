@@ -254,7 +254,7 @@ class _DundaLibraryAlbumsScreenState extends State<DundaLibraryAlbumsScreen> {
                       PressableScaleButton(
                         pressedScale: 0.92,
                         onTap: () => Navigator.of(context).pop(),
-                        child: const SizedBox(
+                        child: SizedBox(
                           width: 40,
                           height: 40,
                           child: Icon(
@@ -314,7 +314,7 @@ class _DundaLibraryAlbumsScreenState extends State<DundaLibraryAlbumsScreen> {
           hintStyle: DundaTypography.bodyMd(
             color: DundaColors.onSurfaceVariant,
           ),
-          prefixIcon: const Icon(
+          prefixIcon: Icon(
             Icons.search_rounded,
             color: DundaColors.secondary,
             size: 20,
@@ -367,7 +367,7 @@ class _DundaLibraryAlbumsScreenState extends State<DundaLibraryAlbumsScreen> {
                                 fit: BoxFit.cover,
                                 errorBuilder: (_, __, ___) => Container(
                                   color: DundaColors.primaryContainer,
-                                  child: const Icon(
+                                  child: Icon(
                                     Icons.album_rounded,
                                     color: DundaColors.secondary,
                                     size: 40,
@@ -524,7 +524,7 @@ class _DundaLibraryAlbumsScreenState extends State<DundaLibraryAlbumsScreen> {
                   fit: BoxFit.cover,
                   errorBuilder: (_, __, ___) => Container(
                     color: DundaColors.primaryContainer,
-                    child: const Icon(
+                    child: Icon(
                       Icons.album_rounded,
                       color: DundaColors.secondary,
                     ),
@@ -590,7 +590,7 @@ class _DundaLibraryAlbumsScreenState extends State<DundaLibraryAlbumsScreen> {
                 child: Container(
                   width: 34,
                   height: 34,
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     color: DundaColors.secondary,
                     shape: BoxShape.circle,
                   ),

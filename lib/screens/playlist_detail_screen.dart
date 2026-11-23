@@ -446,7 +446,7 @@ class _DundaPlaylistDetailScreenState extends State<DundaPlaylistDetailScreen> {
                               fit: BoxFit.cover,
                               errorBuilder: (_, __, ___) => Container(
                                 color: DundaColors.primaryContainer,
-                                child: const Icon(
+                                child: Icon(
                                   Icons.music_note_rounded,
                                   color: DundaColors.secondary,
                                 ),
@@ -468,7 +468,7 @@ class _DundaPlaylistDetailScreenState extends State<DundaPlaylistDetailScreen> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
-                        trailing: const Icon(
+                        trailing: Icon(
                           Icons.add_rounded,
                           color: DundaColors.secondary,
                         ),
@@ -643,7 +643,7 @@ class _DundaPlaylistDetailScreenState extends State<DundaPlaylistDetailScreen> {
                                   _isEditingTracks ? 'Done' : 'Edit',
                                   style: DundaTypography.labelSm(
                                     color: _isEditingTracks
-                                        ? DundaColors.primary
+                                        ? DundaColors.onPrimary
                                         : DundaColors.onSurface,
                                     fontWeight: FontWeight.w800,
                                   ),
@@ -731,7 +731,7 @@ class _DundaPlaylistDetailScreenState extends State<DundaPlaylistDetailScreen> {
                       PressableScaleButton(
                         pressedScale: 0.92,
                         onTap: () => Navigator.of(context).pop(),
-                        child: const SizedBox(
+                        child: SizedBox(
                           width: 40,
                           height: 40,
                           child: Icon(
@@ -820,7 +820,7 @@ class _DundaPlaylistDetailScreenState extends State<DundaPlaylistDetailScreen> {
                 fit: BoxFit.cover,
                 errorBuilder: (_, __, ___) => Container(
                   color: DundaColors.primaryContainer,
-                  child: const Icon(
+                  child: Icon(
                     Icons.queue_music_rounded,
                     color: DundaColors.secondary,
                     size: 72,
@@ -871,7 +871,7 @@ class _DundaPlaylistDetailScreenState extends State<DundaPlaylistDetailScreen> {
                   Container(
                     width: 24,
                     height: 24,
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       color: DundaColors.secondary,
                       shape: BoxShape.circle,
                     ),
@@ -897,7 +897,7 @@ class _DundaPlaylistDetailScreenState extends State<DundaPlaylistDetailScreen> {
                   ),
                   if (playlist.isVerifiedCurator) ...[
                     const SizedBox(width: 4),
-                    const Icon(
+                    Icon(
                       Icons.verified_rounded,
                       size: 15,
                       color: DundaColors.secondary,
@@ -991,7 +991,7 @@ class _DundaPlaylistDetailScreenState extends State<DundaPlaylistDetailScreen> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.shuffle_rounded,
                     size: 20,
                     color: DundaColors.secondary,
@@ -1033,7 +1033,7 @@ class _DundaPlaylistDetailScreenState extends State<DundaPlaylistDetailScreen> {
         ),
         child: Column(
           children: [
-            const Icon(
+            Icon(
               Icons.library_music_outlined,
               size: 36,
               color: DundaColors.secondary,
@@ -1141,7 +1141,7 @@ class _DundaPlaylistDetailScreenState extends State<DundaPlaylistDetailScreen> {
                   fit: BoxFit.cover,
                   errorBuilder: (_, __, ___) => Container(
                     color: DundaColors.primaryContainer,
-                    child: const Icon(
+                    child: Icon(
                       Icons.music_note_rounded,
                       color: DundaColors.secondary,
                     ),
@@ -1171,7 +1171,7 @@ class _DundaPlaylistDetailScreenState extends State<DundaPlaylistDetailScreen> {
                       ),
                       if (isCurrent) ...[
                         const SizedBox(width: 5),
-                        const Icon(
+                        Icon(
                           Icons.graphic_eq_rounded,
                           size: 14,
                           color: DundaColors.secondary,
@@ -1308,7 +1308,7 @@ class _DundaPlaylistDetailScreenState extends State<DundaPlaylistDetailScreen> {
                         : Icons.play_arrow_rounded,
                     size: 18,
                     color:
-                        isCurrent ? DundaColors.primary : DundaColors.onSurface,
+                        isCurrent ? DundaColors.onPrimary : DundaColors.onSurface,
                   ),
                 ),
               ),

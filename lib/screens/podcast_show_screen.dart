@@ -331,7 +331,7 @@ class _DundaPodcastShowScreenState extends State<DundaPodcastShowScreen> {
                 children: [
                   IconButton(
                     onPressed: _goBack,
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.arrow_back_rounded,
                       color: DundaColors.onSurface,
                     ),
@@ -377,7 +377,7 @@ class _DundaPodcastShowScreenState extends State<DundaPodcastShowScreen> {
                   ),
                   IconButton(
                     onPressed: () => _showFeedback('Show link copied'),
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.share_rounded,
                       color: DundaColors.onSurfaceVariant,
                     ),
@@ -696,7 +696,7 @@ class _DundaPodcastShowScreenState extends State<DundaPodcastShowScreen> {
                   shape: BoxShape.circle,
                   boxShadow: DundaElevation.cardLow,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.send_rounded,
                   color: DundaColors.onSurface,
                   size: 20,
@@ -853,7 +853,7 @@ class _DundaPodcastShowScreenState extends State<DundaPodcastShowScreen> {
                 Container(
                   width: 8,
                   height: 8,
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     color: DundaColors.secondaryContainer,
                     shape: BoxShape.circle,
                   ),
@@ -992,7 +992,7 @@ class _DundaPodcastShowScreenState extends State<DundaPodcastShowScreen> {
                         child: Container(
                           width: 38,
                           height: 38,
-                          decoration: const BoxDecoration(
+                          decoration: BoxDecoration(
                             color: DundaColors.surfaceContainerHigh,
                             shape: BoxShape.circle,
                           ),
@@ -1014,11 +1014,11 @@ class _DundaPodcastShowScreenState extends State<DundaPodcastShowScreen> {
                         child: Container(
                           width: 38,
                           height: 38,
-                          decoration: const BoxDecoration(
+                          decoration: BoxDecoration(
                             color: DundaColors.surfaceContainerHigh,
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.queue_music_rounded,
                             color: DundaColors.onSurface,
                             size: 19,
@@ -1062,7 +1062,7 @@ class _DundaPodcastShowScreenState extends State<DundaPodcastShowScreen> {
                     ),
                   ),
                   const SizedBox(width: 4),
-                  const Icon(
+                  Icon(
                     Icons.expand_more_rounded,
                     size: 18,
                     color: DundaColors.onSurfaceVariant,
@@ -1088,7 +1088,7 @@ class _DundaPodcastShowScreenState extends State<DundaPodcastShowScreen> {
               hintStyle: DundaTypography.bodyMd(
                 color: DundaColors.onSurfaceVariant,
               ),
-              prefixIcon: const Icon(
+              prefixIcon: Icon(
                 Icons.search_rounded,
                 color: DundaColors.onSurfaceVariant,
                 size: 20,
@@ -1287,7 +1287,7 @@ class _DundaPodcastShowScreenState extends State<DundaPodcastShowScreen> {
                   ),
                   IconButton(
                     onPressed: () => _showFeedback('Episode link copied'),
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.share_rounded,
                       size: 18,
                       color: DundaColors.onSurfaceVariant,
@@ -1553,8 +1553,8 @@ class _DundaPodcastShowScreenState extends State<DundaPodcastShowScreen> {
                               _isMiniPlayerVisible = false;
                             });
                           },
-                          child: const Padding(
-                            padding: EdgeInsets.all(6),
+                          child: Padding(
+                            padding: const EdgeInsets.all(6),
                             child: Icon(
                               Icons.close_rounded,
                               color: DundaColors.onSurface,

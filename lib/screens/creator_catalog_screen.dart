@@ -171,7 +171,7 @@ class _DundaCreatorCatalogScreenState extends State<DundaCreatorCatalogScreen> {
                           hintStyle: DundaTypography.bodyMd(
                             color: DundaColors.onSurfaceVariant,
                           ),
-                          prefixIcon: const Icon(
+                          prefixIcon: Icon(
                             Icons.search_rounded,
                             color: DundaColors.secondary,
                             size: 20,
@@ -214,7 +214,7 @@ class _DundaCreatorCatalogScreenState extends State<DundaCreatorCatalogScreen> {
                                   tabs[i],
                                   style: DundaTypography.labelMd(
                                     color: _selectedFilter == tabs[i]
-                                        ? DundaColors.primary
+                                        ? DundaColors.onPrimary
                                         : DundaColors.onSurface,
                                     fontWeight: FontWeight.w700,
                                   ),
@@ -282,7 +282,7 @@ class _DundaCreatorCatalogScreenState extends State<DundaCreatorCatalogScreen> {
   Widget _sectionTitle(String text) {
     return Container(
       padding: const EdgeInsets.only(left: 12),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(
           left: BorderSide(color: DundaColors.secondary, width: 4),
         ),
@@ -361,7 +361,7 @@ class _DundaCreatorCatalogScreenState extends State<DundaCreatorCatalogScreen> {
                   style: DundaTypography.labelMd(
                     color: isFollowed
                         ? DundaColors.secondary
-                        : DundaColors.primary,
+                        : DundaColors.onPrimary,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -455,7 +455,7 @@ class _DundaCreatorCatalogScreenState extends State<DundaCreatorCatalogScreen> {
               child: Container(
                 width: 32,
                 height: 32,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   color: DundaColors.secondary,
                   shape: BoxShape.circle,
                 ),
@@ -491,7 +491,7 @@ class _DundaCreatorCatalogScreenState extends State<DundaCreatorCatalogScreen> {
                   PressableScaleButton(
                     pressedScale: 0.92,
                     onTap: () => Navigator.of(context).pop(),
-                    child: const SizedBox(
+                    child: SizedBox(
                       width: 40,
                       height: 40,
                       child: Icon(

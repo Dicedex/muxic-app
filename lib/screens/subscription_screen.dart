@@ -261,7 +261,7 @@ class _DundaSubscriptionScreenState extends State<DundaSubscriptionScreen> {
                     child: PressableScaleButton(
                       pressedScale: 0.92,
                       onTap: () => Navigator.of(context).pop(),
-                      child: const SizedBox(
+                      child: SizedBox(
                         width: 40,
                         height: 40,
                         child: Icon(
@@ -477,7 +477,7 @@ class _DundaSubscriptionScreenState extends State<DundaSubscriptionScreen> {
                   ? const Icon(
                       Icons.check_rounded,
                       size: 14,
-                      color: DundaColors.primary,
+                      color: DundaColors.onPrimary,
                     )
                   : null,
             ),
@@ -612,7 +612,7 @@ class _DundaSubscriptionScreenState extends State<DundaSubscriptionScreen> {
                       method,
                       style: DundaTypography.labelSm(
                         color: _selectedPaymentMethod == method
-                            ? DundaColors.primary
+                            ? DundaColors.onPrimary
                             : DundaColors.onSurface,
                         fontWeight: FontWeight.w700,
                       ),

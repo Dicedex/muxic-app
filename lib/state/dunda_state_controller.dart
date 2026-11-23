@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../main.dart';
+import '../services/ddex_distributor_service.dart';
 import '../services/firebase_auth_service.dart';
 import '../services/media_notification_service.dart';
 import '../services/radio_http_client.dart';
@@ -70,8 +72,9 @@ class DundaTrack {
   });
 
   factory DundaTrack.fromJson(Map<String, dynamic> json) {
-    final trackMap =
-        json['track'] is Map ? Map<String, dynamic>.from(json['track'] as Map) : json;
+    final trackMap = json['track'] is Map
+        ? Map<String, dynamic>.from(json['track'] as Map)
+        : json;
     final rawTitle =
         (trackMap['title'] ?? trackMap['name'] ?? '').toString().trim();
     final title = rawTitle.isEmpty ? 'Untitled Track' : rawTitle;
@@ -86,8 +89,9 @@ class DundaTrack {
     }
     if (artist.isEmpty) artist = 'Spotify Artist';
 
-    final albumMap =
-        trackMap['album'] is Map ? Map<String, dynamic>.from(trackMap['album'] as Map) : null;
+    final albumMap = trackMap['album'] is Map
+        ? Map<String, dynamic>.from(trackMap['album'] as Map)
+        : null;
     final albumName = (albumMap?['name'] ?? '').toString().trim();
 
     String artworkUrl = (trackMap['artworkUrl'] ?? '').toString().trim();
@@ -102,7 +106,8 @@ class DundaTrack {
 
     int durationSeconds = 210;
     if (trackMap['durationSeconds'] is num) {
-      durationSeconds = (trackMap['durationSeconds'] as num).round().clamp(30, 3600);
+      durationSeconds =
+          (trackMap['durationSeconds'] as num).round().clamp(30, 3600);
     } else if (trackMap['duration_ms'] is num) {
       final ms = (trackMap['duration_ms'] as num).toDouble();
       if (ms > 0) durationSeconds = (ms / 1000).round().clamp(30, 3600);
@@ -114,7 +119,8 @@ class DundaTrack {
         : 'sp_${title.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '_')}';
 
     final primaryArtist = artist.split(',').first.trim();
-    final shortTitle = (trackMap['shortMiniPlayerTitle'] ?? '').toString().trim();
+    final shortTitle =
+        (trackMap['shortMiniPlayerTitle'] ?? '').toString().trim();
 
     return DundaTrack(
       id: id,
@@ -122,16 +128,20 @@ class DundaTrack {
       shortMiniPlayerTitle:
           shortTitle.isNotEmpty ? shortTitle : '$primaryArtist - $title',
       artist: artist,
-      producerCredit: (trackMap['producerCredit'] ?? '').toString().trim().isNotEmpty
-          ? trackMap['producerCredit'].toString().trim()
-          : (albumName.isNotEmpty ? 'Album: $albumName' : 'Spotify Feed'),
+      producerCredit:
+          (trackMap['producerCredit'] ?? '').toString().trim().isNotEmpty
+              ? trackMap['producerCredit'].toString().trim()
+              : (albumName.isNotEmpty ? 'Album: $albumName' : 'Spotify Feed'),
       genreStationSubtitle:
           (trackMap['genreStationSubtitle'] ?? '').toString().trim().isNotEmpty
               ? trackMap['genreStationSubtitle'].toString().trim()
-              : (albumName.isNotEmpty ? '$albumName • Spotify' : 'Spotify Live Feed'),
+              : (albumName.isNotEmpty
+                  ? '$albumName • Spotify'
+                  : 'Spotify Live Feed'),
       artworkUrl: artworkUrl,
       durationSeconds: durationSeconds,
-      previewUrl: (trackMap['previewUrl'] ?? trackMap['preview_url'])?.toString(),
+      previewUrl:
+          (trackMap['previewUrl'] ?? trackMap['preview_url'])?.toString(),
     );
   }
 
@@ -293,6 +303,13 @@ class DundaStateController extends ChangeNotifier {
   bool _isRepeatEnabled = false;
   double _playbackProgress = 0.40; // 40% default on Mini-Player
   Timer? _playbackTicker;
+  int _currentSessionPlayedSeconds = 0;
+  bool _hasReportedCurrentStream30s = false;
+
+  void _resetCurrentStream30sTracker() {
+    _currentSessionPlayedSeconds = 0;
+    _hasReportedCurrentStream30s = false;
+  }
 
   void _syncPlaybackTicker() {
     if (isFlutterTestEnv) return;
@@ -311,10 +328,35 @@ class DundaStateController extends ChangeNotifier {
       _playbackTicker = null;
       return;
     }
-    final durationSecs = currentTrack.durationSeconds;
+    final track = currentTrack;
+    final durationSecs = track.durationSeconds;
     if (durationSecs <= 0) return;
+
+    _currentSessionPlayedSeconds += 1;
+    if (_currentSessionPlayedSeconds >= 30 &&
+        !_hasReportedCurrentStream30s &&
+        !isFlutterTestEnv) {
+      _hasReportedCurrentStream30s = true;
+      unawaited(
+        DdexDistributorService.instance
+            .reportStreamUsage(
+              isrc:
+                  'ZMDND26${(_currentTrackIndex + 101).toString().padLeft(5, '0')}',
+              upc: '600249812345',
+              senderDpid: 'PADPIDA2021051401A',
+              distributorName: 'Afromail',
+              title: track.title,
+              displayArtist: track.artist,
+              durationSeconds: _currentSessionPlayedSeconds,
+              territory: 'ZM',
+            )
+            .catchError((_) => <String, dynamic>{}),
+      );
+    }
+
     final nextProgress = _playbackProgress + (1.0 / durationSecs);
     if (nextProgress >= 1.0) {
+      _resetCurrentStream30sTracker();
       if (_isRepeatEnabled) {
         _playbackProgress = 0.0;
         notifyListeners();
@@ -328,6 +370,7 @@ class DundaStateController extends ChangeNotifier {
       _syncMusicNotification();
     }
   }
+
   static const List<String> _defaultSavedSongKeys = [
     'aweah',
     'aweah (acoustic vip)',
@@ -450,10 +493,10 @@ class DundaStateController extends ChangeNotifier {
     }
     notifyListeners();
   }
+
   Set<String> get _downloadedSongs => _downloadedSongKeys ??= <String>{};
   Set<String> get _downloadedAlbums => _downloadedAlbumIds ??= <String>{};
-  Set<String> get _downloadedPlaylists =>
-      _downloadedPlaylistIds ??= <String>{};
+  Set<String> get _downloadedPlaylists => _downloadedPlaylistIds ??= <String>{};
   List<String> get _queuedSongs => _queuedSongTitles ??= <String>[];
   List<String> get queuedSongTitles => List<String>.unmodifiable(_queuedSongs);
   String? get activeReleaseTitle => _activeReleaseTitle;
@@ -462,7 +505,8 @@ class DundaStateController extends ChangeNotifier {
   static String _normalizeSongKey(String title) => title.trim().toLowerCase();
 
   List<DundaTrack>? _externalTrackItems;
-  List<DundaTrack> get _externalTracks => _externalTrackItems ??= <DundaTrack>[];
+  List<DundaTrack> get _externalTracks =>
+      _externalTrackItems ??= <DundaTrack>[];
   bool _hasLoadedSpotifyFeed = false;
 
   List<DundaTrack> get allTracks =>
@@ -516,6 +560,7 @@ class DundaStateController extends ChangeNotifier {
     final safeIdx = _currentTrackIndex.clamp(0, tracks.length - 1);
     return tracks[safeIdx];
   }
+
   int get currentTrackIndex => _currentTrackIndex;
   bool get isPlaying => _isPlaying;
   bool get isShuffleEnabled => _isShuffleEnabled;
@@ -532,16 +577,13 @@ class DundaStateController extends ChangeNotifier {
       _savedPlaylists.contains(playlistId);
   bool isSongDownloaded(String title) =>
       _downloadedSongs.contains(_normalizeSongKey(title));
-  bool isAlbumDownloaded(String albumId) =>
-      _downloadedAlbums.contains(albumId);
+  bool isAlbumDownloaded(String albumId) => _downloadedAlbums.contains(albumId);
   bool isPlaylistDownloaded(String playlistId) =>
       _downloadedPlaylists.contains(playlistId);
   int get downloadedSongsCount => _downloadedSongs.length;
   bool areAllSongsDownloaded(Iterable<String> titles) {
-    final keys = titles
-        .map(_normalizeSongKey)
-        .where((k) => k.isNotEmpty)
-        .toList();
+    final keys =
+        titles.map(_normalizeSongKey).where((k) => k.isNotEmpty).toList();
     return keys.isNotEmpty && keys.every(_downloadedSongs.contains);
   }
 
@@ -756,10 +798,8 @@ class DundaStateController extends ChangeNotifier {
   /// Downloads every song in [titles] for offline playback and adds them to Library.
   /// If all are already downloaded, clears them from offline downloads.
   void toggleDownloadAllSongs(Iterable<String> titles) {
-    final keys = titles
-        .map(_normalizeSongKey)
-        .where((k) => k.isNotEmpty)
-        .toList();
+    final keys =
+        titles.map(_normalizeSongKey).where((k) => k.isNotEmpty).toList();
     if (keys.isEmpty) return;
     if (keys.every(_downloadedSongs.contains)) {
       _downloadedSongs.removeAll(keys);
@@ -854,7 +894,8 @@ class DundaStateController extends ChangeNotifier {
       subtitle: initialTracks.isEmpty
           ? 'Created just now'
           : '${initialTracks.first.artist} • Personal Mix',
-      description: 'Custom personal playlist created in your Dunda offline library.',
+      description:
+          'Custom personal playlist created in your Dunda offline library.',
       creatorName: _userName,
       creatorHandle: _userHandle,
       imageUrl: (imageUrl != null && imageUrl.isNotEmpty)
@@ -862,7 +903,8 @@ class DundaStateController extends ChangeNotifier {
           : currentTrack.artworkUrl,
     );
     _customPlaylists.insert(0, entry);
-    _playlistTrackOverrides[id] = List<DundaPlaylistSongEntry>.from(initialTracks);
+    _playlistTrackOverrides[id] =
+        List<DundaPlaylistSongEntry>.from(initialTracks);
     _savedPlaylists.add(id);
     notifyListeners();
     return entry;
@@ -1033,7 +1075,8 @@ class DundaStateController extends ChangeNotifier {
   // ---------------------------------------------------------------------------
   bool _isLiteMode = true; // 'LITE' (true) vs 'HQ' (false) on Home
   String _playerQualityBadge = 'Best'; // 'Best' -> 'Normal' -> 'Lite'
-  String _cellularStreamingQuality = 'balanced'; // 'saver' | 'balanced' | 'studio'
+  String _cellularStreamingQuality =
+      'balanced'; // 'saver' | 'balanced' | 'studio'
 
   bool get isLiteMode => _isLiteMode;
   String get playerQualityBadge => _playerQualityBadge;
@@ -1154,8 +1197,16 @@ class DundaStateController extends ChangeNotifier {
   }
 
   void setThemeMode(ThemeMode mode) {
-    if (_themeMode == mode) return;
     _themeMode = mode;
+    if (mode == ThemeMode.light) {
+      DundaColors.isDark = false;
+    } else if (mode == ThemeMode.dark) {
+      DundaColors.isDark = true;
+    } else {
+      DundaColors.isDark =
+          WidgetsBinding.instance.platformDispatcher.platformBrightness ==
+              Brightness.dark;
+    }
     notifyListeners();
   }
 
@@ -1227,9 +1278,8 @@ class DundaStateController extends ChangeNotifier {
         !clean.startsWith('@') &&
         (authService != null || !isFlutterTestEnv)) {
       try {
-        final session =
-            await (authService ?? FirebaseAuthService.instance)
-                .signInWithEmailAndPassword(
+        final session = await (authService ?? FirebaseAuthService.instance)
+            .signInWithEmailAndPassword(
           email: clean,
           password: password,
         );
@@ -1364,6 +1414,8 @@ class DundaStateController extends ChangeNotifier {
     _hasLoadedSpotifyFeed = false;
     _sleepTimerLabel = 'Off';
     _themeMode = ThemeMode.dark;
+    DundaColors.isDark = true;
+    _resetCurrentStream30sTracker();
     notifyListeners();
   }
 }

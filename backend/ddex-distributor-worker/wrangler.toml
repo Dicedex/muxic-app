@@ -4,3 +4,12 @@ compatibility_date = "2025-01-01"
 
 [vars]
 DUNDA_R2_PUBLIC_URL = "https://media.dundamusic.app"
+
+[[r2_buckets]]
+binding = "DUNDA_MEDIA_BUCKET"
+bucket_name = "ddex-incoming"
+
+[[d1_databases]]
+binding = "DUNDA_DB"
+database_name = "dunda-catalog-db"
+database_id = "9fd881bf-7962-4a98-ab03-1801c8eae1d9"

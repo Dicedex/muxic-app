@@ -543,7 +543,7 @@ class _DundaRadioStationScreenState extends State<DundaRadioStationScreen>
           PressableScaleButton(
             pressedScale: 0.90,
             onTap: _dismiss,
-            child: const SizedBox(
+            child: SizedBox(
               width: 40,
               height: 40,
               child: Center(
@@ -679,7 +679,7 @@ class _DundaRadioStationScreenState extends State<DundaRadioStationScreen>
                                     errorWidget: Container(
                                       color: DundaColors.primaryContainer,
                                       alignment: Alignment.center,
-                                      child: const Icon(
+                                      child: Icon(
                                         Icons.radio_rounded,
                                         size: 80,
                                         color: DundaColors.secondary,
@@ -818,7 +818,7 @@ class _DundaRadioStationScreenState extends State<DundaRadioStationScreen>
           PressableScaleButton(
             pressedScale: 0.90,
             onTap: () => Navigator.of(context).pushReplacementNamed('/radio'),
-            child: const SizedBox(
+            child: SizedBox(
               width: 42,
               height: 42,
               child: Icon(
@@ -836,7 +836,7 @@ class _DundaRadioStationScreenState extends State<DundaRadioStationScreen>
                   stations.length;
               _selectStationAt(prev);
             },
-            child: const SizedBox(
+            child: SizedBox(
               width: 48,
               height: 48,
               child: Icon(
@@ -889,7 +889,7 @@ class _DundaRadioStationScreenState extends State<DundaRadioStationScreen>
               final next = (_activeStationIndex + 1) % stations.length;
               _selectStationAt(next);
             },
-            child: const SizedBox(
+            child: SizedBox(
               width: 48,
               height: 48,
               child: Icon(
@@ -1064,7 +1064,7 @@ class _DundaRadioStationScreenState extends State<DundaRadioStationScreen>
             ),
             child: Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.queue_rounded,
                   color: DundaColors.onSurfaceVariant,
                   size: 20,
@@ -1167,7 +1167,7 @@ class _DundaRadioStationScreenState extends State<DundaRadioStationScreen>
                               ),
                             )
                           else
-                            const Icon(
+                            Icon(
                               Icons.play_arrow_rounded,
                               color: DundaColors.onSurfaceVariant,
                               size: 20,
