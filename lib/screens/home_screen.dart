@@ -897,98 +897,125 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
   }
 
   void _openNotificationsSheet() {
-    showModalBottomSheet<void>(
+    showGeneralDialog<void>(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: DundaColors.surfaceContainer,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (sheetCtx) {
-        return SafeArea(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxHeight: MediaQuery.sizeOf(sheetCtx).height * 0.72,
+      barrierDismissible: true,
+      barrierLabel: 'Notifications',
+      barrierColor: Colors.black.withValues(alpha: 0.55),
+      transitionDuration: const Duration(milliseconds: 260),
+      pageBuilder: (sheetCtx, _, __) {
+        final screenWidth = MediaQuery.sizeOf(sheetCtx).width;
+        final panelWidth = screenWidth > 420 ? 360.0 : screenWidth * 0.86;
+        return Align(
+          alignment: Alignment.centerRight,
+          child: Material(
+            color: DundaColors.surfaceContainer,
+            elevation: 16,
+            borderRadius: const BorderRadius.horizontal(
+              left: Radius.circular(24),
             ),
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(20, 14, 20, 22),
-              child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: DundaColors.surfaceDim,
-                      borderRadius: BorderRadius.circular(9999),
-                    ),
+            clipBehavior: Clip.antiAlias,
+            child: SizedBox(
+              width: panelWidth,
+              height: double.infinity,
+              child: SafeArea(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            width: 4,
+                            height: 22,
+                            decoration: BoxDecoration(
+                              color: DundaColors.secondary,
+                              borderRadius: BorderRadius.circular(9999),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              'Notifications & Release Radar',
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: DundaTypography.headlineMd(
+                                color: DundaColors.onSurface,
+                              ).copyWith(fontWeight: FontWeight.w800),
+                            ),
+                          ),
+                          IconButton(
+                            onPressed: () => Navigator.of(sheetCtx).pop(),
+                            icon: Icon(
+                              Icons.close_rounded,
+                              color: DundaColors.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      _buildAlertRow(
+                        icon: Icons.album_rounded,
+                        badge: 'NEW DROP',
+                        title: 'Yo Maps — Komando (Deluxe Live Band)',
+                        subtitle:
+                            '5 tracks ready for offline download • 12m ago',
+                        onTap: () {
+                          Navigator.of(sheetCtx).pop();
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => DundaAlbumDetailScreen(
+                                album: DundaAlbumData.catalog.first,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                      const SizedBox(height: 10),
+                      _buildAlertRow(
+                        icon: Icons.radio_rounded,
+                        badge: 'LIVE ON AIR',
+                        title: '98.9 FM • Morning Drive Broadcast',
+                        subtitle:
+                            'Host spinning Zed Hip-Hop Exclusives right now',
+                        onTap: () {
+                          Navigator.of(sheetCtx).pop();
+                          Navigator.of(context).pushNamed('/radio-station');
+                        },
+                      ),
+                      const SizedBox(height: 10),
+                      _buildAlertRow(
+                        icon: Icons.verified_rounded,
+                        badge: 'CREATOR HUB',
+                        title: 'Chef 187 • Copperbelt Anthem Vault',
+                        subtitle:
+                            'Explore top charted tracks & concert updates',
+                        onTap: () {
+                          Navigator.of(sheetCtx).pop();
+                          Navigator.of(context).pushNamed('/artist');
+                        },
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 14),
-                Row(
-                  children: [
-                    Container(
-                      width: 4,
-                      height: 22,
-                      decoration: BoxDecoration(
-                        color: DundaColors.secondary,
-                        borderRadius: BorderRadius.circular(9999),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      'Notifications & Release Radar',
-                      style: DundaTypography.headlineMd(
-                        color: DundaColors.onSurface,
-                      ).copyWith(fontWeight: FontWeight.w800),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 14),
-                _buildAlertRow(
-                  icon: Icons.album_rounded,
-                  badge: 'NEW DROP',
-                  title: 'Yo Maps — Komando (Deluxe Live Band)',
-                  subtitle: '5 tracks ready for offline download • 12m ago',
-                  onTap: () {
-                    Navigator.of(sheetCtx).pop();
-                    Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => DundaAlbumDetailScreen(
-                          album: DundaAlbumData.catalog.first,
-                        ),
-                      ),
-                    );
-                  },
-                ),
-                const SizedBox(height: 10),
-                _buildAlertRow(
-                  icon: Icons.radio_rounded,
-                  badge: 'LIVE ON AIR',
-                  title: '98.9 FM • Morning Drive Broadcast',
-                  subtitle: 'Host spinning Zed Hip-Hop Exclusives right now',
-                  onTap: () {
-                    Navigator.of(sheetCtx).pop();
-                    Navigator.of(context).pushNamed('/radio-station');
-                  },
-                ),
-                const SizedBox(height: 10),
-                _buildAlertRow(
-                  icon: Icons.verified_rounded,
-                  badge: 'CREATOR HUB',
-                  title: 'Chef 187 • Copperbelt Anthem Vault',
-                  subtitle: 'Explore top charted tracks & concert updates',
-                  onTap: () {
-                    Navigator.of(sheetCtx).pop();
-                    Navigator.of(context).pushNamed('/artist');
-                  },
-                ),
-              ],
+              ),
             ),
           ),
-          ),
+        );
+      },
+      transitionBuilder: (_, animation, __, child) {
+        final curved = CurvedAnimation(
+          parent: animation,
+          curve: Curves.easeOutCubic,
+        );
+        return SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(1.0, 0.0),
+            end: Offset.zero,
+          ).animate(curved),
+          child: child,
         );
       },
     );
@@ -1444,7 +1471,7 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
                                         ),
                                       ),
                                       const SizedBox(width: 4), // gap-1
-                                      const Icon(
+                                      Icon(
                                         Icons.sensors_rounded,
                                         size: 16,
                                         color: DundaColors.onSecondary,

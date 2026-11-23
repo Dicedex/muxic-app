@@ -858,7 +858,8 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: DundaTypography.labelSm(
-                color: selected ? DundaColors.onPrimary : DundaColors.onSurface,
+                color:
+                    selected ? DundaColors.onSecondary : DundaColors.onSurface,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -869,7 +870,7 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
               overflow: TextOverflow.ellipsis,
               style: DundaTypography.labelSm(
                 color: selected
-                    ? DundaColors.onPrimary.withValues(alpha: 0.78)
+                    ? DundaColors.onSecondary.withValues(alpha: 0.80)
                     : DundaColors.onSurfaceVariant,
               ).copyWith(fontSize: 10),
             ),
@@ -1066,7 +1067,7 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
               icon,
               size: 18,
               color: isSelected
-                  ? DundaColors.onPrimary
+                  ? DundaColors.onSecondary
                   : DundaColors.onSurfaceVariant,
             ),
             const SizedBox(width: 8),
@@ -1080,7 +1081,7 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
                     overflow: TextOverflow.ellipsis,
                     style: DundaTypography.labelMd(
                       color: isSelected
-                          ? DundaColors.onPrimary
+                          ? DundaColors.onSecondary
                           : DundaColors.onSurface,
                       fontWeight: FontWeight.w700,
                     ),
@@ -1091,7 +1092,7 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
                     overflow: TextOverflow.ellipsis,
                     style: DundaTypography.labelSm(
                       color: isSelected
-                          ? DundaColors.onPrimary.withValues(alpha: 0.78)
+                          ? DundaColors.onSecondary.withValues(alpha: 0.80)
                           : DundaColors.onSurfaceVariant,
                     ).copyWith(fontSize: 10),
                   ),
@@ -1225,7 +1226,7 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
               icon,
               size: 15,
               color: selected
-                  ? DundaColors.onPrimary
+                  ? DundaColors.onSecondary
                   : DundaColors.onSurfaceVariant,
             ),
             const SizedBox(width: 5),
@@ -1235,7 +1236,9 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: DundaTypography.labelSm(
-                  color: selected ? DundaColors.onPrimary : DundaColors.onSurface,
+                  color: selected
+                      ? DundaColors.onSecondary
+                      : DundaColors.onSurface,
                   fontWeight: FontWeight.w700,
                 ),
               ),

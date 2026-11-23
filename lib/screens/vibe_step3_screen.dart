@@ -695,7 +695,7 @@ class _DundaVibeStep3ScreenState extends State<DundaVibeStep3Screen> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const PingDot(
+                  PingDot(
                     size: 8, // w-2 h-2
                     color: DundaColors.onSecondary,
                   ),

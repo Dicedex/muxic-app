@@ -289,8 +289,8 @@ class _DundaSubscriptionScreenState extends State<DundaSubscriptionScreen> {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Color(0xFF14532D),
-            Color(0xFF0A2E1A),
+            Color(0xFF3B28CC),
+            Color(0xFF251694),
           ],
         ),
         borderRadius: BorderRadius.circular(18),

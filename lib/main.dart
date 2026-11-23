@@ -55,99 +55,100 @@ void main() {
   runApp(const DundaApp());
 }
 
-/// Crisp High-Contrast Light Mode Tokens:
-/// Background #F4F5F7, Card/Surface #FFFFFF, Primary #1ED760, Secondary #169C46,
-/// Primary Text #121212, Secondary Text #57606A, Border #E1E4E8.
+/// Crisp High-Contrast Light Mode Tokens (Dunda Brand #E9E900 & #3B28CC):
+/// Background #F4F4F0, Card/Surface #FFFFFF, Primary #E9E900, Secondary #3B28CC,
+/// Primary Text #121212, Secondary Text #4A4A52, Border #E4E4DD.
 class DundaLightColors {
-  static const Color primary = Color(0xFF1ED760);
-  static const Color onPrimary = Color(0xFF000000);
-  static const Color secondary = Color(0xFF169C46);
-  static const Color onSecondary = Color(0xFF000000);
-  static const Color background = Color(0xFFF4F5F7);
-  static const Color surface = Color(0xFFF4F5F7);
+  static const Color primary = Color(0xFFE9E900);
+  static const Color onPrimary = Color(0xFF121212);
+  static const Color secondary = Color(0xFF3B28CC);
+  static const Color onSecondary = Color(0xFFFFFFFF);
+  static const Color background = Color(0xFFF4F4F0);
+  static const Color surface = Color(0xFFF4F4F0);
   static const Color onSurface = Color(0xFF121212);
-  static const Color onSurfaceVariant = Color(0xFF57606A);
+  static const Color onSurfaceVariant = Color(0xFF4A4A52);
   static const Color surfaceContainerLowest = Color(0xFFFFFFFF);
-  static const Color surfaceContainerLow = Color(0xFFF9FAFB);
+  static const Color surfaceContainerLow = Color(0xFFFAFAFA);
   static const Color surfaceContainer = Color(0xFFFFFFFF);
   static const Color surfaceContainerHigh = Color(0xFFFFFFFF);
-  static const Color surfaceContainerHighest = Color(0xFFEAECEF);
+  static const Color surfaceContainerHighest = Color(0xFFEAEAE4);
   static const Color surfaceBright = Color(0xFFFFFFFF);
-  static const Color surfaceDim = Color(0xFFE1E4E8);
-  static const Color surfaceVariant = Color(0xFFEAECEF);
-  static const Color primaryContainer = Color(0xFFDFF7E8);
-  static const Color secondaryContainer = Color(0xFF1ED760);
+  static const Color surfaceDim = Color(0xFFE4E4DD);
+  static const Color surfaceVariant = Color(0xFFEAEAE4);
+  static const Color primaryContainer = Color(0xFFEDEBFD);
+  static const Color secondaryContainer = Color(0xFF3B28CC);
   static const Color outline = Color(0xFF6E7781);
-  static const Color outlineVariant = Color(0xFFE1E4E8);
+  static const Color outlineVariant = Color(0xFFE4E4DD);
 }
 
-/// Spotify Dark Mode Tokens:
-/// Background #121212, Card/Surface #181818, Elevated #242424, Primary #1ED760,
-/// Primary Text #FFFFFF, Secondary Text #B3B3B3.
+/// Unified Dark Mode Tokens — exact dark counterpart of DundaLightColors:
+/// Same Royal Indigo (#5B48E8) secondary & Electric Yellow (#E9E900) primary,
+/// with balanced obsidian-slate surfaces (#121214 / #1B1B1F / #242429).
 class DundaDarkColors {
-  static const Color primary = Color(0xFF1ED760);
-  static const Color onPrimary = Color(0xFF000000);
-  static const Color secondary = Color(0xFF1ED760);
-  static const Color onSecondary = Color(0xFF000000);
-  static const Color background = Color(0xFF121212);
-  static const Color surface = Color(0xFF121212);
+  static const Color primary = Color(0xFFE9E900);
+  static const Color onPrimary = Color(0xFF121212);
+  static const Color secondary = Color(0xFF5B48E8);
+  static const Color onSecondary = Color(0xFFFFFFFF);
+  static const Color background = Color(0xFF121214);
+  static const Color surface = Color(0xFF121214);
   static const Color onSurface = Color(0xFFFFFFFF);
-  static const Color onSurfaceVariant = Color(0xFFB3B3B3);
-  static const Color surfaceContainerLowest = Color(0xFF0A0A0A);
-  static const Color surfaceContainerLow = Color(0xFF161616);
-  static const Color surfaceContainer = Color(0xFF181818);
-  static const Color surfaceContainerHigh = Color(0xFF242424);
-  static const Color surfaceContainerHighest = Color(0xFF2A2A2A);
-  static const Color surfaceBright = Color(0xFF333333);
-  static const Color surfaceDim = Color(0xFF282828);
-  static const Color surfaceVariant = Color(0xFF242424);
-  static const Color primaryContainer = Color(0xFF162B1E);
-  static const Color secondaryContainer = Color(0xFF1DB954);
-  static const Color outline = Color(0xFF535353);
-  static const Color outlineVariant = Color(0xFF282828);
+  static const Color onSurfaceVariant = Color(0xFFB3B3BE);
+  static const Color surfaceContainerLowest = Color(0xFF0C0C0E);
+  static const Color surfaceContainerLow = Color(0xFF17171A);
+  static const Color surfaceContainer = Color(0xFF1B1B1F);
+  static const Color surfaceContainerHigh = Color(0xFF242429);
+  static const Color surfaceContainerHighest = Color(0xFF2D2D34);
+  static const Color surfaceBright = Color(0xFF35353D);
+  static const Color surfaceDim = Color(0xFF28282F);
+  static const Color surfaceVariant = Color(0xFF242429);
+  static const Color primaryContainer = Color(0xFF241F48);
+  static const Color secondaryContainer = Color(0xFF3B28CC);
+  static const Color outline = Color(0xFF5E5E6B);
+  static const Color outlineVariant = Color(0xFF2C2C34);
 }
 
-/// Reactive theme token resolver that adapts between Spotify Dark Mode
-/// and Crisp Light Mode whenever App Appearance (`System`, `Light`, `Dark`) changes.
+/// Reactive theme token resolver that adapts between Spotify Obsidian Dark Mode
+/// and Crisp Light Mode while preserving Dunda's #E9E900 & #3B28CC brand palette.
 class DundaColors {
   static bool isDark = true;
 
-  static const Color onSecondary = Color(0xFF000000);
-  static const Color tertiaryFixed = Color(0xFF1ED760);
-  static const Color surfaceTint = Color(0xFF1ED760);
+  static Color get onSecondary =>
+      isDark ? DundaDarkColors.onSecondary : DundaLightColors.onSecondary;
+  static const Color tertiaryFixed = Color(0xFFE9E900);
+  static const Color surfaceTint = Color(0xFFE9E900);
   static Color get background =>
       isDark ? DundaDarkColors.background : DundaLightColors.background;
   static Color get inverseOnSurface =>
       isDark ? const Color(0xFF121212) : const Color(0xFFFFFFFF);
-  static const Color primary = Color(0xFF1ED760);
+  static const Color primary = Color(0xFFE9E900);
   static Color get onSurfaceVariant => isDark
       ? DundaDarkColors.onSurfaceVariant
       : DundaLightColors.onSurfaceVariant;
-  static const Color secondaryFixedDim = Color(0xFF1DB954);
-  static const Color primaryFixed = Color(0xFF1ED760);
+  static const Color secondaryFixedDim = Color(0xFF2D1FA3);
+  static const Color primaryFixed = Color(0xFFE9E900);
   static Color get surfaceContainer => isDark
       ? DundaDarkColors.surfaceContainer
       : DundaLightColors.surfaceContainer;
-  static const Color onSecondaryFixed = Color(0xFF000000);
-  static const Color onError = Color(0xFF000000);
+  static const Color onSecondaryFixed = Color(0xFFFFFFFF);
+  static const Color onError = Color(0xFFFFFFFF);
   static Color get secondary =>
       isDark ? DundaDarkColors.secondary : DundaLightColors.secondary;
   static Color get onBackground =>
       isDark ? DundaDarkColors.onSurface : DundaLightColors.onSurface;
   static Color get outlineVariant =>
       isDark ? DundaDarkColors.outlineVariant : DundaLightColors.outlineVariant;
-  static const Color onTertiary = Color(0xFF000000);
+  static const Color onTertiary = Color(0xFF121212);
   static Color get surfaceContainerHigh => isDark
       ? DundaDarkColors.surfaceContainerHigh
       : DundaLightColors.surfaceContainerHigh;
-  static const Color primaryFixedDim = Color(0xFF1DB954);
+  static const Color primaryFixedDim = Color(0xFFCFCF00);
   static Color get onSecondaryFixedVariant =>
-      isDark ? const Color(0xFF162B1E) : const Color(0xFFDFF7E8);
+      isDark ? const Color(0xFF262245) : const Color(0xFFEDEBFD);
   static Color get inverseSurface =>
       isDark ? const Color(0xFFFFFFFF) : const Color(0xFF121212);
   static Color get surfaceDim =>
       isDark ? DundaDarkColors.surfaceDim : DundaLightColors.surfaceDim;
-  static const Color onSecondaryContainer = Color(0xFF000000);
+  static const Color onSecondaryContainer = Color(0xFFFFFFFF);
   static Color get surfaceContainerLow => isDark
       ? DundaDarkColors.surfaceContainerLow
       : DundaLightColors.surfaceContainerLow;
@@ -157,26 +158,26 @@ class DundaColors {
   static Color get surfaceVariant =>
       isDark ? DundaDarkColors.surfaceVariant : DundaLightColors.surfaceVariant;
   static const Color error = Color(0xFFF15E6C);
-  static const Color inversePrimary = Color(0xFF169C46);
+  static const Color inversePrimary = Color(0xFF6B6B00);
   static Color get surfaceBright =>
       isDark ? DundaDarkColors.surfaceBright : DundaLightColors.surfaceBright;
   static Color get tertiary =>
       isDark ? const Color(0xFFFFFFFF) : const Color(0xFF121212);
-  static const Color onTertiaryFixed = Color(0xFF000000);
-  static const Color onTertiaryContainer = Color(0xFF1ED760);
-  static const Color onPrimary = Color(0xFF000000);
+  static const Color onTertiaryFixed = Color(0xFF121212);
+  static const Color onTertiaryContainer = Color(0xFFE9E900);
+  static const Color onPrimary = Color(0xFF121212);
   static const Color onTertiaryFixedVariant = Color(0xFF121212);
   static Color get surfaceContainerLowest => isDark
       ? DundaDarkColors.surfaceContainerLowest
       : DundaLightColors.surfaceContainerLowest;
   static Color get tertiaryContainer =>
-      isDark ? const Color(0xFF162B1E) : const Color(0xFFDFF7E8);
+      isDark ? const Color(0xFF262245) : const Color(0xFFEDEBFD);
   static Color get onSurface =>
       isDark ? DundaDarkColors.onSurface : DundaLightColors.onSurface;
-  static const Color onPrimaryFixed = Color(0xFF000000);
+  static const Color onPrimaryFixed = Color(0xFF121212);
   static Color get errorContainer =>
       isDark ? const Color(0xFF3B1419) : const Color(0xFFFDECEC);
-  static const Color secondaryFixed = Color(0xFF1ED760);
+  static const Color secondaryFixed = Color(0xFF3B28CC);
   static Color get primaryContainer => isDark
       ? DundaDarkColors.primaryContainer
       : DundaLightColors.primaryContainer;
@@ -184,9 +185,9 @@ class DundaColors {
       isDark ? DundaDarkColors.surface : DundaLightColors.surface;
   static Color get onErrorContainer =>
       isDark ? const Color(0xFFFFB4AB) : const Color(0xFF690005);
-  static const Color onPrimaryFixedVariant = Color(0xFF000000);
-  static const Color onPrimaryContainer = Color(0xFF1ED760);
-  static const Color tertiaryFixedDim = Color(0xFF1DB954);
+  static const Color onPrimaryFixedVariant = Color(0xFF121212);
+  static const Color onPrimaryContainer = Color(0xFFE9E900);
+  static const Color tertiaryFixedDim = Color(0xFFCFCF00);
   static Color get outline =>
       isDark ? DundaDarkColors.outline : DundaLightColors.outline;
   static Color get surfaceContainerHighest => isDark
@@ -251,12 +252,12 @@ class DundaPalette {
     cardSubtle: DundaDarkColors.surfaceContainerHighest,
     onSurface: DundaDarkColors.onSurface,
     onSurfaceVariant: DundaDarkColors.onSurfaceVariant,
-    accent: Color(0xFF1ED760),
-    accentSoft: Color(0xFF162B1E),
+    accent: DundaDarkColors.secondary,
+    accentSoft: DundaDarkColors.primaryContainer,
     primary: DundaDarkColors.primary,
     onPrimary: DundaDarkColors.onPrimary,
     border: DundaDarkColors.outlineVariant,
-    glassSurface: Color(0xEB121212),
+    glassSurface: Color(0xEB121214),
   );
 
   static DundaPalette of(BuildContext context) {
@@ -407,15 +408,20 @@ class DundaApp extends StatelessWidget {
             systemNavigationBarIconBrightness:
                 isDark ? Brightness.light : Brightness.dark,
           ),
-          child: KeyedSubtree(
-            key: ValueKey<bool>(isDark),
-            child: MaterialApp(
-              title: 'Dunda',
-              debugShowCheckedModeBanner: false,
-              theme: buildDundaTheme(),
-              darkTheme: buildDundaDarkTheme(),
-              themeMode: mode,
-              home: const DundaHomeScreen(),
+          child: MaterialApp(
+            title: 'Dunda',
+            debugShowCheckedModeBanner: false,
+            theme: buildDundaTheme(),
+            darkTheme: buildDundaDarkTheme(),
+            themeMode: mode,
+            builder: (context, child) {
+              if (child == null) return const SizedBox.shrink();
+              return _ThemeRefreshBoundary(
+                isDark: isDark,
+                child: child,
+              );
+            },
+            home: const DundaHomeScreen(),
       routes: {
         '/home': (context) => const DundaHomeScreen(),
         '/explore': (context) => const DundaExploreScreen(),
@@ -475,12 +481,45 @@ class DundaApp extends StatelessWidget {
             return null;
         }
       },
-            ),
           ),
         );
       },
     );
   }
+}
+
+/// Rebuilds mounted descendant elements in-place when [isDark] toggles so
+/// widgets reading [DundaColors] refresh immediately without recreating the
+/// [Navigator] or resetting the user back to the home screen.
+class _ThemeRefreshBoundary extends StatefulWidget {
+  final bool isDark;
+  final Widget child;
+
+  const _ThemeRefreshBoundary({
+    required this.isDark,
+    required this.child,
+  });
+
+  @override
+  State<_ThemeRefreshBoundary> createState() => _ThemeRefreshBoundaryState();
+}
+
+class _ThemeRefreshBoundaryState extends State<_ThemeRefreshBoundary> {
+  @override
+  void didUpdateWidget(covariant _ThemeRefreshBoundary oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.isDark != widget.isDark) {
+      void rebuildSubtree(Element element) {
+        element.markNeedsBuild();
+        element.visitChildren(rebuildSubtree);
+      }
+
+      (context as Element).visitChildren(rebuildSubtree);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 /// Reusable button wrapper that scales on press (e.g. active:scale-[0.98]).

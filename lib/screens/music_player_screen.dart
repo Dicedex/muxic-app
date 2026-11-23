@@ -1063,8 +1063,8 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen>
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              Color(0xFF14532D),
-              Color(0xFF0A2E1A),
+              Color(0xFF3B28CC),
+              Color(0xFF251694),
             ],
           ),
           borderRadius: BorderRadius.circular(20),
@@ -1460,16 +1460,16 @@ class _FullScreenLyricsView extends StatelessWidget {
             .clamp(0, lines.length - 1);
 
         return Scaffold(
-          backgroundColor: const Color(0xFF0A2E1A),
+          backgroundColor: const Color(0xFF23158D),
           body: Container(
             decoration: const BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  Color(0xFF14532D),
-                  Color(0xFF0D3820),
-                  Color(0xFF071F12),
+                  Color(0xFF3B28CC),
+                  Color(0xFF23158D),
+                  Color(0xFF140B57),
                 ],
               ),
             ),
