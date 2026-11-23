@@ -287,7 +287,7 @@ class _AddToPlaylistSheetBodyState extends State<_AddToPlaylistSheetBody> {
                               child: Text(
                                 'Create & Add',
                                 style: DundaTypography.labelMd(
-                                  color: DundaColors.primary,
+                                  color: DundaColors.onPrimary,
                                   fontWeight: FontWeight.w800,
                                 ),
                               ),

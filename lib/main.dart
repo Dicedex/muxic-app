@@ -3,6 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'screens/album_detail_screen.dart';
+import 'screens/artist_portal/artist_portal_events_screen.dart';
+import 'screens/artist_portal/artist_portal_fans_screen.dart';
+import 'screens/artist_portal/artist_portal_hub_screen.dart';
+import 'screens/artist_portal/artist_portal_payout_screen.dart';
+import 'screens/artist_portal/artist_portal_settings_team_screen.dart';
+import 'screens/artist_portal/artist_portal_upload_screen.dart';
 import 'screens/artist_profile_screen.dart';
 import 'screens/commute_step2_screen.dart';
 import 'screens/creator_catalog_screen.dart';
@@ -13,6 +19,8 @@ import 'screens/legal_screens.dart';
 import 'screens/library_albums_screen.dart';
 import 'screens/library_artists_screen.dart';
 import 'screens/library_playlists_screen.dart';
+import 'screens/library_podcasts_screen.dart';
+import 'screens/library_radio_screen.dart';
 import 'screens/library_screen.dart';
 import 'screens/library_songs_screen.dart';
 import 'screens/login_screen.dart';
@@ -39,90 +47,90 @@ void main() {
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.dark,
+      statusBarIconBrightness: Brightness.light,
       systemNavigationBarColor: DundaColors.surface,
-      systemNavigationBarIconBrightness: Brightness.dark,
+      systemNavigationBarIconBrightness: Brightness.light,
     ),
   );
   runApp(const DundaApp());
 }
 
-/// Light Mode (High-Contrast Neo-Brutalist):
-/// Background #F4F4F0, Surface #FFFFFF with #121212 borders,
-/// Primary #E9E900 (onPrimary #121212), Secondary #3B28CC.
+/// Spotify-Inspired Obsidian Dark Theme Palette:
+/// Background #121212, Card/Surface #181818, Elevated #242424, Subtle #2A2A2A,
+/// Spotify Green Primary/Accent #1ED760 (onPrimary #000000),
+/// Primary Text #FFFFFF, Secondary Text #B3B3B3, Border #282828.
 class DundaColors {
-  static const Color onSecondary = Color(0xFFFFFFFF);
-  static const Color tertiaryFixed = Color(0xFFE9E900);
-  static const Color surfaceTint = Color(0xFFE9E900);
-  static const Color background = Color(0xFFF4F4F0);
-  static const Color inverseOnSurface = Color(0xFFF8F8FA);
-  static const Color primary = Color(0xFFE9E900);
-  static const Color onSurfaceVariant = Color(0xFF4A4A52);
-  static const Color secondaryFixedDim = Color(0xFF2D1FA3);
-  static const Color primaryFixed = Color(0xFFE9E900);
-  static const Color surfaceContainer = Color(0xFFFFFFFF);
-  static const Color onSecondaryFixed = Color(0xFFFFFFFF);
-  static const Color onError = Color(0xFFFFFFFF);
-  static const Color secondary = Color(0xFF3B28CC);
-  static const Color onBackground = Color(0xFF121212);
-  static const Color outlineVariant = Color(0xFF121212);
-  static const Color onTertiary = Color(0xFFFFFFFF);
-  static const Color surfaceContainerHigh = Color(0xFFFFFFFF);
-  static const Color primaryFixedDim = Color(0xFFCFCF00);
-  static const Color onSecondaryFixedVariant = Color(0xFFEDEBFD);
-  static const Color inverseSurface = Color(0xFF121212);
-  static const Color surfaceDim = Color(0xFFEAEAE4);
-  static const Color onSecondaryContainer = Color(0xFFFFFFFF);
-  static const Color surfaceContainerLow = Color(0xFFFFFFFF);
-  static const Color secondaryContainer = Color(0xFF3B28CC);
-  static const Color surfaceVariant = Color(0xFFEAEAE4);
-  static const Color error = Color(0xFFB3261E);
-  static const Color inversePrimary = Color(0xFF6B6B00);
-  static const Color surfaceBright = Color(0xFFFFFFFF);
-  static const Color tertiary = Color(0xFF121212);
-  static const Color onTertiaryFixed = Color(0xFFFFFFFF);
-  static const Color onTertiaryContainer = Color(0xFF121212);
-  static const Color onPrimary = Color(0xFF121212);
-  static const Color onTertiaryFixedVariant = Color(0xFFF4F4F0);
-  static const Color surfaceContainerLowest = Color(0xFFFFFFFF);
-  static const Color tertiaryContainer = Color(0xFFE9E900);
-  static const Color onSurface = Color(0xFF121212);
-  static const Color onPrimaryFixed = Color(0xFF121212);
-  static const Color errorContainer = Color(0xFFFDECEC);
-  static const Color secondaryFixed = Color(0xFF3B28CC);
-  static const Color primaryContainer = Color(0xFFE9E900);
-  static const Color surface = Color(0xFFF4F4F0);
-  static const Color onErrorContainer = Color(0xFF690005);
-  static const Color onPrimaryFixedVariant = Color(0xFF121212);
-  static const Color onPrimaryContainer = Color(0xFF121212);
-  static const Color tertiaryFixedDim = Color(0xFFCFCF00);
-  static const Color outline = Color(0xFF121212);
-  static const Color surfaceContainerHighest = Color(0xFFFFFFFF);
+  static const Color onSecondary = Color(0xFF000000);
+  static const Color tertiaryFixed = Color(0xFF1ED760);
+  static const Color surfaceTint = Color(0xFF1ED760);
+  static const Color background = Color(0xFF121212);
+  static const Color inverseOnSurface = Color(0xFF121212);
+  static const Color primary = Color(0xFF1ED760);
+  static const Color onSurfaceVariant = Color(0xFFB3B3B3);
+  static const Color secondaryFixedDim = Color(0xFF1DB954);
+  static const Color primaryFixed = Color(0xFF1ED760);
+  static const Color surfaceContainer = Color(0xFF181818);
+  static const Color onSecondaryFixed = Color(0xFF000000);
+  static const Color onError = Color(0xFF000000);
+  static const Color secondary = Color(0xFF1ED760);
+  static const Color onBackground = Color(0xFFFFFFFF);
+  static const Color outlineVariant = Color(0xFF282828);
+  static const Color onTertiary = Color(0xFF000000);
+  static const Color surfaceContainerHigh = Color(0xFF242424);
+  static const Color primaryFixedDim = Color(0xFF1DB954);
+  static const Color onSecondaryFixedVariant = Color(0xFF162B1E);
+  static const Color inverseSurface = Color(0xFFFFFFFF);
+  static const Color surfaceDim = Color(0xFF282828);
+  static const Color onSecondaryContainer = Color(0xFF000000);
+  static const Color surfaceContainerLow = Color(0xFF161616);
+  static const Color secondaryContainer = Color(0xFF1DB954);
+  static const Color surfaceVariant = Color(0xFF242424);
+  static const Color error = Color(0xFFF15E6C);
+  static const Color inversePrimary = Color(0xFF169C46);
+  static const Color surfaceBright = Color(0xFF333333);
+  static const Color tertiary = Color(0xFFFFFFFF);
+  static const Color onTertiaryFixed = Color(0xFF000000);
+  static const Color onTertiaryContainer = Color(0xFF1ED760);
+  static const Color onPrimary = Color(0xFF000000);
+  static const Color onTertiaryFixedVariant = Color(0xFF121212);
+  static const Color surfaceContainerLowest = Color(0xFF0A0A0A);
+  static const Color tertiaryContainer = Color(0xFF162B1E);
+  static const Color onSurface = Color(0xFFFFFFFF);
+  static const Color onPrimaryFixed = Color(0xFF000000);
+  static const Color errorContainer = Color(0xFF3B1419);
+  static const Color secondaryFixed = Color(0xFF1ED760);
+  static const Color primaryContainer = Color(0xFF162B1E);
+  static const Color surface = Color(0xFF121212);
+  static const Color onErrorContainer = Color(0xFFFFB4AB);
+  static const Color onPrimaryFixedVariant = Color(0xFF000000);
+  static const Color onPrimaryContainer = Color(0xFF1ED760);
+  static const Color tertiaryFixedDim = Color(0xFF1DB954);
+  static const Color outline = Color(0xFF535353);
+  static const Color surfaceContainerHighest = Color(0xFF2A2A2A);
 }
 
-/// Dark Mode (Club / Energetic):
-/// Background #0E0E11, Card/Surface #1A1A20, Primary #E9E900,
-/// Primary Text #F8F8FA, Secondary Text #9A9AA6.
+/// Spotify Dark Mode Tokens:
+/// Background #121212, Card/Surface #181818, Elevated #242424, Primary #1ED760,
+/// Primary Text #FFFFFF, Secondary Text #B3B3B3.
 class DundaDarkColors {
-  static const Color primary = Color(0xFFE9E900);
-  static const Color onPrimary = Color(0xFF0E0E11);
-  static const Color secondary = Color(0xFFF8F8FA);
-  static const Color onSecondary = Color(0xFF0E0E11);
-  static const Color background = Color(0xFF0E0E11);
-  static const Color surface = Color(0xFF0E0E11);
-  static const Color onSurface = Color(0xFFF8F8FA);
-  static const Color onSurfaceVariant = Color(0xFF9A9AA6);
-  static const Color surfaceContainerLowest = Color(0xFF08080A);
-  static const Color surfaceContainerLow = Color(0xFF141418);
-  static const Color surfaceContainer = Color(0xFF1A1A20);
-  static const Color surfaceContainerHigh = Color(0xFF22222A);
-  static const Color surfaceContainerHighest = Color(0xFF2A2A34);
-  static const Color outline = Color(0xFF9A9AA6);
-  static const Color outlineVariant = Color(0xFF2E2E38);
+  static const Color primary = Color(0xFF1ED760);
+  static const Color onPrimary = Color(0xFF000000);
+  static const Color secondary = Color(0xFF1ED760);
+  static const Color onSecondary = Color(0xFF000000);
+  static const Color background = Color(0xFF121212);
+  static const Color surface = Color(0xFF121212);
+  static const Color onSurface = Color(0xFFFFFFFF);
+  static const Color onSurfaceVariant = Color(0xFFB3B3B3);
+  static const Color surfaceContainerLowest = Color(0xFF0A0A0A);
+  static const Color surfaceContainerLow = Color(0xFF161616);
+  static const Color surfaceContainer = Color(0xFF181818);
+  static const Color surfaceContainerHigh = Color(0xFF242424);
+  static const Color surfaceContainerHighest = Color(0xFF2A2A2A);
+  static const Color outline = Color(0xFF535353);
+  static const Color outlineVariant = Color(0xFF282828);
 }
 
-/// Adaptive theme palette helper resolving Light or Obsidian Dark tokens
-/// dynamically from the active [BuildContext] brightness.
+/// Adaptive theme palette helper resolving Spotify Dark tokens across the app.
 class DundaPalette {
   final bool isDark;
   final Color surface;
@@ -163,11 +171,11 @@ class DundaPalette {
     onSurface: DundaColors.onSurface,
     onSurfaceVariant: DundaColors.onSurfaceVariant,
     accent: DundaColors.secondary,
-    accentSoft: Color(0xFFEDEBFD),
+    accentSoft: Color(0xFF162B1E),
     primary: DundaColors.primary,
     onPrimary: DundaColors.onPrimary,
-    border: Color(0xFFE4E4DD),
-    glassSurface: Color(0xEEFFFFFF),
+    border: Color(0xFF282828),
+    glassSurface: Color(0xEB121212),
   );
 
   static const DundaPalette dark = DundaPalette._(
@@ -178,12 +186,12 @@ class DundaPalette {
     cardSubtle: DundaDarkColors.surfaceContainerHighest,
     onSurface: DundaDarkColors.onSurface,
     onSurfaceVariant: DundaDarkColors.onSurfaceVariant,
-    accent: Color(0xFF9183FF),
-    accentSoft: Color(0xFF262245),
+    accent: Color(0xFF1ED760),
+    accentSoft: Color(0xFF162B1E),
     primary: DundaDarkColors.primary,
     onPrimary: DundaDarkColors.onPrimary,
     border: DundaDarkColors.outlineVariant,
-    glassSurface: Color(0xEB14141A),
+    glassSurface: Color(0xEB121212),
   );
 
   static DundaPalette of(BuildContext context) {
@@ -350,6 +358,8 @@ class DundaApp extends StatelessWidget {
             DundaAlbumDetailScreen(album: DundaAlbumData.catalog.first),
         '/library-artists': (context) => const DundaLibraryArtistsScreen(),
         '/library-playlists': (context) => const DundaLibraryPlaylistsScreen(),
+        '/library-podcasts': (context) => const DundaLibraryPodcastsScreen(),
+        '/library-radio': (context) => const DundaLibraryRadioScreen(),
         '/playlist': (context) =>
             DundaPlaylistDetailScreen(playlist: DundaPlaylistData.catalog.first),
         '/profile': (context) => const DundaProfileScreen(),
@@ -358,6 +368,18 @@ class DundaApp extends StatelessWidget {
         '/creator-catalog': (context) =>
             const DundaCreatorCatalogScreen(title: 'Creator Catalog'),
         '/artist': (context) => const DundaArtistProfileScreen(),
+        '/artist-portal': (context) => const DundaArtistPortalScreen(),
+        '/artist-portal/upload': (context) =>
+            const DundaArtistUploadReleaseScreen(),
+        '/artist-portal/payout': (context) =>
+            const DundaArtistPayoutScreen(),
+        '/artist-portal/events': (context) =>
+            const DundaArtistEventsScreen(),
+        '/artist-portal/fans': (context) =>
+            const DundaArtistFanInboxScreen(),
+        '/artist-portal/settings': (context) =>
+            const DundaArtistPortalSettingsScreen(),
+        '/artist-portal/team': (context) => const DundaArtistTeamScreen(),
         '/settings': (context) => const DundaSettingsScreen(),
         '/privacy-policy': (context) => const DundaPrivacyPolicyScreen(),
         '/terms-of-service': (context) => const DundaTermsOfServiceScreen(),

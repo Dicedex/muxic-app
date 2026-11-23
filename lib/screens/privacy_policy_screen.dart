@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../main.dart';
+import '../state/dunda_state_controller.dart';
 import '../widgets/dunda_motion.dart';
 import '../widgets/legal_document_widgets.dart';
 
@@ -142,7 +143,8 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
                             'Dunda follows international data protection laws, including ',
                       ),
                       TextSpan(
-                        text: 'applicable Data Protection & Privacy Regulations',
+                        text:
+                            'applicable Data Protection & Privacy Regulations',
                         style: DundaTypography.bodyMd(
                           color: DundaColors.onSurface,
                         ).copyWith(
@@ -421,8 +423,7 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
                   onTap: () => showLegalInfoDialog(
                     context,
                     title: 'Download Your Info',
-                    message:
-                        'Getting a copy of your personal info ready...',
+                    message: 'Getting a copy of your personal info ready...',
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -565,13 +566,17 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
                         color: DundaColors.onSurface,
                       ),
                       const SizedBox(width: 6),
-                      Text(
-                        'dpo@dunda.co.zm',
-                        style: DundaTypography.bodyMd(
-                          color: DundaColors.onSurface,
-                        ).copyWith(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
+                      Flexible(
+                        child: Text(
+                          DundaStateController.supportEmail,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: DundaTypography.bodyMd(
+                            color: DundaColors.onSurface,
+                          ).copyWith(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                     ],
@@ -611,7 +616,7 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
                 context,
                 title: 'WhatsApp DPO Desk',
                 message:
-                    'Connecting to Dunda DPO Privacy Desk on WhatsApp (+260 96 000 DUNDA)...',
+                    'Connecting to Dunda DPO Privacy Desk on WhatsApp or ${DundaStateController.supportEmail}...',
               ),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 150),
@@ -639,7 +644,7 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
                     const SizedBox(width: 6),
                     Flexible(
                       child: Text(
-                        'WhatsApp Help Desk (+260 96 000 DUNDA)',
+                        'WhatsApp Help Desk',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: DundaTypography.labelMd(
@@ -656,8 +661,7 @@ class _DundaPrivacyPolicyScreenState extends State<DundaPrivacyPolicyScreen> {
             GestureDetector(
               onTapDown: (_) => setState(() => _isDownloadCertPressed = true),
               onTapUp: (_) => setState(() => _isDownloadCertPressed = false),
-              onTapCancel: () =>
-                  setState(() => _isDownloadCertPressed = false),
+              onTapCancel: () => setState(() => _isDownloadCertPressed = false),
               onTap: () => showLegalInfoDialog(
                 context,
                 title: 'ODPC Certificate (PDF)',

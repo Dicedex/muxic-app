@@ -1,6 +1,7 @@
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import '../main.dart';
+import '../state/dunda_state_controller.dart';
 import '../widgets/dunda_motion.dart';
 import 'podcast_player_screen.dart';
 import 'podcast_show_screen.dart';
@@ -673,7 +674,7 @@ class _DundaPodcastScreenState extends State<DundaPodcastScreen> {
                     child: const Padding(
                       padding: EdgeInsets.all(8),
                       child: Icon(
-                        Icons.bookmark_outline_rounded,
+                        Icons.add_rounded,
                         color: DundaColors.onSurface,
                         size: 22,
                       ),
@@ -1719,13 +1720,23 @@ class _DundaPodcastScreenState extends State<DundaPodcastScreen> {
                               _savedEpisodeIds.add(ep.id);
                             }
                           });
+                          DundaStateController.instance.toggleSavePodcast(
+                            ep.id,
+                            customItem: DundaLibraryPodcastItem(
+                              id: ep.id,
+                              title: ep.title,
+                              hostOrShow: ep.showName,
+                              category: ep.category,
+                              durationLabel: ep.duration,
+                              imageUrl: ep.imageUrl,
+                              isEpisode: true,
+                            ),
+                          );
                         },
                         child: Padding(
                           padding: const EdgeInsets.all(6),
                           child: Icon(
-                            isSaved
-                                ? Icons.check_circle_rounded
-                                : Icons.add_circle_outline_rounded,
+                            isSaved ? Icons.check_rounded : Icons.add_rounded,
                             color: isSaved
                                 ? DundaColors.secondary
                                 : DundaColors.onSurface,

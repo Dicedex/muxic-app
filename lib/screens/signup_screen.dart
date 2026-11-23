@@ -3,6 +3,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../main.dart';
+import '../state/dunda_state_controller.dart';
 
 class _DetectedCarrierInfo {
   final String name;
@@ -47,6 +48,7 @@ class _DundaSignupScreenState extends State<DundaSignupScreen> {
   bool _isCreateBtnHovered = false;
   bool _isCreateBtnPressed = false;
   bool _isSignInHovered = false;
+  String? _errorMessage;
 
   late final TapGestureRecognizer _termsRecognizer;
   late final TapGestureRecognizer _privacyRecognizer;
@@ -145,7 +147,44 @@ class _DundaSignupScreenState extends State<DundaSignupScreen> {
     }
   }
 
-  void _handleCreateAccount() {
+  Future<void> _handleCreateAccount() async {
+    final fullName = _fullNameController.text.trim();
+    final mobile = _mobileController.text.trim();
+    if (fullName.isEmpty) {
+      setState(() => _errorMessage = 'Please enter your full name');
+      _fullNameFocusNode.requestFocus();
+      return;
+    }
+    if (mobile.length < 7) {
+      setState(() => _errorMessage = 'Enter a valid mobile number');
+      _mobileFocusNode.requestFocus();
+      return;
+    }
+    if (!_isPasswordValidLength) {
+      setState(
+        () => _errorMessage = 'Password must be at least 8 characters long',
+      );
+      _passwordFocusNode.requestFocus();
+      return;
+    }
+    if (!_termsAccepted) {
+      setState(
+        () => _errorMessage =
+            'Please accept Terms of Service & Privacy Policy to continue',
+      );
+      return;
+    }
+    setState(() => _errorMessage = null);
+    final regError = await DundaStateController.instance.registerWithFirebase(
+      fullName: fullName,
+      mobileOrEmail: mobile,
+      password: _passwordController.text,
+    );
+    if (!mounted) return;
+    if (regError != null) {
+      setState(() => _errorMessage = regError);
+      return;
+    }
     Navigator.of(context).pushNamed('/verify-otp');
   }
 
@@ -156,7 +195,7 @@ class _DundaSignupScreenState extends State<DundaSignupScreen> {
     final bottomPadding = mediaQuery.padding.bottom;
 
     return Scaffold(
-      backgroundColor: DundaColors.surface,
+      backgroundColor: DundaPalette.of(context).surface,
       body: Stack(
         children: [
           // Main Scrollable Form Content (`flex flex-col relative w-full flex-grow bg-surface px-margin pt-16 pb-safe`)
@@ -777,7 +816,22 @@ class _DundaSignupScreenState extends State<DundaSignupScreen> {
             ],
           ),
         ),
-        const SizedBox(height: 32), // gap-5 + pt-3
+        if (_errorMessage != null) ...[
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(
+              color: DundaColors.error.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Text(
+              _errorMessage!,
+              style: DundaTypography.bodySm(color: DundaColors.error),
+            ),
+          ),
+          const SizedBox(height: 16),
+        ] else
+          const SizedBox(height: 32), // gap-5 + pt-3
 
         // Primary Action Button (`Create Free Account`)
         MouseRegion(

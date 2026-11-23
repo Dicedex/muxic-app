@@ -184,7 +184,7 @@ class _DundaLibraryPlaylistsScreenState
                   child: Text(
                     'Create Playlist',
                     style: DundaTypography.titleSm(
-                      color: DundaColors.primary,
+                      color: DundaColors.onPrimary,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -204,7 +204,7 @@ class _DundaLibraryPlaylistsScreenState
     final playlists = _filteredPlaylists;
 
     return Scaffold(
-      backgroundColor: DundaColors.surface,
+      backgroundColor: DundaPalette.of(context).surface,
       body: Stack(
         children: [
           Positioned.fill(

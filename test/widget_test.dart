@@ -1,6 +1,9 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:muxic_app/main.dart';
+import 'package:muxic_app/services/ddex_distributor_service.dart';
+import 'package:muxic_app/services/firebase_auth_service.dart';
 import 'package:muxic_app/screens/album_detail_screen.dart';
 import 'package:muxic_app/screens/artist_profile_screen.dart';
 import 'package:muxic_app/screens/commute_step2_screen.dart';
@@ -12,6 +15,8 @@ import 'package:muxic_app/screens/legal_screens.dart';
 import 'package:muxic_app/screens/library_albums_screen.dart';
 import 'package:muxic_app/screens/library_artists_screen.dart';
 import 'package:muxic_app/screens/library_playlists_screen.dart';
+import 'package:muxic_app/screens/library_podcasts_screen.dart';
+import 'package:muxic_app/screens/library_radio_screen.dart';
 import 'package:muxic_app/screens/library_screen.dart';
 import 'package:muxic_app/screens/library_songs_screen.dart';
 import 'package:muxic_app/screens/login_screen.dart';
@@ -30,7 +35,16 @@ import 'package:muxic_app/screens/soundscape_step1_screen.dart';
 import 'package:muxic_app/screens/subscription_screen.dart';
 import 'package:muxic_app/screens/verify_otp_screen.dart';
 import 'package:muxic_app/screens/vibe_step3_screen.dart';
+import 'package:muxic_app/screens/artist_portal/artist_portal_events_screen.dart';
+import 'package:muxic_app/screens/artist_portal/artist_portal_fans_screen.dart';
+import 'package:muxic_app/screens/artist_portal/artist_portal_hub_screen.dart';
+import 'package:muxic_app/screens/artist_portal/artist_portal_payout_screen.dart';
+import 'package:muxic_app/screens/artist_portal/artist_portal_settings_team_screen.dart';
+import 'package:muxic_app/screens/artist_portal/artist_portal_upload_screen.dart';
+import 'package:muxic_app/services/media_notification_service.dart';
 import 'package:muxic_app/services/radio_api_service.dart';
+import 'package:muxic_app/services/spotify_api_service.dart';
+import 'package:muxic_app/state/artist_portal_controller.dart';
 import 'package:muxic_app/state/dunda_state_controller.dart';
 import 'package:muxic_app/widgets/dunda_mini_player.dart';
 import 'package:muxic_app/widgets/dunda_motion.dart';
@@ -40,6 +54,7 @@ import 'package:muxic_app/widgets/swipeable_song_row.dart';
 void main() {
   setUp(() {
     DundaStateController.instance.resetToDefaults();
+    ArtistPortalController.instance.resetToDefaults();
   });
 
   testWidgets('DundaApp launches directly into DundaHomeScreen',
@@ -174,6 +189,7 @@ void main() {
   testWidgets(
       'Dunda Profile & Settings Screen renders user info, organized settings, and subscription card below',
       (WidgetTester tester) async {
+    DundaStateController.instance.signIn();
     await tester.pumpWidget(
       const MaterialApp(
         home: DundaProfileScreen(),
@@ -244,6 +260,7 @@ void main() {
 
   testWidgets('Dunda Settings Screen delegates to unified Profile & Settings',
       (WidgetTester tester) async {
+    DundaStateController.instance.signIn();
     await tester.pumpWidget(
       const MaterialApp(
         home: DundaSettingsScreen(),
@@ -301,7 +318,11 @@ void main() {
     expect(find.text('Live Radio & Shoutout Messages'), findsOneWidget);
     expect(find.text('Your Rights'), findsOneWidget);
     expect(find.text('Privacy Help Desk'), findsOneWidget);
-    expect(find.text('dpo@dunda.co.zm'), findsOneWidget);
+    expect(find.text('support.dunda@gmail.com'), findsOneWidget);
+    expect(
+      find.text('WhatsApp Help Desk'),
+      findsOneWidget,
+    );
     expect(find.text('Download My Info'), findsWidgets);
     expect(find.text('Delete My Account & Saved Songs'), findsOneWidget);
 
@@ -1425,7 +1446,13 @@ void main() {
     expect(state.isAlbumInLibrary(release.id), isTrue);
     expect(state.isSongDownloaded('Test Single'), isTrue);
     expect(state.isSongInLibrary('Test Single'), isTrue);
-    expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(LibraryToggleButton),
+        matching: find.byIcon(Icons.check_rounded),
+      ),
+      findsOneWidget,
+    );
 
     // 3. Playlist screen: downloading a non-library playlist automatically adds it to Library
     expect(state.isPlaylistInLibrary('drive_time_mix'), isFalse);
@@ -1474,6 +1501,7 @@ void main() {
     expect(find.text('Yo Maps • Popular Tracks'), findsWidgets);
 
     // 2. Settings contains Edit Profile & Account Management and persists edits
+    DundaStateController.instance.signIn();
     await tester.pumpWidget(
       MaterialApp(
         key: UniqueKey(),
@@ -1630,18 +1658,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 450));
     expect(state.sleepTimerLabel, '30 min');
     expect(find.text('Sleep • 30 min'), findsOneWidget);
-
-    // Equalizer
-    await tester.tap(find.byKey(const Key('player_eq_button')));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 450));
-    await tester.tap(find.byKey(const Key('eq_preset_Vocal_Clarity')));
-    await tester.pump(const Duration(milliseconds: 200));
-    expect(state.eqPreset, 'Vocal Clarity');
-    Navigator.of(tester.element(find.text('Equalizer & Audio Output'))).pop();
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 450));
-    expect(find.text('EQ • Vocal Clarity'), findsOneWidget);
+    expect(find.byKey(const Key('player_eq_button')), findsNothing);
+    expect(find.textContaining('Zed Bass'), findsNothing);
 
     // Add to Playlist -> Create custom playlist & add
     await Scrollable.ensureVisible(
@@ -1987,7 +2005,7 @@ void main() {
     expect(find.text('Sports'), findsWidgets);
     expect(find.text('Amapiano'), findsWidgets);
     expect(find.text('MatchDay Sports Live'), findsWidgets);
-    expect(find.byKey(const Key('radio_refresh_button')), findsOneWidget);
+    expect(find.byKey(const Key('radio_refresh_button')), findsNothing);
 
     await tester.drag(find.byType(CustomScrollView), const Offset(0, -480));
     await tester.pump();
@@ -2152,7 +2170,7 @@ Zealand",
     expect(find.textContaining('98.9'), findsNothing);
     expect(find.text('Zed Hip-Hop • Studio Cut'), findsOneWidget);
 
-    // 2. Library includes Podcasts & Radio sections and quick categories
+    // 2. Library lists Podcasts & Radio alongside Songs/Albums/Artists/Playlists and surfaces ONLY saved items
     RadioFavoritesController.instance.clear();
     await tester.pumpWidget(
       MaterialApp(
@@ -2164,11 +2182,47 @@ Zealand",
 
     expect(find.text('Podcasts'), findsOneWidget);
     expect(find.text('Radio'), findsOneWidget);
-    expect(find.byKey(const Key('library_podcasts_section')), findsOneWidget);
-    expect(find.byKey(const Key('library_radio_section')), findsOneWidget);
-    expect(find.text('SAVED PODCASTS'), findsOneWidget);
+
+    // Saved Radio vault is empty until a user explicitly saves/favorites a station
+    await tester.pumpWidget(
+      MaterialApp(
+        key: UniqueKey(),
+        home: const DundaLibraryRadioScreen(),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.byKey(const Key('library_radio_empty')), findsOneWidget);
+    expect(find.text('No saved radio stations yet'), findsOneWidget);
+
+    const savedStation = RadioStationModel(
+      id: 'lib_saved_rad',
+      name: 'Saved Live FM',
+      frequency: '99.5 FM',
+      subtitle: 'Pop & Hits • English',
+      imageUrl: '',
+      streamUrl: 'https://stream.example.com/saved.mp3',
+      category: 'Pop & Hits',
+    );
+    RadioFavoritesController.instance.toggle(savedStation);
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.text('Saved Live FM'), findsOneWidget);
+    expect(find.text('1 saved station'), findsOneWidget);
+
+    // Saved Podcasts vault shows only saved shows/episodes
+    await tester.pumpWidget(
+      MaterialApp(
+        key: UniqueKey(),
+        home: const DundaLibraryPodcastsScreen(),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.byKey(const Key('library_podcasts_empty')), findsOneWidget);
+    expect(find.text('No saved podcasts yet'), findsOneWidget);
+
+    DundaStateController.instance.toggleSavePodcast('show_1');
+    await tester.pump(const Duration(milliseconds: 200));
     expect(find.text('That Zed Podcast'), findsOneWidget);
-    expect(find.text('RADIO STATIONS'), findsOneWidget);
+    expect(find.text('1 saved podcast'), findsOneWidget);
   });
 
   test('RadioApiService parses malformed live Cloudflare payload with missing brace and Python booleans', () {
@@ -2180,5 +2234,789 @@ Zealand",
     expect(stations[0].name, 'Capitalk 100.4FM');
     expect(stations[1].id, 'cZRDzoC982DFE9AzoxfZ');
     expect(stations[1].name, 'NPR News');
+  });
+
+  testWidgets(
+      'DundaMediaNotificationService exposes Spotify & Apple Music lock-screen / shade controls for Music, Live Radio, and Podcasts',
+      (WidgetTester tester) async {
+    final notifier = DundaMediaNotificationService.instance;
+    final appState = DundaStateController.instance;
+    appState.resetToDefaults();
+    await RadioAudioController.instance.stop();
+    await notifier.clear();
+
+    // 1. Music notification metadata + remote pause/play/next/favorite/seek commands
+    appState.selectTrackByIndex(1);
+    expect(notifier.current, isNotNull);
+    expect(notifier.current!.kind, DundaMediaKind.music);
+    expect(notifier.current!.title, appState.currentTrack.title);
+    expect(notifier.current!.subtitle, appState.currentTrack.artist);
+    expect(notifier.current!.isLive, isFalse);
+    expect(notifier.current!.isPlaying, isTrue);
+    expect(notifier.current!.durationMs, greaterThan(0));
+
+    notifier.dispatchCommand('pause');
+    expect(appState.isPlaying, isFalse);
+    expect(notifier.current!.isPlaying, isFalse);
+
+    notifier.dispatchCommand('play');
+    expect(appState.isPlaying, isTrue);
+    expect(notifier.current!.isPlaying, isTrue);
+
+    notifier.dispatchCommand('next');
+    expect(appState.currentTrackIndex, 2);
+    expect(notifier.current!.title, appState.currentTrack.title);
+
+    notifier.dispatchCommand(
+      'seekTo',
+      arguments: const <String, dynamic>{'positionMs': 60000},
+    );
+    expect(notifier.current!.positionMs, equals(60000));
+
+    final wasFav = notifier.current!.isFavorite;
+    notifier.dispatchCommand('toggleFavorite');
+    expect(notifier.current!.isFavorite, equals(!wasFav));
+
+    // 2. Live Radio notification metadata + live-edge pause/resume + favorite heart
+    const st1 = RadioStationModel(
+      id: 'rad_notif_1',
+      name: 'Hot 87.7 FM',
+      frequency: '87.7 FM',
+      subtitle: 'Pop & Hits • English',
+      imageUrl: 'assets/images/radio_logos/987fm.webp',
+      streamUrl: 'https://stream.example.com/hot.mp3',
+      category: 'Pop & Hits',
+    );
+    const st2 = RadioStationModel(
+      id: 'rad_notif_2',
+      name: 'Classic FM',
+      frequency: 'Classical',
+      subtitle: 'Classical • English',
+      imageUrl: 'assets/images/radio_logos/classicfm.webp',
+      streamUrl: 'https://stream.example.com/classic.mp3',
+      category: 'Classical',
+    );
+
+    final baselineReconnects = RadioAudioController.instance.liveReconnectCount;
+    await RadioAudioController.instance.play(st1, const [st1, st2]);
+    expect(notifier.current!.kind, DundaMediaKind.radio);
+    expect(notifier.current!.title, 'Hot 87.7 FM');
+    expect(notifier.current!.isLive, isTrue);
+    expect(notifier.current!.isPlaying, isTrue);
+
+    notifier.dispatchCommand('pause');
+    await tester.pump();
+    expect(RadioAudioController.instance.state.isPlaying, isFalse);
+    expect(notifier.current!.isPlaying, isFalse);
+
+    notifier.dispatchCommand('play');
+    await tester.pump();
+    expect(RadioAudioController.instance.state.isPlaying, isTrue);
+    expect(
+      RadioAudioController.instance.liveReconnectCount,
+      equals(baselineReconnects + 1),
+    );
+
+    notifier.dispatchCommand('next');
+    await tester.pump();
+    expect(RadioAudioController.instance.state.currentStation?.id, 'rad_notif_2');
+    expect(notifier.current!.title, 'Classic FM');
+
+    notifier.dispatchCommand('stop');
+    await tester.pump();
+    expect(notifier.current, isNull);
+
+    // 3. Podcast notification metadata when Podcast Player mounts
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: DundaPodcastPlayerScreen(),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(notifier.current, isNotNull);
+    expect(notifier.current!.kind, DundaMediaKind.podcast);
+    expect(notifier.current!.isLive, isFalse);
+    expect(notifier.current!.durationMs, greaterThan(0));
+  });
+
+  testWidgets(
+      'Home screen switches its Radio section below the banner into an interactive mini player when radio is active',
+      (WidgetTester tester) async {
+    final radio = RadioAudioController.instance;
+    await radio.stop();
+
+    const s1 = RadioStationModel(
+      id: 'home_rad_1',
+      name: 'Capitalk 100.4FM',
+      frequency: '100.4 FM',
+      subtitle: 'World & Variety • English',
+      imageUrl: '',
+      streamUrl: 'https://edge.iono.fm/xice/162_medium.aac',
+      category: 'World & Variety',
+    );
+    const s2 = RadioStationModel(
+      id: 'home_rad_2',
+      name: 'KEXP Seattle',
+      frequency: '90.3 FM',
+      subtitle: 'Rock & Indie • English',
+      imageUrl: '',
+      streamUrl: 'https://kexp-mp3-128.streamguys1.com/kexp128.mp3',
+      category: 'Rock & Indie',
+    );
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: DundaHomeScreen(),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 250));
+
+    // When no radio station is active, discovery card shows TUNE IN
+    expect(find.byKey(const Key('home_radio_discovery_bar')), findsOneWidget);
+    expect(find.text('TUNE IN'), findsOneWidget);
+
+    // Activate Radio playback -> Home section transforms into inline mini player
+    await radio.play(s1, const [s1, s2]);
+    await tester.pump(const Duration(milliseconds: 250));
+
+    expect(find.byKey(const Key('home_radio_mini_player')), findsOneWidget);
+    expect(find.text('TUNE IN'), findsNothing);
+    expect(find.text('LIVE NOW'), findsOneWidget);
+    expect(find.textContaining('Capitalk 100.4FM'), findsOneWidget);
+
+    // Next station button
+    await tester.tap(find.byKey(const Key('home_radio_next_button')));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(radio.state.currentStation?.id, 'home_rad_2');
+    expect(find.textContaining('KEXP Seattle'), findsOneWidget);
+
+    // Previous station button
+    await tester.tap(find.byKey(const Key('home_radio_prev_button')));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(radio.state.currentStation?.id, 'home_rad_1');
+
+    // Play/Pause button
+    await tester.tap(find.byKey(const Key('home_radio_play_pause_button')));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(radio.state.isPlaying, isFalse);
+    expect(find.text('PAUSED'), findsOneWidget);
+
+    // Cancel / Stop button closes radio playback and restores discovery TUNE IN card
+    await tester.tap(find.byKey(const Key('home_radio_cancel_button')));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(radio.state.currentStation, isNull);
+    expect(find.byKey(const Key('home_radio_discovery_bar')), findsOneWidget);
+    expect(find.text('TUNE IN'), findsOneWidget);
+  });
+
+  testWidgets(
+      'Go-Live Consistency: Jump Back In Recent catalog, Artist Profile actions & tabs, Explore live & voice search, OTP/Recovery support, and Dark Mode Scaffold parity',
+      (WidgetTester tester) async {
+    final state = DundaStateController.instance;
+
+    // 1. Home RECENT (6) pill opens Jump Back In catalog
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: DundaHomeScreen(),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 250));
+    await Scrollable.ensureVisible(
+      tester.element(find.text('RECENT (6)')),
+      alignment: 0.5,
+    );
+    await tester.pump();
+    await tester.tap(find.text('RECENT (6)'));
+    await tester.pumpAndSettle();
+    expect(find.byType(DundaCreatorCatalogScreen), findsOneWidget);
+    expect(find.text('Jump Back In'), findsWidgets);
+
+    // 2. Artist Profile: more_vert menu, share toast, discography tabs, & Dark Mode surface
+    state.setThemeMode(ThemeMode.dark);
+    await tester.pumpWidget(
+      MaterialApp(
+        key: UniqueKey(),
+        themeMode: ThemeMode.dark,
+        darkTheme: ThemeData.dark(useMaterial3: true),
+        home: const DundaArtistProfileScreen(),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 250));
+    final artistScaffold = tester.widget<Scaffold>(find.byType(Scaffold).first);
+    expect(artistScaffold.backgroundColor, DundaPalette.dark.surface);
+
+    await tester.tap(find.byIcon(Icons.more_vert_rounded));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Yo Maps • Artist Actions'), findsOneWidget);
+    Navigator.of(tester.element(find.text('Yo Maps • Artist Actions'))).pop();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    await Scrollable.ensureVisible(
+      tester.element(find.byIcon(Icons.share_outlined)),
+      alignment: 0.5,
+    );
+    await tester.pump();
+    await tester.tap(find.byIcon(Icons.share_outlined));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('Artist profile link copied'),
+      findsOneWidget,
+    );
+
+    await Scrollable.ensureVisible(
+      tester.element(find.text('Albums (3)')),
+      alignment: 0.5,
+    );
+    await tester.pump();
+    await tester.tap(find.text('Albums (3)'));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.text('My Hero'), findsOneWidget);
+    expect(find.text('Komando (Deluxe)'), findsWidgets);
+
+    // 3. Explore Voice Search & Live Search Results + filter pills
+    await tester.pumpWidget(
+      MaterialApp(
+        key: UniqueKey(),
+        home: const DundaExploreScreen(),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 250));
+
+    await tester.tap(find.byIcon(Icons.mic_rounded).first);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Voice Search Ready'), findsOneWidget);
+
+    await tester.tap(find.text('Ba Yubu').last);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('TRACKS & ARTISTS'), findsOneWidget);
+    expect(find.text('Beatmakers'), findsOneWidget);
+
+    await tester.tap(find.text('Beatmakers'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.textContaining('No matches for "Ba Yubu"'), findsOneWidget);
+
+    // 4. Forgot Password WhatsApp Support sheet
+    await tester.pumpWidget(
+      MaterialApp(
+        key: UniqueKey(),
+        home: const DundaForgotPasswordScreen(),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 200));
+    await Scrollable.ensureVisible(
+      tester.element(find.text('Need help? Contact WhatsApp Support')),
+      alignment: 0.5,
+    );
+    await tester.pump();
+    await tester.tap(find.text('Need help? Contact WhatsApp Support'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Dunda Account Recovery Support'), findsOneWidget);
+    expect(
+      find.text('support.dunda@gmail.com • 24/7 WhatsApp Support'),
+      findsOneWidget,
+    );
+
+    // 5. Verify OTP WhatsApp channel resend & support sheet
+    await tester.pumpWidget(
+      MaterialApp(
+        key: UniqueKey(),
+        home: const DundaVerifyOtpScreen(),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 200));
+    await Scrollable.ensureVisible(
+      tester.element(find.text('Via WhatsApp')),
+      alignment: 0.5,
+    );
+    await tester.pump();
+    await tester.tap(find.text('Via WhatsApp'));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(
+      find.text('New 4-digit verification code dispatched via WhatsApp'),
+      findsOneWidget,
+    );
+
+    // 6. Dark Mode Scaffold surface parity across detail & subscription screens
+    await tester.pumpWidget(
+      MaterialApp(
+        key: UniqueKey(),
+        themeMode: ThemeMode.dark,
+        darkTheme: ThemeData.dark(useMaterial3: true),
+        home: DundaAlbumDetailScreen(album: DundaAlbumData.catalog.first),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(
+      tester.widget<Scaffold>(find.byType(Scaffold).first).backgroundColor,
+      DundaPalette.dark.surface,
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        key: UniqueKey(),
+        themeMode: ThemeMode.dark,
+        darkTheme: ThemeData.dark(useMaterial3: true),
+        home: const DundaSubscriptionScreen(),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(
+      tester.widget<Scaffold>(find.byType(Scaffold).first).backgroundColor,
+      DundaPalette.dark.surface,
+    );
+
+    // 7. Save icons use unified plus (Icons.add_rounded) across Radio, Podcast, Show & MiniPlayer
+    await tester.pumpWidget(
+      MaterialApp(
+        key: UniqueKey(),
+        home: const DundaPodcastScreen(),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(find.byIcon(Icons.bookmark_outline_rounded), findsNothing);
+    expect(find.byIcon(Icons.add_rounded), findsWidgets);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        key: UniqueKey(),
+        home: const DundaPodcastShowScreen(),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(find.byIcon(Icons.bookmark_border_rounded), findsNothing);
+    expect(find.byIcon(Icons.bookmark_rounded), findsNothing);
+    expect(find.byIcon(Icons.add_rounded), findsWidgets);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        key: UniqueKey(),
+        home: const DundaRadioScreen(),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(find.byIcon(Icons.favorite_outline_rounded), findsNothing);
+    expect(find.byIcon(Icons.add_rounded), findsWidgets);
+  });
+
+  testWidgets(
+      'Profile shows Guest Log In / Sign Up options when no account exists and completes end-to-end Login & Signup flows',
+      (WidgetTester tester) async {
+    final state = DundaStateController.instance;
+    expect(state.isSignedIn, isFalse);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: const DundaProfileScreen(),
+        routes: {
+          '/home': (_) => const DundaHomeScreen(),
+          '/login': (_) => const DundaLoginScreen(),
+          '/signup': (_) => const DundaSignupScreen(),
+          '/verify-otp': (_) => const DundaVerifyOtpScreen(),
+          '/onboarding-step1': (_) => const DundaSoundscapeStep1Screen(),
+        },
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Guest state displays Log In / Sign Up options on Profile
+    expect(find.byKey(const Key('profile_guest_card')), findsOneWidget);
+    expect(find.text('Guest Listener'), findsOneWidget);
+    expect(find.byKey(const Key('profile_login_button')), findsOneWidget);
+    expect(find.byKey(const Key('profile_signup_button')), findsOneWidget);
+    expect(find.text('Log In to Dunda'), findsOneWidget);
+    expect(find.text('Create Free Account'), findsOneWidget);
+    expect(find.text('Log Out'), findsNothing);
+
+    // 1. Profile Log In flow -> validation then valid sign in
+    await tester.tap(find.byKey(const Key('profile_login_button')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Welcome Back'), findsOneWidget);
+
+    await Scrollable.ensureVisible(
+      tester.element(find.text('Sign In')),
+      alignment: 0.5,
+    );
+    await tester.pump();
+    await tester.tap(find.text('Sign In'));
+    await tester.pump();
+    expect(
+      find.text('Enter your mobile number or email address'),
+      findsOneWidget,
+    );
+
+    await tester.enterText(
+      find.widgetWithText(TextField, '+260 97X XXX XXX or name@email.com'),
+      'mwape@dunda.zm',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextField, '••••••••••••'),
+      'secret123',
+    );
+    await tester.tap(find.text('Sign In'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    // Pops back to Profile with signed-in account displayed
+    expect(state.isSignedIn, isTrue);
+    expect(find.text('Profile & Settings'), findsOneWidget);
+    expect(find.text('mwape@dunda.zm'), findsOneWidget);
+    expect(find.text('Log Out'), findsOneWidget);
+
+    // Log Out restores signed-out state
+    final logoutBtn = find.byKey(const Key('profile_auth_footer_button'));
+    await Scrollable.ensureVisible(tester.element(logoutBtn), alignment: 0.5);
+    await tester.pump();
+    await tester.tap(logoutBtn);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(state.isSignedIn, isFalse);
+
+    // Return back to Profile -> Guest card is restored, scroll back up & tap Sign Up
+    await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byKey(const Key('profile_guest_card')), findsOneWidget);
+
+    final signupBtn = find.byKey(const Key('profile_signup_button'));
+    await Scrollable.ensureVisible(tester.element(signupBtn), alignment: 0.5);
+    await tester.pump();
+    await tester.tap(signupBtn);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('GLOBAL STREAM & LIVE FM'), findsOneWidget);
+
+    await tester.enterText(
+      find.widgetWithText(TextField, 'e.g. Chileshe Mwewa'),
+      'Bwalya Banda',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextField, '97X XXX XXX'),
+      '977112233',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextField, '••••••••'),
+      'password88',
+    );
+
+    final createBtn = find.text('Create Free Account');
+    await Scrollable.ensureVisible(tester.element(createBtn), alignment: 0.5);
+    await tester.pump();
+    await tester.tap(createBtn);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    // Advances to Verify OTP screen with signed-in registered details
+    expect(find.text('Verify & Start Listening'), findsOneWidget);
+    expect(state.isSignedIn, isTrue);
+    expect(state.userName, 'Bwalya Banda');
+    expect(state.userPhone, '+260 977112233');
+
+    // Cleanly unmount timer-based screen before ending test
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+  });
+
+  test(
+      'SpotifyApiService normalizes proxy & Web API payloads and DundaStateController syncs tracks cleanly',
+      () async {
+    final state = DundaStateController.instance;
+    Uri? capturedUri;
+    Map<String, String> capturedHeaders = const {};
+
+    final mockProxy = SpotifyApiService(
+      baseUrl: 'https://proxy.example.workers.dev',
+      httpGet: (uri, timeout, {headers = const {}}) async {
+        capturedUri = uri;
+        capturedHeaders = headers;
+        if (uri.path.endsWith('/spotify/top-tracks')) {
+          return '{"source":"spotify_user_top_tracks","tracks":[{"id":"sp_1","title":"Lusaka Nights","shortMiniPlayerTitle":"Chanda - Lusaka Nights","artist":"Chanda","producerCredit":"Album: Copperbelt EP","genreStationSubtitle":"Copperbelt EP • Spotify","artworkUrl":"https://i.scdn.co/image/1","durationSeconds":195}]}';
+        }
+        return '{"items":[{"id":"raw_2","name":"Zed Groove","duration_ms":240000,"artists":[{"name":"Pompi"},{"name":"Mag44"}],"album":{"name":"Pole Pole","images":[{"url":"https://i.scdn.co/image/2"}]}}]}';
+      },
+    );
+
+    final addedCount = await state.loadSpotifyTracks(
+      userAccessToken: 'user_tok_abc',
+      service: mockProxy,
+    );
+    expect(addedCount, 1);
+    expect(capturedUri?.path, '/spotify/top-tracks');
+    expect(capturedHeaders['Authorization'], 'Bearer user_tok_abc');
+    expect(state.spotifyTracks.length, 1);
+    expect(state.allTracks.length, DundaStateController.catalogTracks.length + 1);
+
+    state.selectTrackById('sp_1');
+    expect(state.currentTrack.title, 'Lusaka Nights');
+    expect(state.currentTrack.artist, 'Chanda');
+
+    final searchMatches = await mockProxy.searchTracks('Pole Pole');
+    expect(searchMatches.length, 1);
+    expect(searchMatches.first.id, 'raw_2');
+    expect(searchMatches.first.title, 'Zed Groove');
+    expect(searchMatches.first.artist, 'Pompi, Mag44');
+    expect(searchMatches.first.durationSeconds, 240);
+  });
+
+  testWidgets(
+      'Dunda Artist Portal renders Overview, Catalog, Analytics, Royalties, Studio tabs and completes Upload & Payout workflows',
+      (WidgetTester tester) async {
+    final portal = ArtistPortalController.instance;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: const DundaArtistPortalScreen(),
+        routes: {
+          '/artist-portal/upload': (_) =>
+              const DundaArtistUploadReleaseScreen(),
+          '/artist-portal/payout': (_) => const DundaArtistPayoutScreen(),
+          '/artist-portal/events': (_) => const DundaArtistEventsScreen(),
+          '/artist-portal/fans': (_) => const DundaArtistFanInboxScreen(),
+          '/artist-portal/settings': (_) =>
+              const DundaArtistPortalSettingsScreen(),
+          '/artist-portal/team': (_) => const DundaArtistTeamScreen(),
+        },
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // 1. Overview KPIs & Period Toggle
+    expect(find.text('Artist Portal'), findsOneWidget);
+    expect(find.text('14.8M Total Streams'), findsOneWidget);
+    await tester.tap(find.text('7D'));
+    await tester.pumpAndSettle();
+    expect(find.text('3.9M Total Streams'), findsOneWidget);
+
+    // 2. Upload Release flow (/artist-portal/upload)
+    await tester.tap(find.byKey(const Key('artist_portal_upload_cta')));
+    await tester.pumpAndSettle();
+    expect(find.text('Distribute Release'), findsOneWidget);
+
+    await tester.enterText(
+      find.byKey(const Key('upload_release_title_field')),
+      'Lusaka Skyline',
+    );
+    final submitBtn = find.byKey(const Key('submit_release_button'));
+    await tester.tap(submitBtn);
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+
+    expect(portal.releases.first.title, 'Lusaka Skyline');
+
+    // Switch to Catalog tab -> newly uploaded release appears
+    await tester.tap(find.byKey(const Key('portal_tab_catalog')));
+    await tester.pumpAndSettle();
+    expect(find.text('Lusaka Skyline'), findsOneWidget);
+
+    // 3. Switch to Analytics tab
+    await tester.tap(find.text('Analytics'));
+    await tester.pumpAndSettle();
+    expect(find.text('Top Listening Cities'), findsOneWidget);
+
+    // 4. Royalties & Payout withdrawal flow (/artist-portal/payout)
+    await tester.tap(find.text('Royalties'));
+    await tester.pumpAndSettle();
+    expect(find.text('AVAILABLE ROYALTY BALANCE'), findsOneWidget);
+
+    final startingBalance = portal.availableBalanceZmw;
+    await tester.tap(find.byKey(const Key('portal_request_payout_btn')));
+    await tester.pumpAndSettle();
+    expect(find.text('Withdraw Royalties'), findsOneWidget);
+
+    final payoutConfirmBtn = find.byKey(const Key('confirm_payout_button'));
+    await tester.tap(payoutConfirmBtn);
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+
+    expect(portal.availableBalanceZmw, startingBalance - 5000);
+    expect(portal.payouts.first.status, 'Processing');
+
+    // 5. Studio tab & sub-screens render cleanly (Events, Fans, Settings, Team)
+    await tester.tap(find.text('Studio'));
+    await tester.pumpAndSettle();
+    expect(find.text('Concerts, Tours & Tickets'), findsOneWidget);
+    await tester.tap(find.text('Concerts, Tours & Tickets'));
+    await tester.pumpAndSettle();
+    expect(find.text('Global Unite Stadium Concert'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.arrow_back).first);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Fan Club Messages & Shoutouts'));
+    await tester.pumpAndSettle();
+    expect(find.text('Fan Inbox & Shoutouts'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.arrow_back).first);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Managers, Producers & Label Team'));
+    await tester.pumpAndSettle();
+    expect(find.text('Label & Team Access'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.arrow_back).first);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Artist Identity & Booking Settings'));
+    await tester.pumpAndSettle();
+    expect(find.text('Artist Identity & Settings'), findsOneWidget);
+  });
+
+  test('FirebaseAuthService handles Identity Toolkit Auth ONLY cleanly',
+      () async {
+    DundaStateController.instance.resetToDefaults();
+    Uri? capturedUri;
+    final authService = FirebaseAuthService(
+      httpPost: (uri, body, timeout, {headers = const {}}) async {
+        capturedUri = uri;
+        if (uri.toString().contains('accounts:signInWithPassword')) {
+          if (body['password'] == 'wrongpass') {
+            throw Exception(
+              '{"error":{"code":400,"message":"INVALID_LOGIN_CREDENTIALS"}}',
+            );
+          }
+          return jsonEncode({
+            'localId': 'uid_dunda_1',
+            'email': body['email'],
+            'displayName': 'Bwalya Chansa',
+            'idToken': 'id_tok_abc',
+            'refreshToken': 'ref_tok_abc',
+            'expiresIn': '3600',
+          });
+        }
+        return jsonEncode({
+          'localId': 'uid_dunda_2',
+          'email': body['email'],
+          'displayName': 'Mulenga Banda',
+          'idToken': 'id_tok_new',
+          'refreshToken': 'ref_tok_new',
+          'expiresIn': '3600',
+        });
+      },
+    );
+
+    final err = await DundaStateController.instance.authenticateWithFirebase(
+      identifier: 'bwalya@dunda.fm',
+      password: 'wrongpass',
+      authService: authService,
+    );
+    expect(err, 'Incorrect email or password.');
+    expect(DundaStateController.instance.isSignedIn, isFalse);
+
+    final ok = await DundaStateController.instance.authenticateWithFirebase(
+      identifier: 'bwalya@dunda.fm',
+      password: 'goodpassword',
+      authService: authService,
+    );
+    expect(ok, isNull);
+    expect(capturedUri.toString(), contains('identitytoolkit.googleapis.com'));
+    expect(
+      capturedUri?.queryParameters['key'],
+      FirebaseAuthService.apiKey,
+    );
+    expect(DundaStateController.instance.isSignedIn, isTrue);
+    expect(DundaStateController.instance.userName, 'Bwalya Chansa');
+    expect(DundaStateController.instance.userEmail, 'bwalya@dunda.fm');
+    expect(FirebaseAuthService.projectId, 'dunda-music-63832');
+    expect(FirebaseAuthService.androidPackageName, 'com.dundamusic.app');
+
+    final regOk = await DundaStateController.instance.registerWithFirebase(
+      fullName: 'Mulenga Banda',
+      mobileOrEmail: '0966537340',
+      password: 'strongpassword',
+      authService: authService,
+    );
+    expect(regOk, isNull);
+    expect(DundaStateController.instance.userName, 'Mulenga Banda');
+    expect(DundaStateController.instance.userPhone, '+260 0966537340');
+  });
+
+  test(
+      'DdexDistributorService connects to dedicated dunda-ddex-distributor Worker',
+      () async {
+    expect(
+      DdexDistributorService.defaultBaseUrl,
+      'https://dunda-ddex-distributor.support-dunda.workers.dev',
+    );
+
+    final service = DdexDistributorService(
+      httpGet: (uri, timeout) async {
+        if (uri.path.endsWith('/ddex/distributors')) {
+          return jsonEncode({
+            'ok': true,
+            'distributors': [
+              {
+                'dpid': 'PADPIDA2013042401U',
+                'name': 'DistroKid',
+                'protocol': 'DDEX-ERN-4.3 / R2-Batch',
+              },
+            ],
+          });
+        }
+        return jsonEncode({
+          'ok': true,
+          'tracks': [
+            {
+              'isrc': 'ZMDND2600101',
+              'upc': '600249812345',
+              'distributorName': 'DistroKid',
+              'title': 'Aweah (Lusaka VIP Mix)',
+              'displayArtist': 'Yo Maps feat. Chef 187',
+              'primaryArtists': ['Yo Maps'],
+              'featuredArtists': ['Chef 187'],
+              'genre': 'Afrobeats',
+              'durationSeconds': 225,
+              'explicit': false,
+              'onDemandStream': true,
+              'conditionalDownload': true,
+              'releaseStartDate': '2026-11-20',
+              'status': 'LIVE',
+              'streams': {
+                'aac128': {
+                  'url':
+                      'https://media.dundamusic.app/audio/600249812345/ZMDND2600101/128k.m4a',
+                },
+                'opus128': {
+                  'url':
+                      'https://media.dundamusic.app/audio/600249812345/ZMDND2600101/128k.opus',
+                },
+                'aac320': {
+                  'url':
+                      'https://media.dundamusic.app/audio/600249812345/ZMDND2600101/320k.m4a',
+                },
+                'opus320': {
+                  'url':
+                      'https://media.dundamusic.app/audio/600249812345/ZMDND2600101/320k.opus',
+                },
+              },
+            },
+          ],
+        });
+      },
+      httpPost: (uri, body, timeout, {headers = const {}}) async {
+        return jsonEncode({
+          'ok': true,
+          'worker': 'dunda-ddex-distributor',
+          'actionType': 'NEW_RELEASE',
+        });
+      },
+    );
+
+    final distributors = await service.fetchSupportedDistributors();
+    expect(distributors.first.name, 'DistroKid');
+
+    final tracks = await service.fetchCatalogTracks(upc: '600249812345');
+    expect(tracks.length, 1);
+    expect(tracks.first.isrc, 'ZMDND2600101');
+    expect(tracks.first.conditionalDownload, isTrue);
+    expect(
+      tracks.first.streams.opus128Url,
+      contains('128k.opus'),
+    );
+    expect(
+      tracks.first.streams.aac320Url,
+      contains('320k.m4a'),
+    );
   });
 }

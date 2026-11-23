@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "856518659488",
+    "project_id": "dunda-music-63832",
+    "storage_bucket": "dunda-music-63832.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:856518659488:android:0131935f1601f4f5c4a8c5",
+        "android_client_info": {
+          "package_name": "com.dundamusic.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "856518659488-0mu1ie3sdpq9eshnk28pjok8b2v0s4p9.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAli9iuMhiTKPaQbwu8d6MssIR4ab-vTUo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "856518659488-0mu1ie3sdpq9eshnk28pjok8b2v0s4p9.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

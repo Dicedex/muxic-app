@@ -138,7 +138,7 @@ class _DundaCreatorCatalogScreenState extends State<DundaCreatorCatalogScreen> {
     final tabs = _filterTabs;
 
     return Scaffold(
-      backgroundColor: DundaColors.surface,
+      backgroundColor: DundaPalette.of(context).surface,
       body: Stack(
         children: [
           Positioned.fill(
@@ -461,7 +461,7 @@ class _DundaCreatorCatalogScreenState extends State<DundaCreatorCatalogScreen> {
                 ),
                 child: const Icon(
                   Icons.play_arrow_rounded,
-                  color: DundaColors.primary,
+                  color: DundaColors.onPrimary,
                   size: 20,
                 ),
               ),

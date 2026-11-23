@@ -46,3 +46,11 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Cloudflare Wrangler & Local Secret Files
+.wrangler/
+**/node_modules/
+DDEX API TOKEN.txt
+*API TOKEN*.txt
+.dev.vars
+

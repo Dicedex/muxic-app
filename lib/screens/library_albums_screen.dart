@@ -94,7 +94,7 @@ class _DundaLibraryAlbumsScreenState extends State<DundaLibraryAlbumsScreen> {
     final albums = _filteredAlbums;
 
     return Scaffold(
-      backgroundColor: DundaColors.surface,
+      backgroundColor: DundaPalette.of(context).surface,
       body: Stack(
         children: [
           Positioned.fill(
@@ -442,7 +442,7 @@ class _DundaLibraryAlbumsScreenState extends State<DundaLibraryAlbumsScreen> {
                                     ),
                                     child: const Icon(
                                       Icons.play_arrow_rounded,
-                                      color: DundaColors.primary,
+                                      color: DundaColors.onPrimary,
                                       size: 20,
                                     ),
                                   ),
@@ -596,7 +596,7 @@ class _DundaLibraryAlbumsScreenState extends State<DundaLibraryAlbumsScreen> {
                   ),
                   child: const Icon(
                     Icons.play_arrow_rounded,
-                    color: DundaColors.primary,
+                    color: DundaColors.onPrimary,
                     size: 20,
                   ),
                 ),

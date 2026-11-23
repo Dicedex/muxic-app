@@ -1,6 +1,10 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../main.dart';
+import '../services/media_notification_service.dart';
+import '../services/radio_http_client.dart';
+import '../state/dunda_state_controller.dart';
 import '../widgets/dunda_motion.dart';
 import '../widgets/library_toggle_button.dart';
 
@@ -191,6 +195,7 @@ class _DundaPodcastPlayerScreenState extends State<DundaPodcastPlayerScreen>
   late final PageController _artworkPageController;
   late final AnimationController _snapBackController;
   late final List<_PodcastEpisodeItem> _episodes;
+  Timer? _playbackTimer;
 
   bool _isPlaying = true;
   bool _isSaved = false;
@@ -202,6 +207,63 @@ class _DundaPodcastPlayerScreenState extends State<DundaPodcastPlayerScreen>
   double _progress = 0.52;
 
   _PodcastEpisodeItem get _activeEpisode => _episodes[_activeEpisodeIndex];
+
+  void _syncPodcastNotification() {
+    if (!mounted) return;
+    final ep = _activeEpisode;
+    const totalMs = 84 * 60 * 1000;
+    final positionMs = (_progress.clamp(0.0, 1.0) * totalMs).round();
+    final speedStr = _speeds[_speedIndex].replaceAll('x', '');
+    final rate = double.tryParse(speedStr) ?? 1.0;
+
+    DundaMediaNotificationService.instance.showOrUpdate(
+      DundaMediaNotificationState(
+        kind: DundaMediaKind.podcast,
+        id: 'podcast_$_activeEpisodeIndex',
+        title: ep.episodeTitle,
+        subtitle: ep.showTitle,
+        collectionLabel: ep.hostName,
+        artworkUrl: ep.imageUrl,
+        isPlaying: _isPlaying,
+        isLive: false,
+        isFavorite: _isSaved,
+        durationMs: totalMs,
+        positionMs: positionMs,
+        playbackRate: rate,
+      ),
+      onPlay: () {
+        if (!mounted) return;
+        setState(() => _isPlaying = true);
+        _syncPodcastNotification();
+      },
+      onPause: () {
+        if (!mounted) return;
+        setState(() => _isPlaying = false);
+        _syncPodcastNotification();
+      },
+      onNext: () => _selectEpisode((_activeEpisodeIndex + 1) % _episodes.length),
+      onPrevious: () => _selectEpisode(
+        (_activeEpisodeIndex - 1 + _episodes.length) % _episodes.length,
+      ),
+      onStop: () {
+        if (!mounted) return;
+        setState(() => _isPlaying = false);
+        DundaMediaNotificationService.instance.clear();
+      },
+      onToggleFavorite: () {
+        if (!mounted) return;
+        setState(() => _isSaved = !_isSaved);
+        _syncPodcastNotification();
+      },
+      onSeekTo: (pos) {
+        if (!mounted) return;
+        setState(() {
+          _progress = (pos.inMilliseconds / totalMs).clamp(0.0, 1.0);
+        });
+        _syncPodcastNotification();
+      },
+    );
+  }
 
   void _selectEpisode(int index) {
     if (index < 0 || index >= _episodes.length) return;
@@ -221,6 +283,7 @@ class _DundaPodcastPlayerScreenState extends State<DundaPodcastPlayerScreen>
         );
       }
     }
+    _syncPodcastNotification();
   }
 
   double _dragOffsetY = 0.0;
@@ -279,10 +342,34 @@ class _DundaPodcastPlayerScreenState extends State<DundaPodcastPlayerScreen>
           _dragOffsetY = _snapStartY * (1.0 - t);
         });
       });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _syncPodcastNotification();
+    });
+    _startPlaybackTimer();
+  }
+
+  void _startPlaybackTimer() {
+    _playbackTimer?.cancel();
+    if (isFlutterTestEnv) return;
+    _playbackTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted || !_isPlaying) return;
+      final speedStr = _speeds[_speedIndex].replaceAll('x', '');
+      final rate = double.tryParse(speedStr) ?? 1.0;
+      const totalSeconds = 84 * 60;
+      final step = rate / totalSeconds;
+      final next = _progress + step;
+      if (next >= 1.0) {
+        _selectEpisode((_activeEpisodeIndex + 1) % _episodes.length);
+      } else {
+        setState(() => _progress = next);
+        _syncPodcastNotification();
+      }
+    });
   }
 
   @override
   void dispose() {
+    _playbackTimer?.cancel();
     _scrollController.dispose();
     _artworkPageController.dispose();
     _snapBackController.dispose();
@@ -632,7 +719,22 @@ class _DundaPodcastPlayerScreenState extends State<DundaPodcastPlayerScreen>
           LibraryToggleButton(
             isInLibrary: _isSaved,
             onToggle: () {
+              final ep = _activeEpisode;
+              final epId = 'podcast_ep_${_activeEpisodeIndex}_${ep.episodeTitle.hashCode}';
               setState(() => _isSaved = !_isSaved);
+              DundaStateController.instance.toggleSavePodcast(
+                epId,
+                customItem: DundaLibraryPodcastItem(
+                  id: epId,
+                  title: ep.episodeTitle,
+                  hostOrShow: ep.showTitle,
+                  category: 'Podcast Episode',
+                  durationLabel: ep.durationLabel,
+                  imageUrl: ep.imageUrl,
+                  isEpisode: true,
+                ),
+              );
+              _syncPodcastNotification();
               _showFeedback(
                 _isSaved
                     ? 'Saved episode to Library'
@@ -801,7 +903,10 @@ class _DundaPodcastPlayerScreenState extends State<DundaPodcastPlayerScreen>
             ),
             child: Slider(
               value: _progress.clamp(0.0, 1.0),
-              onChanged: (v) => setState(() => _progress = v),
+              onChanged: (v) {
+                setState(() => _progress = v);
+                _syncPodcastNotification();
+              },
             ),
           ),
           Padding(
@@ -839,9 +944,10 @@ class _DundaPodcastPlayerScreenState extends State<DundaPodcastPlayerScreen>
         children: [
           PressableScaleButton(
             pressedScale: 0.92,
-            onTap: () => setState(
-              () => _speedIndex = (_speedIndex + 1) % _speeds.length,
-            ),
+            onTap: () {
+              setState(() => _speedIndex = (_speedIndex + 1) % _speeds.length);
+              _syncPodcastNotification();
+            },
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
@@ -859,9 +965,10 @@ class _DundaPodcastPlayerScreenState extends State<DundaPodcastPlayerScreen>
           ),
           PressableScaleButton(
             pressedScale: 0.90,
-            onTap: () => setState(
-              () => _progress = (_progress - 0.06).clamp(0.0, 1.0),
-            ),
+            onTap: () {
+              setState(() => _progress = (_progress - 0.06).clamp(0.0, 1.0));
+              _syncPodcastNotification();
+            },
             child: const SizedBox(
               width: 44,
               height: 44,
@@ -874,7 +981,10 @@ class _DundaPodcastPlayerScreenState extends State<DundaPodcastPlayerScreen>
           ),
           PressableScaleButton(
             pressedScale: 0.93,
-            onTap: () => setState(() => _isPlaying = !_isPlaying),
+            onTap: () {
+              setState(() => _isPlaying = !_isPlaying);
+              _syncPodcastNotification();
+            },
             child: Container(
               width: 68,
               height: 68,
@@ -893,15 +1003,16 @@ class _DundaPodcastPlayerScreenState extends State<DundaPodcastPlayerScreen>
               child: Icon(
                 _isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
                 size: 38,
-                color: DundaColors.primary,
+                color: DundaColors.onPrimary,
               ),
             ),
           ),
           PressableScaleButton(
             pressedScale: 0.90,
-            onTap: () => setState(
-              () => _progress = (_progress + 0.08).clamp(0.0, 1.0),
-            ),
+            onTap: () {
+              setState(() => _progress = (_progress + 0.08).clamp(0.0, 1.0));
+              _syncPodcastNotification();
+            },
             child: const SizedBox(
               width: 44,
               height: 44,
@@ -1054,8 +1165,8 @@ class _DundaPodcastPlayerScreenState extends State<DundaPodcastPlayerScreen>
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              DundaColors.secondary,
-              Color(0xFF251694),
+              Color(0xFF14532D),
+              Color(0xFF0A2E1A),
             ],
           ),
           borderRadius: BorderRadius.circular(20),
@@ -1177,16 +1288,16 @@ class _FullScreenTranscriptViewState extends State<_FullScreenTranscriptView> {
     final bottomPadding = MediaQuery.paddingOf(context).bottom;
 
     return Scaffold(
-      backgroundColor: DundaColors.secondary,
+      backgroundColor: const Color(0xFF0A2E1A),
       body: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              DundaColors.secondary,
-              Color(0xFF23158D),
-              Color(0xFF140B57),
+              Color(0xFF14532D),
+              Color(0xFF0D3820),
+              Color(0xFF071F12),
             ],
           ),
         ),

@@ -127,7 +127,7 @@ class _DundaLibraryArtistsScreenState extends State<DundaLibraryArtistsScreen> {
     final artists = _filteredArtists;
 
     return Scaffold(
-      backgroundColor: DundaColors.surface,
+      backgroundColor: DundaPalette.of(context).surface,
       body: Stack(
         children: [
           Positioned.fill(

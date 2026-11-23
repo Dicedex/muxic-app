@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:muxic_app/screens/album_detail_screen.dart';
+import 'package:muxic_app/screens/artist_portal/artist_portal_hub_screen.dart';
 import 'package:muxic_app/screens/artist_profile_screen.dart';
 import 'package:muxic_app/screens/commute_step2_screen.dart';
 import 'package:muxic_app/screens/creator_catalog_screen.dart';
@@ -72,6 +73,7 @@ void main() {
             ),
           ],
         ),
+    '29. ArtistPortal': () => const DundaArtistPortalScreen(),
   };
 
   final viewports = <String, Size>{

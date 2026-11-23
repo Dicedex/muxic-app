@@ -1,0 +1,6 @@
+name = "dunda-ddex-distributor"
+main = "worker.mjs"
+compatibility_date = "2025-01-01"
+
+[vars]
+DUNDA_R2_PUBLIC_URL = "https://media.dundamusic.app"

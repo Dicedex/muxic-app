@@ -284,6 +284,127 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
 
   Widget _buildIdentityCard() {
     final p = DundaPalette.of(context);
+    if (!_appState.isSignedIn) {
+      return Container(
+        key: const Key('profile_guest_card'),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: p.card,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: p.border.withValues(alpha: 0.7)),
+          boxShadow: p.cardShadow,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 56,
+                  height: 56,
+                  decoration: BoxDecoration(
+                    color: p.accentSoft,
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: p.accent.withValues(alpha: 0.25),
+                      width: 1.5,
+                    ),
+                  ),
+                  alignment: Alignment.center,
+                  child: Icon(
+                    Icons.person_outline_rounded,
+                    color: p.accent,
+                    size: 28,
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Guest Listener',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: DundaTypography.headlineMd(
+                          color: p.onSurface,
+                        ).copyWith(fontWeight: FontWeight.w800),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        'Sign in or create an account to save your library, passes, and preferences.',
+                        style: DundaTypography.bodySm(
+                          color: p.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Expanded(
+                  child: PressableScaleButton(
+                    key: const Key('profile_login_button'),
+                    pressedScale: 0.96,
+                    onTap: () => Navigator.of(context).pushNamed('/login'),
+                    child: Container(
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: p.primary,
+                        borderRadius: BorderRadius.circular(9999),
+                      ),
+                      alignment: Alignment.center,
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: Text(
+                        'Log In',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: DundaTypography.labelMd(
+                          color: p.onPrimary,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: PressableScaleButton(
+                    key: const Key('profile_signup_button'),
+                    pressedScale: 0.96,
+                    onTap: () => Navigator.of(context).pushNamed('/signup'),
+                    child: Container(
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: p.cardElevated,
+                        borderRadius: BorderRadius.circular(9999),
+                        border: Border.all(
+                          color: p.border.withValues(alpha: 0.9),
+                        ),
+                      ),
+                      alignment: Alignment.center,
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: Text(
+                        'Sign Up',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: DundaTypography.labelMd(
+                          color: p.onSurface,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+    }
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -531,6 +652,36 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
   }
 
   Widget _buildAccountManagementCard() {
+    if (!_appState.isSignedIn) {
+      return Container(
+        decoration: BoxDecoration(
+          color: DundaColors.surfaceContainer,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: DundaColors.surfaceDim.withValues(alpha: 0.7),
+          ),
+          boxShadow: DundaElevation.cardLow,
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          children: [
+            _buildActionRow(
+              icon: Icons.login_rounded,
+              title: 'Log In to Dunda',
+              subtitle: 'Phone number, email, WhatsApp or Google',
+              onTap: () => Navigator.of(context).pushNamed('/login'),
+            ),
+            _buildInsetDivider(),
+            _buildActionRow(
+              icon: Icons.person_add_alt_1_rounded,
+              title: 'Create Free Account',
+              subtitle: 'Sync your library, playlists & commuter passes',
+              onTap: () => Navigator.of(context).pushNamed('/signup'),
+            ),
+          ],
+        ),
+      );
+    }
     return Container(
       decoration: BoxDecoration(
         color: DundaColors.surfaceContainer,
@@ -1181,7 +1332,7 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
                   alignment: Alignment.center,
                   child: const Icon(
                     Icons.workspace_premium_rounded,
-                    color: DundaColors.primary,
+                    color: DundaColors.onPrimary,
                     size: 22,
                   ),
                 ),
@@ -1304,11 +1455,43 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
               ),
               _buildInsetDivider(),
               _buildActionRow(
+                icon: Icons.music_note_rounded,
+                title: 'Dunda Artist Portal',
+                subtitle: 'Distribute releases, analytics & royalty payouts',
+                onTap: () => Navigator.of(context).pushNamed('/artist-portal'),
+              ),
+              _buildInsetDivider(),
+              _buildActionRow(
                 icon: Icons.chat_bubble_outline_rounded,
                 title: 'WhatsApp Help Concierge',
-                subtitle: '24/7 Instant Support',
+                subtitle: 'Tap to connect with Dunda Support',
                 trailingIcon: Icons.open_in_new_rounded,
-                onTap: () => _showSnack('Opening WhatsApp Help Concierge'),
+                onTap: () {
+                  final p = DundaPalette.of(context);
+                  showDialog<void>(
+                    context: context,
+                    builder: (dlgCtx) => AlertDialog(
+                      backgroundColor: p.cardElevated,
+                      title: Text(
+                        'Dunda Support Concierge',
+                        style: DundaTypography.titleSm(color: p.onSurface),
+                      ),
+                      content: Text(
+                        'Email: ${DundaStateController.supportEmail}\n'
+                        'Live Chat: 24/7 WhatsApp Support Concierge',
+                        style: DundaTypography.bodyMd(
+                          color: p.onSurfaceVariant,
+                        ),
+                      ),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.of(dlgCtx).pop(),
+                          child: const Text('Close'),
+                        ),
+                      ],
+                    ),
+                  );
+                },
               ),
             ],
           ),
@@ -1318,11 +1501,20 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
   }
 
   Widget _buildFooterSection() {
+    final signedIn = _appState.isSignedIn;
     return Column(
       children: [
         PressableScaleButton(
+          key: const Key('profile_auth_footer_button'),
           pressedScale: 0.96,
-          onTap: () => Navigator.of(context).pushReplacementNamed('/login'),
+          onTap: () {
+            if (signedIn) {
+              _appState.signOut();
+              Navigator.of(context).pushNamed('/login');
+            } else {
+              Navigator.of(context).pushNamed('/login');
+            }
+          },
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 11),
             decoration: BoxDecoration(
@@ -1333,16 +1525,16 @@ class _DundaProfileScreenState extends State<DundaProfileScreen> {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(
-                  Icons.logout_rounded,
+                Icon(
+                  signedIn ? Icons.logout_rounded : Icons.login_rounded,
                   size: 18,
-                  color: DundaColors.error,
+                  color: signedIn ? DundaColors.error : DundaColors.secondary,
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  'Log Out',
+                  signedIn ? 'Log Out' : 'Log In / Sign Up',
                   style: DundaTypography.labelMd(
-                    color: DundaColors.error,
+                    color: signedIn ? DundaColors.error : DundaColors.secondary,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -1589,7 +1781,7 @@ class _DundaEditProfileScreenState extends State<DundaEditProfileScreen> {
     final bottomPadding = MediaQuery.paddingOf(context).bottom;
 
     return Scaffold(
-      backgroundColor: DundaColors.surface,
+      backgroundColor: DundaPalette.of(context).surface,
       body: Stack(
         children: [
           Positioned.fill(
@@ -1722,7 +1914,7 @@ class _DundaEditProfileScreenState extends State<DundaEditProfileScreen> {
                           child: Text(
                             'Save Profile Changes',
                             style: DundaTypography.titleSm(
-                              color: DundaColors.primary,
+                              color: DundaColors.onPrimary,
                               fontWeight: FontWeight.w800,
                             ),
                           ),

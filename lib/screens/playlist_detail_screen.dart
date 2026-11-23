@@ -469,7 +469,7 @@ class _DundaPlaylistDetailScreenState extends State<DundaPlaylistDetailScreen> {
                           overflow: TextOverflow.ellipsis,
                         ),
                         trailing: const Icon(
-                          Icons.add_circle_outline_rounded,
+                          Icons.add_rounded,
                           color: DundaColors.secondary,
                         ),
                         onTap: () {
@@ -545,7 +545,7 @@ class _DundaPlaylistDetailScreenState extends State<DundaPlaylistDetailScreen> {
     final playlist = widget.playlist;
 
     return Scaffold(
-      backgroundColor: DundaColors.surface,
+      backgroundColor: DundaPalette.of(context).surface,
       body: Stack(
         children: [
           Positioned.fill(
@@ -879,7 +879,7 @@ class _DundaPlaylistDetailScreenState extends State<DundaPlaylistDetailScreen> {
                     child: Text(
                       _creatorInitials(playlist.creatorName),
                       style: DundaTypography.labelSm(
-                        color: DundaColors.primary,
+                        color: DundaColors.onPrimary,
                         fontWeight: FontWeight.w800,
                       ).copyWith(fontSize: 9.5),
                     ),
@@ -948,7 +948,7 @@ class _DundaPlaylistDetailScreenState extends State<DundaPlaylistDetailScreen> {
                   const Icon(
                     Icons.play_arrow_rounded,
                     size: 22,
-                    color: DundaColors.primary,
+                    color: DundaColors.onPrimary,
                   ),
                   const SizedBox(width: 6),
                   Flexible(
@@ -957,7 +957,7 @@ class _DundaPlaylistDetailScreenState extends State<DundaPlaylistDetailScreen> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: DundaTypography.titleSm(
-                        color: DundaColors.primary,
+                        color: DundaColors.onPrimary,
                         fontWeight: FontWeight.w700,
                       ),
                     ),

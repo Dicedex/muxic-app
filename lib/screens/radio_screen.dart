@@ -495,19 +495,6 @@ class _DundaRadioScreenState extends State<DundaRadioScreen>
                     ),
                   ),
                   PressableScaleButton(
-                    key: const Key('radio_refresh_button'),
-                    pressedScale: 0.92,
-                    onTap: () => _loadStationsFromWorker(forceRefresh: true),
-                    child: const Padding(
-                      padding: EdgeInsets.all(8),
-                      child: Icon(
-                        Icons.refresh_rounded,
-                        color: DundaColors.onSurface,
-                        size: 22,
-                      ),
-                    ),
-                  ),
-                  PressableScaleButton(
                     pressedScale: 0.92,
                     onTap: _openCategoriesSheet,
                     child: Padding(
@@ -531,7 +518,7 @@ class _DundaRadioScreenState extends State<DundaRadioScreen>
                     child: const Padding(
                       padding: EdgeInsets.all(8),
                       child: Icon(
-                        Icons.favorite_outline_rounded,
+                        Icons.add_rounded,
                         color: DundaColors.onSurface,
                         size: 22,
                       ),
@@ -1523,9 +1510,7 @@ class _DundaRadioScreenState extends State<DundaRadioScreen>
                   child: Padding(
                     padding: const EdgeInsets.all(6),
                     child: Icon(
-                      isFav
-                          ? Icons.check_circle_rounded
-                          : Icons.add_circle_outline_rounded,
+                      isFav ? Icons.check_rounded : Icons.add_rounded,
                       color:
                           isFav ? DundaColors.secondary : DundaColors.onSurface,
                       size: 20,

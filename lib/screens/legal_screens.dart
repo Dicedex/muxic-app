@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../main.dart';
+import '../state/dunda_state_controller.dart';
 import '../widgets/dunda_motion.dart';
 import '../widgets/legal_document_widgets.dart';
 
@@ -190,7 +191,7 @@ class _DundaTermsOfServiceScreenState extends State<DundaTermsOfServiceScreen> {
                 isOpen: _open[5],
                 onTap: () => _toggle(5),
                 body: Text(
-                  'When these Terms are updated, Dunda highlights changes in-app before they take effect. Any service disputes can be resolved directly through legal@dunda.co.zm.',
+                  'When these Terms are updated, Dunda highlights changes in-app before they take effect. Any service disputes can be resolved directly through ${DundaStateController.supportEmail} or WhatsApp Support.',
                   style: DundaTypography.bodyMd(
                     color: DundaColors.onSurfaceVariant,
                   ).copyWith(fontSize: 13, height: 1.625),
@@ -233,7 +234,7 @@ class _DundaTermsOfServiceScreenState extends State<DundaTermsOfServiceScreen> {
                       ),
                     ),
                     Text(
-                      'legal@dunda.co.zm • Response within 24h',
+                      '${DundaStateController.supportEmail} • Response within 24h',
                       style: DundaTypography.bodySm(
                         color: DundaColors.onSurfaceVariant,
                       ),
@@ -246,7 +247,7 @@ class _DundaTermsOfServiceScreenState extends State<DundaTermsOfServiceScreen> {
                   context,
                   title: 'Dunda Legal Desk',
                   message:
-                      'Contact our legal desk at legal@dunda.co.zm or request a full PDF copy of v2025.03 Terms of Service.',
+                      'Contact our legal desk at ${DundaStateController.supportEmail} or WhatsApp Support to request a full PDF copy of v2025.03 Terms of Service.',
                 ),
                 child: Text(
                   'Contact',
@@ -436,7 +437,7 @@ class _DundaMusicRightsScreenState extends State<DundaMusicRightsScreen> {
                 isOpen: _open[4],
                 onTap: () => _toggle(4),
                 body: Text(
-                  'If you own a master recording or composition and spot an uncredited upload, submit a verification notice to rights@dunda.co.zm for priority review within 24 hours.',
+                  'If you own a master recording or composition and spot an uncredited upload, submit a verification notice to ${DundaStateController.supportEmail} for priority review within 24 hours.',
                   style: DundaTypography.bodyMd(
                     color: DundaColors.onSurfaceVariant,
                   ).copyWith(fontSize: 13, height: 1.625),
@@ -479,7 +480,7 @@ class _DundaMusicRightsScreenState extends State<DundaMusicRightsScreen> {
                       ),
                     ),
                     Text(
-                      'rights@dunda.co.zm • Creator Payout & DMCA Desk',
+                      '${DundaStateController.supportEmail} • Creator Payout & DMCA Desk',
                       style: DundaTypography.bodySm(
                         color: DundaColors.onSurfaceVariant,
                       ),
@@ -492,7 +493,7 @@ class _DundaMusicRightsScreenState extends State<DundaMusicRightsScreen> {
                   context,
                   title: 'Music Rights & Takedown Desk',
                   message:
-                      'Send release ISRC codes, distributor claims, or payout inquiries to rights@dunda.co.zm.',
+                      'Send release ISRC codes, distributor claims, or payout inquiries to ${DundaStateController.supportEmail} or WhatsApp Support.',
                 ),
                 child: Text(
                   'Open Desk',

@@ -283,8 +283,8 @@ class _DundaMiniPlayerState extends State<DundaMiniPlayer> {
                                       padding: const EdgeInsets.all(6),
                                       child: Icon(
                                         isSaved
-                                            ? Icons.check_circle_rounded
-                                            : Icons.add_circle_outline_rounded,
+                                            ? Icons.check_rounded
+                                            : Icons.add_rounded,
                                         color: isSaved ? p.accent : p.onSurface,
                                         size: 20,
                                       ),

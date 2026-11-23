@@ -113,7 +113,7 @@ class _DundaCommuteStep2ScreenState extends State<DundaCommuteStep2Screen>
     final bottomPadding = mediaQuery.padding.bottom;
 
     return Scaffold(
-      backgroundColor: DundaColors.surface,
+      backgroundColor: DundaPalette.of(context).surface,
       body: SingleChildScrollView(
         physics: const BouncingScrollPhysics(),
         padding: EdgeInsets.only(
@@ -701,7 +701,8 @@ class _DundaCommuteStep2ScreenState extends State<DundaCommuteStep2Screen>
                           decoration: BoxDecoration(
                             color: DundaColors.secondaryContainer
                                 .withValues(alpha: 0.20),
-                            borderRadius: BorderRadius.circular(12), // rounded-xl
+                            borderRadius:
+                                BorderRadius.circular(12), // rounded-xl
                           ),
                           alignment: Alignment.center,
                           child: const Icon(
@@ -864,7 +865,8 @@ class _DundaCommuteStep2ScreenState extends State<DundaCommuteStep2Screen>
                           height: 40, // h-10
                           decoration: BoxDecoration(
                             color: DundaColors.primary.withValues(alpha: 0.10),
-                            borderRadius: BorderRadius.circular(12), // rounded-xl
+                            borderRadius:
+                                BorderRadius.circular(12), // rounded-xl
                           ),
                           alignment: Alignment.center,
                           child: const Icon(
@@ -923,7 +925,7 @@ class _DundaCommuteStep2ScreenState extends State<DundaCommuteStep2Screen>
                           child: Row(
                             children: [
                               const Icon(
-                                Icons.save_outlined,
+                                Icons.sd_storage_outlined,
                                 size: 16,
                                 color: DundaColors.secondary,
                               ),
@@ -1073,8 +1075,7 @@ class _DundaCommuteStep2ScreenState extends State<DundaCommuteStep2Screen>
                     ).copyWith(height: 1.375), // leading-snug
                     children: [
                       const TextSpan(
-                        text:
-                            'Works without eating your extra airtime on ',
+                        text: 'Works without eating your extra airtime on ',
                       ),
                       TextSpan(
                         text: 'Airtel',

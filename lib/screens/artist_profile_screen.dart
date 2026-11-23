@@ -1,8 +1,10 @@
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../main.dart';
 import '../state/dunda_state_controller.dart';
 import '../widgets/dunda_mini_player.dart';
+import '../widgets/dunda_motion.dart';
 import '../widgets/library_toggle_button.dart';
 import '../widgets/payment_checkout_sheet.dart';
 import '../widgets/swipeable_song_row.dart';
@@ -24,6 +26,7 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
 
   // Interactive state matching toggleFollow() JS
   bool get _isFollowing => _appState.isArtistFollowed('Yo Maps');
+  int _selectedDiscographyTab = 0;
 
   @override
   void initState() {
@@ -194,7 +197,7 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
     final bottomPadding = MediaQuery.of(context).padding.bottom;
 
     return Scaffold(
-      backgroundColor: DundaColors.surface,
+      backgroundColor: DundaPalette.of(context).surface,
       body: Stack(
         children: [
           // Main Scrollable Content (pt-16 pb-safe + inner pb-28)
@@ -339,7 +342,7 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
                         size: 22,
                         defaultColor: DundaColors.onSurfaceVariant,
                         hoverColor: DundaColors.onSurface,
-                        onTap: () {},
+                        onTap: _openArtistOptionsSheet,
                       ),
                     ],
                   ),
@@ -605,7 +608,7 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
                       // Share Button
                       PressableScaleButton(
                         pressedScale: 0.90,
-                        onTap: () {},
+                        onTap: _shareArtistProfile,
                         child: Container(
                           width: 48, // w-12
                           height: 48, // h-12
@@ -922,7 +925,8 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
             ClipRRect(
               borderRadius: BorderRadius.circular(8),
               child: SwipeableSongRow(
-                songKey: 'artist_${_popularTracks[i].rank}_${_popularTracks[i].title}',
+                songKey:
+                    'artist_${_popularTracks[i].rank}_${_popularTracks[i].title}',
                 songTitle: _popularTracks[i].title,
                 child: _ArtistTrackRowItem(
                   track: _popularTracks[i],
@@ -949,58 +953,201 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
 
   /// Section 4: DISCOGRAPHY TABS
   Widget _buildDiscographyTabsSection() {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.only(
-        left: 16, // px-gutter
-        right: 16,
-        bottom: 4, // pb-1
+    final p = DundaPalette.of(context);
+    final tabs = <({String label, IconData? icon, Color? accent})>[
+      (label: 'All (24)', icon: null, accent: null),
+      (label: 'Singles & EPs', icon: null, accent: null),
+      (label: 'Albums (3)', icon: null, accent: null),
+      (
+        label: 'Produced by Yo Maps (18)',
+        icon: Icons.tune_rounded,
+        accent: DundaColors.secondary,
       ),
-      child: Row(
-        children: [
-          // Active tab: All (24)
-          Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 14, // px-3.5
-              vertical: 6, // py-1.5
-            ),
-            decoration: BoxDecoration(
-              color: DundaColors.primaryContainer,
-              borderRadius: BorderRadius.circular(9999),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.15),
-                  blurRadius: 3,
-                  offset: const Offset(0, 1),
+      (label: 'Features', icon: null, accent: null),
+    ];
+
+    final filteredItems = _discographyItemsForTab(_selectedDiscographyTab);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.only(
+            left: 16, // px-gutter
+            right: 16,
+            bottom: 4, // pb-1
+          ),
+          child: Row(
+            children: [
+              for (int i = 0; i < tabs.length; i++) ...[
+                if (i > 0) const SizedBox(width: 4), // gap-space-xs
+                _DiscographyTabPill(
+                  label: tabs[i].label,
+                  leadingIcon: tabs[i].icon,
+                  defaultTextColor: tabs[i].accent,
+                  isActive: _selectedDiscographyTab == i,
+                  onTap: () => setState(() => _selectedDiscographyTab = i),
                 ),
               ],
-            ),
-            child: Text(
-              'All (24)',
-              style: DundaTypography.labelSm(
-                color: DundaColors.onPrimaryContainer,
-              ),
+            ],
+          ),
+        ),
+        if (_selectedDiscographyTab != 0) ...[
+          const SizedBox(height: 12),
+          SizedBox(
+            height: 76,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              itemCount: filteredItems.length,
+              separatorBuilder: (_, __) => const SizedBox(width: 10),
+              itemBuilder: (ctx, idx) {
+                final item = filteredItems[idx];
+                return PressableScaleButton(
+                  pressedScale: 0.96,
+                  onTap: () {
+                    final release = DundaAlbumData.forRelease(
+                      title: item.title,
+                      artist: item.subtitle,
+                      imageUrl: item.imageUrl,
+                    );
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => DundaAlbumDetailScreen(album: release),
+                      ),
+                    );
+                  },
+                  child: Container(
+                    width: 220,
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: p.card,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: p.border.withValues(alpha: 0.6),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(8),
+                          child: SizedBox(
+                            width: 52,
+                            height: 52,
+                            child: DundaNetworkImage(
+                              url: item.imageUrl,
+                              fit: BoxFit.cover,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                item.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: DundaTypography.titleSm(
+                                  color: p.onSurface,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                item.subtitle,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: DundaTypography.bodySm(
+                                  color: p.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
             ),
           ),
-          const SizedBox(width: 4), // gap-space-xs
-
-          const _DiscographyTabPill(label: 'Singles & EPs'),
-          const SizedBox(width: 4),
-
-          const _DiscographyTabPill(label: 'Albums (3)'),
-          const SizedBox(width: 4),
-
-          const _DiscographyTabPill(
-            label: 'Produced by Yo Maps (18)',
-            leadingIcon: Icons.tune_rounded,
-            defaultTextColor: DundaColors.secondary,
-          ),
-          const SizedBox(width: 4),
-
-          const _DiscographyTabPill(label: 'Features'),
         ],
-      ),
+      ],
     );
+  }
+
+  List<DundaCatalogEntry> _discographyItemsForTab(int tabIndex) {
+    switch (tabIndex) {
+      case 1:
+        return [
+          for (final t in _popularTracks.take(4))
+            DundaCatalogEntry(
+              title: t.title,
+              subtitle: 'Single • ${t.streams} streams',
+              imageUrl: t.imageUrl,
+              category: 'Singles',
+            ),
+        ];
+      case 2:
+        return const [
+          DundaCatalogEntry(
+            title: 'My Hero',
+            subtitle: 'Studio Album • 14 tracks',
+            imageUrl: _komandoDeluxeArtUrl,
+            category: 'Albums',
+          ),
+          DundaCatalogEntry(
+            title: 'Try Again',
+            subtitle: 'Studio Album • 12 tracks',
+            imageUrl: _heroStagePhotoUrl,
+            category: 'Albums',
+          ),
+          DundaCatalogEntry(
+            title: 'Komando (Deluxe)',
+            subtitle: 'Platinum LP • 16 tracks',
+            imageUrl: _komandoDeluxeArtUrl,
+            category: 'Albums',
+          ),
+        ];
+      case 3:
+        return [
+          for (final b in _producedBeats)
+            DundaCatalogEntry(
+              title: b.title,
+              subtitle: '${b.artist} • ${b.credit}',
+              imageUrl: b.imageUrl,
+              category: 'Producer Credits',
+            ),
+        ];
+      case 4:
+        return [
+          DundaCatalogEntry(
+            title: 'Fwedede (feat. Yo Maps)',
+            subtitle: 'Dizmo & Jae Cash',
+            imageUrl: _producedBeats.first.imageUrl,
+            category: 'Features',
+          ),
+          DundaCatalogEntry(
+            title: _popularTracks[1].title,
+            subtitle: 'Yo Maps x Top Collaborators',
+            imageUrl: _popularTracks[1].imageUrl,
+            category: 'Features',
+          ),
+        ];
+      default:
+        return [
+          for (final t in _popularTracks)
+            DundaCatalogEntry(
+              title: t.title,
+              subtitle: 'Yo Maps • ${t.streams}',
+              imageUrl: t.imageUrl,
+              category: 'Songs',
+            ),
+        ];
+    }
   }
 
   /// Section 5: PRODUCED BEATS & SOUND LAB (PRODUCER CREDITS)
@@ -1533,6 +1680,133 @@ class _DundaArtistProfileScreenState extends State<DundaArtistProfileScreen> {
       subtitleOverride: '${_appState.currentTrack.artist} • Now Playing',
     );
   }
+
+  void _shareArtistProfile() {
+    const profileUrl = 'https://dunda.fm/artist/yo-maps';
+    Clipboard.setData(const ClipboardData(text: profileUrl));
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Artist profile link copied: $profileUrl'),
+      ),
+    );
+  }
+
+  void _openArtistOptionsSheet() {
+    final p = DundaPalette.of(context);
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: p.cardElevated,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (sheetCtx) {
+        return SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: DundaColors.outlineVariant,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'Yo Maps • Artist Actions',
+                  style: DundaTypography.titleSm(color: p.onSurface),
+                ),
+                const SizedBox(height: 12),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(
+                    _isFollowing
+                        ? Icons.person_remove_rounded
+                        : Icons.person_add_alt_1_rounded,
+                    color: DundaColors.primary,
+                  ),
+                  title: Text(
+                    _isFollowing ? 'Unfollow Yo Maps' : 'Follow Yo Maps',
+                    style: DundaTypography.bodyMd(color: p.onSurface),
+                  ),
+                  onTap: () {
+                    Navigator.of(sheetCtx).pop();
+                    _toggleFollow();
+                  },
+                ),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(
+                    Icons.queue_music_rounded,
+                    color: DundaColors.secondary,
+                  ),
+                  title: Text(
+                    'Browse Top Hits & Credits (42)',
+                    style: DundaTypography.bodyMd(color: p.onSurface),
+                  ),
+                  onTap: () {
+                    Navigator.of(sheetCtx).pop();
+                    _openPopularTracksCatalog();
+                  },
+                ),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(
+                    Icons.confirmation_number_outlined,
+                    color: DundaColors.primary,
+                  ),
+                  title: Text(
+                    'Book Global Unite Festival Pass',
+                    style: DundaTypography.bodyMd(color: p.onSurface),
+                  ),
+                  onTap: () {
+                    Navigator.of(sheetCtx).pop();
+                    _bookFestivalTicket();
+                  },
+                ),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(
+                    Icons.dashboard_customize_rounded,
+                    color: DundaColors.primary,
+                  ),
+                  title: Text(
+                    'Open Artist Portal',
+                    style: DundaTypography.bodyMd(color: p.onSurface),
+                  ),
+                  onTap: () {
+                    Navigator.of(sheetCtx).pop();
+                    Navigator.of(context).pushNamed('/artist-portal');
+                  },
+                ),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(
+                    Icons.share_outlined,
+                    color: DundaColors.onSurfaceVariant,
+                  ),
+                  title: Text(
+                    'Share Artist Profile',
+                    style: DundaTypography.bodyMd(color: p.onSurface),
+                  ),
+                  onTap: () {
+                    Navigator.of(sheetCtx).pop();
+                    _shareArtistProfile();
+                  },
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
 }
 
 class _ArtistTrackData {
@@ -1722,8 +1996,8 @@ class _ArtistTrackRowItemState extends State<_ArtistTrackRowItem> {
                     animation: DundaStateController.instance,
                     builder: (context, _) {
                       final appState = DundaStateController.instance;
-                      final downloaded =
-                          t.hasDownloadedIcon || appState.isSongDownloaded(t.title);
+                      final downloaded = t.hasDownloadedIcon ||
+                          appState.isSongDownloaded(t.title);
                       return Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -1779,7 +2053,7 @@ class _ArtistTrackRowItemState extends State<_ArtistTrackRowItem> {
                         child: const Icon(
                           Icons.play_arrow_rounded,
                           size: 18,
-                          color: DundaColors.primary,
+                          color: DundaColors.onPrimary,
                         ),
                       ),
                     ),
@@ -1798,11 +2072,15 @@ class _DiscographyTabPill extends StatefulWidget {
   final String label;
   final IconData? leadingIcon;
   final Color? defaultTextColor;
+  final bool isActive;
+  final VoidCallback onTap;
 
   const _DiscographyTabPill({
     required this.label,
     this.leadingIcon,
     this.defaultTextColor,
+    this.isActive = false,
+    required this.onTap,
   });
 
   @override
@@ -1814,24 +2092,37 @@ class _DiscographyTabPillState extends State<_DiscographyTabPill> {
 
   @override
   Widget build(BuildContext context) {
-    final textColor = _isHovered
-        ? DundaColors.onSurface
-        : (widget.defaultTextColor ?? DundaColors.onSurfaceVariant);
+    final textColor = widget.isActive
+        ? DundaColors.onPrimaryContainer
+        : (_isHovered
+            ? DundaColors.onSurface
+            : (widget.defaultTextColor ?? DundaColors.onSurfaceVariant));
 
     return MouseRegion(
       onEnter: (_) => setState(() => _isHovered = true),
       onExit: (_) => setState(() => _isHovered = false),
       cursor: SystemMouseCursors.click,
       child: GestureDetector(
-        onTap: () {},
+        onTap: widget.onTap,
         child: Container(
           padding: const EdgeInsets.symmetric(
             horizontal: 14, // px-3.5
             vertical: 6, // py-1.5
           ),
           decoration: BoxDecoration(
-            color: DundaColors.surfaceContainer,
+            color: widget.isActive
+                ? DundaColors.primaryContainer
+                : DundaColors.surfaceContainer,
             borderRadius: BorderRadius.circular(9999),
+            boxShadow: widget.isActive
+                ? [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.15),
+                      blurRadius: 3,
+                      offset: const Offset(0, 1),
+                    ),
+                  ]
+                : null,
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,

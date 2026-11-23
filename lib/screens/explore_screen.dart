@@ -358,8 +358,11 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
 
   final DundaStateController _appState = DundaStateController.instance;
   final FocusNode _searchFocusNode = FocusNode();
+  final TextEditingController _searchController = TextEditingController();
   bool _isSearchFocused = false;
   bool _isAudioIdSpinning = false;
+  String _searchQuery = '';
+  int _selectedSearchFilterIndex = 0;
   Timer? _audioIdTimer;
   late final AnimationController _spinController;
 
@@ -378,6 +381,13 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
         });
       }
     });
+    _searchController.addListener(() {
+      if (!mounted) return;
+      final next = _searchController.text.trim();
+      if (next != _searchQuery) {
+        setState(() => _searchQuery = next);
+      }
+    });
     _spinController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 600),
@@ -388,6 +398,7 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
   void dispose() {
     _appState.removeListener(_onGlobalStateChanged);
     _audioIdTimer?.cancel();
+    _searchController.dispose();
     _searchFocusNode.dispose();
     _spinController.dispose();
     super.dispose();
@@ -426,6 +437,398 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
     });
   }
 
+  void _openVoiceSearchSheet() {
+    final p = DundaPalette.of(context);
+    const voicePresets = <String>[
+      'Yo Maps',
+      'Ba Yubu',
+      'DJ Mzenga',
+      'Amapiano Groove',
+      'Gospel',
+    ];
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: p.cardElevated,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetCtx) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: DundaColors.outlineVariant,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 18),
+                Row(
+                  children: [
+                    Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color: DundaColors.primary.withValues(alpha: 0.16),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.mic_rounded,
+                        color: DundaColors.primary,
+                        size: 26,
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Voice Search Ready',
+                            style: DundaTypography.titleSm(color: p.onSurface),
+                          ),
+                          Text(
+                            'Tap a spoken prompt or say an artist, song, or mood',
+                            style: DundaTypography.bodySm(
+                              color: p.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final phrase in voicePresets)
+                      ActionChip(
+                        avatar: const Icon(
+                          Icons.graphic_eq_rounded,
+                          size: 16,
+                          color: DundaColors.primary,
+                        ),
+                        label: Text(phrase),
+                        backgroundColor: p.card,
+                        onPressed: () {
+                          Navigator.of(sheetCtx).pop();
+                          _searchController.text = phrase;
+                          _searchController.selection = TextSelection.collapsed(
+                            offset: phrase.length,
+                          );
+                        },
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildLiveSearchResultsSection() {
+    final p = DundaPalette.of(context);
+    final q = _searchQuery.toLowerCase();
+    const filterLabels = ['All', 'Songs', 'Artists', 'Beatmakers', 'Genres'];
+
+    final trackMatches = [
+      for (final track in _appState.allTracks)
+        if (track.title.toLowerCase().contains(q) ||
+            track.artist.toLowerCase().contains(q) ||
+            track.genreStationSubtitle.toLowerCase().contains(q))
+          track,
+    ];
+    final chartMatches = [
+      for (final item in _top20ZambiaTracks)
+        if ((item.title.toLowerCase().contains(q) ||
+                item.artist.toLowerCase().contains(q)) &&
+            trackMatches.every(
+              (t) => t.title.toLowerCase() != item.title.toLowerCase(),
+            ))
+          item,
+    ];
+    final beatmakerMatches = [
+      for (final bm in _beatmakers)
+        if (bm.name.toLowerCase().contains(q) ||
+            bm.subtitle.toLowerCase().contains(q))
+          bm,
+    ];
+    final genreMatches = [
+      for (final g in _genreTiles)
+        if (g.title.toLowerCase().contains(q) ||
+            g.badgeText.toLowerCase().contains(q))
+          g,
+    ];
+
+    final showSongs =
+        _selectedSearchFilterIndex == 0 ||
+        _selectedSearchFilterIndex == 1 ||
+        _selectedSearchFilterIndex == 2;
+    final showBeatmakers =
+        _selectedSearchFilterIndex == 0 || _selectedSearchFilterIndex == 3;
+    final showGenres =
+        _selectedSearchFilterIndex == 0 || _selectedSearchFilterIndex == 4;
+
+    final hasResults =
+        (showSongs && (trackMatches.isNotEmpty || chartMatches.isNotEmpty)) ||
+        (showBeatmakers && beatmakerMatches.isNotEmpty) ||
+        (showGenres && genreMatches.isNotEmpty);
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (int i = 0; i < filterLabels.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 8),
+                  _SearchFilterPill(
+                    label: filterLabels[i],
+                    isActive: _selectedSearchFilterIndex == i,
+                    onTap: () =>
+                        setState(() => _selectedSearchFilterIndex = i),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          if (!hasResults)
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: p.card,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Column(
+                children: [
+                  Icon(
+                    Icons.search_off_rounded,
+                    size: 32,
+                    color: p.onSurfaceVariant,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'No matches for "$_searchQuery"',
+                    style: DundaTypography.titleSm(color: p.onSurface),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Try searching another artist, track title, beatmaker, or clear filters.',
+                    textAlign: TextAlign.center,
+                    style: DundaTypography.bodySm(color: p.onSurfaceVariant),
+                  ),
+                ],
+              ),
+            )
+          else ...[
+            if (showSongs &&
+                (trackMatches.isNotEmpty || chartMatches.isNotEmpty)) ...[
+              Text(
+                'TRACKS & ARTISTS',
+                style: DundaTypography.labelSm(color: p.onSurfaceVariant),
+              ),
+              const SizedBox(height: 8),
+              for (final track in trackMatches)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: SizedBox(
+                      width: 44,
+                      height: 44,
+                      child: DundaNetworkImage(
+                        url: track.artworkUrl,
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+                  ),
+                  title: Text(
+                    track.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: DundaTypography.titleSm(color: p.onSurface),
+                  ),
+                  subtitle: Text(
+                    '${track.artist} • ${track.genreStationSubtitle}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: DundaTypography.bodySm(color: p.onSurfaceVariant),
+                  ),
+                  trailing: const Icon(
+                    Icons.play_arrow_rounded,
+                    color: DundaColors.primary,
+                  ),
+                  onTap: () => _appState.selectTrackById(track.id),
+                ),
+            ],
+            if (showSongs && chartMatches.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              for (final item in chartMatches)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: SizedBox(
+                      width: 44,
+                      height: 44,
+                      child: DundaNetworkImage(
+                        url: item.imageUrl,
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+                  ),
+                  title: Text(
+                    item.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: DundaTypography.titleSm(color: p.onSurface),
+                  ),
+                  subtitle: Text(
+                    '${item.artist} • Top 20 Chart #${item.rank}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: DundaTypography.bodySm(color: p.onSurfaceVariant),
+                  ),
+                  trailing: const Icon(
+                    Icons.open_in_new_rounded,
+                    color: DundaColors.secondary,
+                  ),
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => DundaAlbumDetailScreen(
+                          album: DundaAlbumData.forRelease(
+                            title: item.title,
+                            artist: item.artist,
+                            imageUrl: item.imageUrl,
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+            ],
+            if (showBeatmakers && beatmakerMatches.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Text(
+                'BEATMAKERS',
+                style: DundaTypography.labelSm(color: p.onSurfaceVariant),
+              ),
+              const SizedBox(height: 8),
+              for (final bm in beatmakerMatches)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: ClipOval(
+                    child: SizedBox(
+                      width: 44,
+                      height: 44,
+                      child: DundaNetworkImage(
+                        url: bm.imageUrl,
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+                  ),
+                  title: Text(
+                    bm.name,
+                    style: DundaTypography.titleSm(color: p.onSurface),
+                  ),
+                  subtitle: Text(
+                    bm.subtitle,
+                    style: DundaTypography.bodySm(color: p.onSurfaceVariant),
+                  ),
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => DundaCreatorCatalogScreen(
+                          title: '${bm.name} • Studio Catalog',
+                          subtitle: bm.subtitle,
+                          entries: [
+                            for (final t in _top20ZambiaTracks.take(4))
+                              DundaCatalogEntry(
+                                title: t.title,
+                                subtitle: t.artist,
+                                imageUrl: t.imageUrl,
+                                category: 'Produced',
+                              ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+            ],
+            if (showGenres && genreMatches.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Text(
+                'GENRES & MOODS',
+                style: DundaTypography.labelSm(color: p.onSurfaceVariant),
+              ),
+              const SizedBox(height: 8),
+              for (final g in genreMatches)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: SizedBox(
+                      width: 44,
+                      height: 44,
+                      child: DundaNetworkImage(
+                        url: g.imageUrl,
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+                  ),
+                  title: Text(
+                    g.title,
+                    style: DundaTypography.titleSm(color: p.onSurface),
+                  ),
+                  subtitle: Text(
+                    g.badgeText,
+                    style: DundaTypography.bodySm(color: p.onSurfaceVariant),
+                  ),
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => DundaCreatorCatalogScreen(
+                          title: g.title,
+                          subtitle: '${g.badgeText} Curated Picks',
+                          entries: [
+                            for (final t in _top20ZambiaTracks.take(5))
+                              DundaCatalogEntry(
+                                title: t.title,
+                                subtitle: t.artist,
+                                imageUrl: t.imageUrl,
+                                category: g.badgeText,
+                              ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+            ],
+          ],
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final p = DundaPalette.of(context);
@@ -456,16 +859,20 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
                   SliverPadding(
                     padding: EdgeInsets.only(bottom: bottomPadding + 148),
                     sliver: SliverList(
-                      delegate: SliverChildListDelegate([
-                        // 2. LIVE REGIONAL CHARTS CAROUSEL
-                        _buildLiveRegionalChartsSection(),
+                      delegate: SliverChildListDelegate(
+                        _searchQuery.isNotEmpty
+                            ? [_buildLiveSearchResultsSection()]
+                            : [
+                                // 2. LIVE REGIONAL CHARTS CAROUSEL
+                                _buildLiveRegionalChartsSection(),
 
-                        // 3. SEARCH BY PRODUCER / BEATMAKER STRIP
-                        _buildFindByBeatmakerSection(),
+                                // 3. SEARCH BY PRODUCER / BEATMAKER STRIP
+                                _buildFindByBeatmakerSection(),
 
-                        // 4. BROWSE ALL GENRES & MOODS (2-COLUMN GRID)
-                        _buildExploreGenresGridSection(),
-                      ]),
+                                // 4. BROWSE ALL GENRES & MOODS (2-COLUMN GRID)
+                                _buildExploreGenresGridSection(),
+                              ],
+                      ),
                     ),
                   ),
                 ],
@@ -630,6 +1037,7 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
                     const SizedBox(width: 4), // mr-space-xs
                     Expanded(
                       child: TextField(
+                        controller: _searchController,
                         focusNode: _searchFocusNode,
                         style: DundaTypography.bodyMd(
                           color: DundaColors.onSurface,
@@ -647,6 +1055,19 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
                         ),
                       ),
                     ),
+                    if (_searchQuery.isNotEmpty) ...[
+                      GestureDetector(
+                        onTap: _searchController.clear,
+                        child: const Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 4),
+                          child: Icon(
+                            Icons.close_rounded,
+                            size: 18,
+                            color: DundaColors.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                    ],
                     const SizedBox(width: 4), // ml-space-xs
                     // Audio ID Button
                     _AudioIdMicButton(
@@ -656,7 +1077,7 @@ class _DundaExploreScreenState extends State<DundaExploreScreen>
                     const SizedBox(width: 4), // gap-space-xs
                     // Voice Search Button
                     _VoiceSearchCircleButton(
-                      onTap: () {},
+                      onTap: _openVoiceSearchSheet,
                     ),
                   ],
                 ),
@@ -1447,10 +1868,12 @@ class _VoiceSearchCircleButtonState extends State<_VoiceSearchCircleButton> {
 class _SearchFilterPill extends StatefulWidget {
   final String label;
   final bool isActive;
+  final VoidCallback? onTap;
 
   const _SearchFilterPill({
     required this.label,
     required this.isActive,
+    this.onTap,
   });
 
   @override
@@ -1468,7 +1891,7 @@ class _SearchFilterPillState extends State<_SearchFilterPill> {
       cursor: SystemMouseCursors.click,
       child: PressableScaleButton(
         pressedScale: 0.95,
-        onTap: () {},
+        onTap: widget.onTap ?? () {},
         child: Container(
           padding: const EdgeInsets.symmetric(
             horizontal: 12, // px-space-md
@@ -1981,14 +2404,14 @@ class _SongRecognitionSheetState extends State<_SongRecognitionSheet> {
                       children: [
                         const Icon(
                           Icons.play_arrow_rounded,
-                          color: DundaColors.primary,
+                          color: DundaColors.onPrimary,
                           size: 20,
                         ),
                         const SizedBox(width: 6),
                         Text(
                           'Play Track',
                           style: DundaTypography.labelMd(
-                            color: DundaColors.primary,
+                            color: DundaColors.onPrimary,
                             fontWeight: FontWeight.w800,
                           ),
                         ),

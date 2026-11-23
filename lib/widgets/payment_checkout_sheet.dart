@@ -303,7 +303,7 @@ class _DundaPaymentCheckoutSheetState
               selectedColor: DundaColors.secondary,
               backgroundColor: DundaColors.surface,
               labelStyle: DundaTypography.labelMd(
-                color: selected ? DundaColors.primary : DundaColors.onSurface,
+                color: selected ? DundaColors.onPrimary : DundaColors.onSurface,
                 fontWeight: FontWeight.w700,
               ),
               onSelected: (_) => setState(() => _selectedProvider = provider),
@@ -375,7 +375,7 @@ class _DundaPaymentCheckoutSheetState
             child: Text(
               'Continue to Confirmation',
               style: DundaTypography.titleSm(
-                color: DundaColors.primary,
+                color: DundaColors.onPrimary,
                 fontWeight: FontWeight.w800,
               ),
             ),
@@ -470,7 +470,7 @@ class _DundaPaymentCheckoutSheetState
                   child: Text(
                     'Confirm & Pay ${widget.priceLabel}',
                     style: DundaTypography.titleSm(
-                      color: DundaColors.primary,
+                      color: DundaColors.onPrimary,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
@@ -584,7 +584,7 @@ class _DundaPaymentCheckoutSheetState
                   child: Text(
                     'Done',
                     style: DundaTypography.titleSm(
-                      color: DundaColors.primary,
+                      color: DundaColors.onPrimary,
                       fontWeight: FontWeight.w800,
                     ),
                   ),

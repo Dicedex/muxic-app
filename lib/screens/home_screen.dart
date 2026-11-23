@@ -107,6 +107,7 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
     _ensureRadioRotationTimer();
     _startHeroAutoScroll();
     _loadLiveRadioStations();
+    unawaited(_appState.loadSpotifyTracks());
   }
 
   void _startHeroAutoScroll() {
@@ -1107,21 +1108,42 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
                         const EdgeInsets.all(8), // p-space-sm (0.5rem = 8px)
                     child: Builder(
                       builder: (context) {
+                        final hasActiveRadio =
+                            _radioAudio.state.currentStation != null;
                         final rotatedStation = _liveRadioStations.isNotEmpty
                             ? _liveRadioStations[
                                 _radioRotateIndex % _liveRadioStations.length]
                             : null;
                         final activeStation =
                             _radioAudio.state.currentStation ?? rotatedStation;
-                        final isPlaying =
-                            _radioAudio.state.currentStation != null &&
-                                _radioAudio.state.isPlaying;
+                        final isPlaying = hasActiveRadio &&
+                            _radioAudio.state.isPlaying;
+                        final isLoading = hasActiveRadio &&
+                            _radioAudio.state.isLoading;
+                        final isError = hasActiveRadio &&
+                            _radioAudio.state.isError;
                         final freqLabel = activeStation?.frequency ?? 'LIVE FM';
                         final titleLabel = activeStation != null
-                            ? '${activeStation.name} • ${activeStation.subtitle}'
+                            ? (hasActiveRadio
+                                ? '${activeStation.name} • ${activeStation.subtitle}'
+                                : '${activeStation.name} • ${activeStation.subtitle}')
                             : 'Live Radio • Tap to tune in';
 
-                        return Row(
+                        return GestureDetector(
+                          key: hasActiveRadio
+                              ? const Key('home_radio_mini_player')
+                              : const Key('home_radio_discovery_bar'),
+                          onHorizontalDragEnd: hasActiveRadio
+                              ? (details) {
+                                  final v = details.primaryVelocity ?? 0;
+                                  if (v < -120) {
+                                    _radioAudio.playNext();
+                                  } else if (v > 120) {
+                                    _radioAudio.playPrevious();
+                                  }
+                                }
+                              : null,
+                          child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             // Left Radio Info (tap to play / open station detail)
@@ -1133,10 +1155,15 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
                                     Navigator.of(context).pushNamed('/radio');
                                     return;
                                   }
-                                  final playlist = _liveRadioStations.isNotEmpty
-                                      ? _liveRadioStations
-                                      : [activeStation];
-                                  _radioAudio.play(activeStation, playlist);
+                                  final playlist =
+                                      _radioAudio.state.playlist.isNotEmpty
+                                          ? _radioAudio.state.playlist
+                                          : (_liveRadioStations.isNotEmpty
+                                              ? _liveRadioStations
+                                              : [activeStation]);
+                                  if (!hasActiveRadio) {
+                                    _radioAudio.play(activeStation, playlist);
+                                  }
                                   Navigator.of(context).push(
                                     DundaRadioStationScreen.buildRoute(
                                       stationId: activeStation.id,
@@ -1151,7 +1178,7 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
                                 },
                                 child: Row(
                                   children: [
-                                    // Radio Icon Box (w-10 h-10 rounded-lg bg-surface-container-lowest)
+                                    // Radio Icon / Artwork Box
                                     Container(
                                       width: 40,
                                       height: 40,
@@ -1160,26 +1187,65 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
                                             DundaColors.surfaceContainerLowest,
                                         borderRadius: BorderRadius.circular(8),
                                       ),
+                                      clipBehavior: Clip.antiAlias,
                                       child: Stack(
                                         alignment: Alignment.center,
                                         children: [
-                                          _PulseWidget(
-                                            child: Icon(
-                                              isPlaying
-                                                  ? Icons.graphic_eq_rounded
-                                                  : Icons.radio_outlined,
-                                              size: 24,
-                                              color: DundaColors.secondary,
+                                          if (hasActiveRadio &&
+                                              activeStation!.imageUrl
+                                                  .startsWith('http'))
+                                            DundaNetworkImage(
+                                              url: activeStation.imageUrl,
+                                              width: 40,
+                                              height: 40,
+                                              fit: BoxFit.cover,
+                                              errorWidget: _PulseWidget(
+                                                child: Icon(
+                                                  isPlaying
+                                                      ? Icons.graphic_eq_rounded
+                                                      : Icons.radio_outlined,
+                                                  size: 22,
+                                                  color: DundaColors.secondary,
+                                                ),
+                                              ),
+                                            )
+                                          else if (hasActiveRadio &&
+                                              activeStation!.imageUrl.isNotEmpty)
+                                            Image.asset(
+                                              activeStation.imageUrl,
+                                              width: 40,
+                                              height: 40,
+                                              fit: BoxFit.cover,
+                                              errorBuilder: (_, __, ___) =>
+                                                  _PulseWidget(
+                                                child: Icon(
+                                                  isPlaying
+                                                      ? Icons.graphic_eq_rounded
+                                                      : Icons.radio_outlined,
+                                                  size: 22,
+                                                  color: DundaColors.secondary,
+                                                ),
+                                              ),
+                                            )
+                                          else
+                                            _PulseWidget(
+                                              child: Icon(
+                                                isPlaying
+                                                    ? Icons.graphic_eq_rounded
+                                                    : Icons.radio_outlined,
+                                                size: 24,
+                                                color: DundaColors.secondary,
+                                              ),
                                             ),
-                                          ),
-                                          const Positioned(
-                                            top: 4,
-                                            right: 4,
-                                            child: PingDot(
-                                              size: 8,
-                                              color: DundaColors.secondary,
+                                          if (!hasActiveRadio || isPlaying)
+                                            const Positioned(
+                                              top: 4,
+                                              right: 4,
+                                              child: PingDot(
+                                                size: 8,
+                                                color: DundaColors.secondary,
+                                              ),
                                             ),
-                                          ),
                                         ],
                                       ),
                                     ),
@@ -1198,20 +1264,30 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
                                                   vertical: 2, // py-0.5
                                                 ),
                                                 decoration: BoxDecoration(
-                                                  color: DundaColors
-                                                      .secondaryContainer,
+                                                  color: isError
+                                                      ? DundaColors.error
+                                                      : DundaColors
+                                                          .secondaryContainer,
                                                   borderRadius:
                                                       BorderRadius.circular(
                                                           9999),
                                                 ),
                                                 child: Text(
-                                                  isPlaying
-                                                      ? 'LIVE NOW'
+                                                  hasActiveRadio
+                                                      ? (isError
+                                                          ? 'RETRY'
+                                                          : isLoading
+                                                              ? 'LIVE...'
+                                                              : isPlaying
+                                                                  ? 'LIVE NOW'
+                                                                  : 'PAUSED')
                                                       : 'ON AIR',
                                                   style:
                                                       DundaTypography.labelSm(
-                                                    color:
-                                                        DundaColors.onSecondary,
+                                                    color: isError
+                                                        ? DundaColors.onError
+                                                        : DundaColors
+                                                            .onSecondary,
                                                     fontWeight: FontWeight.w700,
                                                     letterSpacing: 0.9,
                                                   ).copyWith(fontSize: 9),
@@ -1270,54 +1346,115 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
                                 ),
                               ),
                             ),
-                            const SizedBox(width: 8),
+                            const SizedBox(width: 6),
 
-                            // Right TUNE IN button
-                            PressableScaleButton(
-                              pressedScale: 0.95,
-                              onTap: () {
-                                Navigator.of(context).pushNamed('/radio');
-                              },
-                              child: Container(
-                                height: 36,
-                                constraints:
-                                    const BoxConstraints(minWidth: 108),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 14,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: DundaColors.secondary,
-                                  borderRadius: BorderRadius.circular(9999),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: const Color(0xFFFFB692)
-                                          .withValues(alpha: 0.30),
-                                      blurRadius: 16,
-                                    ),
-                                  ],
-                                ),
-                                alignment: Alignment.center,
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      'TUNE IN',
-                                      style: DundaTypography.labelMd(
-                                        color: DundaColors.onSecondary,
-                                        fontWeight: FontWeight.w700,
+                            // Right controls: mini player (Prev, Play/Pause, Next, Cancel)
+                            // when a radio station is active, otherwise TUNE IN pill.
+                            if (hasActiveRadio)
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  _HomeRadioMiniButton(
+                                    key: const Key('home_radio_prev_button'),
+                                    icon: Icons.skip_previous_rounded,
+                                    tooltip: 'Previous Station',
+                                    onTap: _radioAudio.playPrevious,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  PressableScaleButton(
+                                    key: const Key(
+                                        'home_radio_play_pause_button'),
+                                    pressedScale: 0.92,
+                                    onTap: _radioAudio.togglePlayPause,
+                                    child: Container(
+                                      width: 32,
+                                      height: 32,
+                                      decoration: const BoxDecoration(
+                                        color: DundaColors.secondary,
+                                        shape: BoxShape.circle,
                                       ),
+                                      alignment: Alignment.center,
+                                      child: isLoading
+                                          ? const SizedBox(
+                                              width: 14,
+                                              height: 14,
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 2,
+                                                color: DundaColors.onPrimary,
+                                              ),
+                                            )
+                                          : Icon(
+                                              isPlaying
+                                                  ? Icons.pause_rounded
+                                                  : Icons.play_arrow_rounded,
+                                              size: 19,
+                                              color: DundaColors.onPrimary,
+                                            ),
                                     ),
-                                    const SizedBox(width: 4), // gap-1
-                                    const Icon(
-                                      Icons.sensors_rounded,
-                                      size: 16,
-                                      color: DundaColors.onSecondary,
-                                    ),
-                                  ],
+                                  ),
+                                  const SizedBox(width: 4),
+                                  _HomeRadioMiniButton(
+                                    key: const Key('home_radio_next_button'),
+                                    icon: Icons.skip_next_rounded,
+                                    tooltip: 'Next Station',
+                                    onTap: _radioAudio.playNext,
+                                  ),
+                                  const SizedBox(width: 2),
+                                  _HomeRadioMiniButton(
+                                    key: const Key('home_radio_cancel_button'),
+                                    icon: Icons.close_rounded,
+                                    tooltip: 'Stop & Close Radio',
+                                    onTap: _radioAudio.stop,
+                                  ),
+                                ],
+                              )
+                            else
+                              PressableScaleButton(
+                                pressedScale: 0.95,
+                                onTap: () {
+                                  Navigator.of(context).pushNamed('/radio');
+                                },
+                                child: Container(
+                                  height: 36,
+                                  constraints:
+                                      const BoxConstraints(minWidth: 108),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 14,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: DundaColors.secondary,
+                                    borderRadius: BorderRadius.circular(9999),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: const Color(0xFFFFB692)
+                                            .withValues(alpha: 0.30),
+                                        blurRadius: 16,
+                                      ),
+                                    ],
+                                  ),
+                                  alignment: Alignment.center,
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        'TUNE IN',
+                                        style: DundaTypography.labelMd(
+                                          color: DundaColors.onSecondary,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 4), // gap-1
+                                      const Icon(
+                                        Icons.sensors_rounded,
+                                        size: 16,
+                                        color: DundaColors.onSecondary,
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
-                            ),
                           ],
+                        ),
                         );
                       },
                     ),
@@ -1569,7 +1706,25 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
               ),
               const SizedBox(width: 8),
               GestureDetector(
-                onTap: () {},
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => DundaCreatorCatalogScreen(
+                        title: 'Jump Back In',
+                        subtitle: 'Your recent streams & listening history',
+                        entries: [
+                          for (final j in _jumpBackItems)
+                            DundaCatalogEntry(
+                              title: j.title,
+                              subtitle: j.subtitle,
+                              imageUrl: j.imageUrl,
+                              category: 'Recent',
+                            ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
                 child: Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 8,
@@ -1846,7 +2001,7 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
                                       child: const Icon(
                                         Icons.play_arrow_rounded,
                                         size: 20,
-                                        color: DundaColors.primary,
+                                        color: DundaColors.onPrimary,
                                       ),
                                     ),
                                   ),
@@ -2401,6 +2556,39 @@ class _DundaHomeScreenState extends State<DundaHomeScreen> {
   }
 }
 
+class _HomeRadioMiniButton extends StatelessWidget {
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onTap;
+
+  const _HomeRadioMiniButton({
+    super.key,
+    required this.icon,
+    required this.tooltip,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: PressableScaleButton(
+        pressedScale: 0.90,
+        onTap: onTap,
+        child: SizedBox(
+          width: 28,
+          height: 32,
+          child: Icon(
+            icon,
+            size: 20,
+            color: DundaColors.secondary,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _JumpBackItemData {
   final String title;
   final String subtitle;
@@ -2568,7 +2756,7 @@ class _JumpBackGridCardState extends State<_JumpBackGridCard> {
                       child: const Icon(
                         Icons.play_arrow_rounded,
                         size: 17,
-                        color: DundaColors.primary,
+                        color: DundaColors.onPrimary,
                       ),
                     ),
                   ),

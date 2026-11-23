@@ -4,6 +4,7 @@ import 'package:audio_session/audio_session.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:just_audio/just_audio.dart';
+import 'media_notification_service.dart';
 import 'radio_http_client.dart';
 
 /// Model representing a radio station returned by the Cloudflare Worker `/radio` endpoint.
@@ -720,8 +721,47 @@ class RadioAudioState {
 /// `just_audio` `AudioPlayer` streaming, playlist cycling (`playNext`/`playPrevious`),
 /// volume, and HLS `/proxy` resolution.
 class RadioAudioController extends ChangeNotifier {
-  RadioAudioController._();
+  RadioAudioController._() {
+    RadioFavoritesController.instance.addListener(_syncRadioMediaNotification);
+  }
   static final RadioAudioController instance = RadioAudioController._();
+
+  void _syncRadioMediaNotification() {
+    final station = _state.currentStation;
+    if (station == null) {
+      if (DundaMediaNotificationService.instance.current?.kind ==
+          DundaMediaKind.radio) {
+        DundaMediaNotificationService.instance.clear();
+      }
+      return;
+    }
+    DundaMediaNotificationService.instance.showOrUpdate(
+      DundaMediaNotificationState(
+        kind: DundaMediaKind.radio,
+        id: station.id,
+        title: station.name,
+        subtitle: '${station.category} • ${station.frequency}',
+        collectionLabel: 'Dunda Radio',
+        artworkUrl: station.imageUrl,
+        isPlaying: _state.isPlaying,
+        isBuffering: _state.isLoading,
+        isLive: true,
+        isFavorite: RadioFavoritesController.instance.isFavorite(station.id),
+      ),
+      onPlay: () => unawaited(resume()),
+      onPause: () => unawaited(pause()),
+      onNext: () => unawaited(playNext()),
+      onPrevious: () => unawaited(playPrevious()),
+      onStop: () => unawaited(stop()),
+      onToggleFavorite: () => RadioFavoritesController.instance.toggle(station),
+    );
+  }
+
+  @override
+  void notifyListeners() {
+    super.notifyListeners();
+    _syncRadioMediaNotification();
+  }
 
   static const String _radioUserAgent =
       'Mozilla/5.0 (Linux; Android 14) DundaRadio/1.0';

@@ -870,7 +870,7 @@ class _DundaRadioStationScreenState extends State<DundaRadioStationScreen>
                       height: 26,
                       child: CircularProgressIndicator(
                         strokeWidth: 2.6,
-                        color: DundaColors.primary,
+                        color: DundaColors.onPrimary,
                       ),
                     )
                   : Icon(
@@ -878,7 +878,7 @@ class _DundaRadioStationScreenState extends State<DundaRadioStationScreen>
                           ? Icons.pause_rounded
                           : Icons.play_arrow_rounded,
                       size: 38,
-                      color: DundaColors.primary,
+                      color: DundaColors.onPrimary,
                     ),
             ),
           ),

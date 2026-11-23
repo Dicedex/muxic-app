@@ -148,7 +148,7 @@ class _DundaSubscriptionScreenState extends State<DundaSubscriptionScreen> {
     final bottomPadding = MediaQuery.paddingOf(context).bottom;
 
     return Scaffold(
-      backgroundColor: DundaColors.surface,
+      backgroundColor: DundaPalette.of(context).surface,
       body: Stack(
         children: [
           Positioned.fill(
@@ -289,8 +289,8 @@ class _DundaSubscriptionScreenState extends State<DundaSubscriptionScreen> {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            DundaColors.secondary,
-            Color(0xFF251694),
+            Color(0xFF14532D),
+            Color(0xFF0A2E1A),
           ],
         ),
         borderRadius: BorderRadius.circular(18),
@@ -318,7 +318,7 @@ class _DundaSubscriptionScreenState extends State<DundaSubscriptionScreen> {
                 child: Text(
                   'ACTIVE PLAN',
                   style: DundaTypography.labelSm(
-                    color: DundaColors.secondary,
+                    color: DundaColors.onPrimary,
                     fontWeight: FontWeight.w800,
                   ).copyWith(letterSpacing: 0.8),
                 ),
@@ -682,7 +682,7 @@ class _DundaSubscriptionScreenState extends State<DundaSubscriptionScreen> {
         child: Text(
           label,
           style: DundaTypography.titleSm(
-            color: DundaColors.primary,
+            color: DundaColors.onPrimary,
             fontWeight: FontWeight.w800,
           ),
         ),

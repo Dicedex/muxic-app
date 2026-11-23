@@ -440,7 +440,7 @@ ThemeData buildDundaTheme({Color? scaffoldBackgroundColor}) {
   );
 }
 
-/// Shared Dark Mode ThemeData factory (#0E0E11 background, #1A1A20 cards, #E9E900 primary).
+/// Shared Dark Mode ThemeData factory (#121212 background, #181818 cards, #1ED760 Spotify Green primary).
 ThemeData buildDundaDarkTheme({Color? scaffoldBackgroundColor}) {
   return ThemeData.dark(useMaterial3: true).copyWith(
     scaffoldBackgroundColor:
@@ -448,7 +448,7 @@ ThemeData buildDundaDarkTheme({Color? scaffoldBackgroundColor}) {
     colorScheme: const ColorScheme.dark(
       primary: DundaDarkColors.primary,
       onPrimary: DundaDarkColors.onPrimary,
-      secondary: Color(0xFF9183FF),
+      secondary: DundaDarkColors.secondary,
       onSecondary: DundaDarkColors.onSecondary,
       surface: DundaDarkColors.surface,
       onSurface: DundaDarkColors.onSurface,

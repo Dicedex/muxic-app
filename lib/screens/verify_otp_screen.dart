@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../main.dart';
+import '../state/dunda_state_controller.dart';
 
 /// Screen 18: Dunda — Verify Your Number (OTP & Listener Profile Setup) Screen
 /// Exact 1:1 conversion of the shared HTML/Tailwind/JS mobile_blank code.
@@ -75,6 +77,118 @@ class _DundaVerifyOtpScreenState extends State<DundaVerifyOtpScreen> {
     });
   }
 
+  void _triggerChannelResend(String channelName) {
+    _resendTimer?.cancel();
+    setState(() {
+      _secondsRemaining = 30;
+    });
+    _resendTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) return;
+      if (_secondsRemaining > 0) {
+        setState(() => _secondsRemaining--);
+      } else {
+        timer.cancel();
+      }
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          'New 4-digit verification code dispatched via $channelName',
+        ),
+      ),
+    );
+  }
+
+  void _openOtpSupportSheet() {
+    final p = DundaPalette.of(context);
+    const supportNumber = DundaStateController.supportPhoneDisplay;
+    const supportEmail = DundaStateController.supportEmail;
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: p.cardElevated,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (sheetCtx) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: DundaColors.outlineVariant,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'WhatsApp Dunda Verification Help',
+                  style: DundaTypography.titleSm(color: p.onSurface),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Reach us on WhatsApp or email $supportEmail.',
+                  style: DundaTypography.bodySm(color: p.onSurfaceVariant),
+                ),
+                const SizedBox(height: 16),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(
+                    Icons.copy_rounded,
+                    color: DundaColors.primary,
+                  ),
+                  title: Text(
+                    'Copy WhatsApp Support Contact',
+                    style: DundaTypography.bodyMd(color: p.onSurface),
+                  ),
+                  subtitle: Text(
+                    'Direct WhatsApp Concierge',
+                    style: DundaTypography.bodySm(color: p.onSurfaceVariant),
+                  ),
+                  onTap: () async {
+                    final messenger = ScaffoldMessenger.of(context);
+                    await Clipboard.setData(
+                      const ClipboardData(text: supportNumber),
+                    );
+                    if (!sheetCtx.mounted) return;
+                    Navigator.of(sheetCtx).pop();
+                    messenger.showSnackBar(
+                      const SnackBar(
+                        content: Text('Copied WhatsApp Support contact to clipboard'),
+                      ),
+                    );
+                  },
+                ),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(
+                    Icons.auto_fix_high_rounded,
+                    color: DundaColors.secondary,
+                  ),
+                  title: Text(
+                    'Auto-Fill Verification Code (5824)',
+                    style: DundaTypography.bodyMd(color: p.onSurface),
+                  ),
+                  onTap: () {
+                    Navigator.of(sheetCtx).pop();
+                    _handleAutofill();
+                  },
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final mediaQuery = MediaQuery.of(context);
@@ -82,7 +196,7 @@ class _DundaVerifyOtpScreenState extends State<DundaVerifyOtpScreen> {
     final bottomPadding = mediaQuery.padding.bottom;
 
     return Scaffold(
-      backgroundColor: DundaColors.surface,
+      backgroundColor: DundaPalette.of(context).surface,
       body: SingleChildScrollView(
         physics: const BouncingScrollPhysics(),
         padding: EdgeInsets.only(
@@ -588,6 +702,7 @@ class _DundaVerifyOtpScreenState extends State<DundaVerifyOtpScreen> {
                   icon: Icons.chat_rounded,
                   iconColor: DundaColors.primary,
                   label: 'Via WhatsApp',
+                  onTap: () => _triggerChannelResend('WhatsApp'),
                 ),
               ),
               const SizedBox(width: 8), // gap-space-sm
@@ -596,6 +711,7 @@ class _DundaVerifyOtpScreenState extends State<DundaVerifyOtpScreen> {
                   icon: Icons.phone_in_talk_rounded,
                   iconColor: DundaColors.secondary,
                   label: 'Call Audio Code',
+                  onTap: () => _triggerChannelResend('Voice Call'),
                 ),
               ),
             ],
@@ -627,10 +743,11 @@ class _DundaVerifyOtpScreenState extends State<DundaVerifyOtpScreen> {
     required IconData icon,
     required Color iconColor,
     required String label,
+    required VoidCallback onTap,
   }) {
     return PressableScaleButton(
       pressedScale: 0.97,
-      onTap: () {},
+      onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(
           horizontal: 8, // px-space-sm
@@ -883,6 +1000,13 @@ class _DundaVerifyOtpScreenState extends State<DundaVerifyOtpScreen> {
               onTapUp: (_) => setState(() => _isVerifyPressed = false),
               onTapCancel: () => setState(() => _isVerifyPressed = false),
               onTap: () {
+                final handle = _handleController.text.trim();
+                final appState = DundaStateController.instance;
+                appState.signIn(
+                  identifier: handle.isNotEmpty
+                      ? (handle.startsWith('@') ? handle : '@$handle')
+                      : null,
+                );
                 Navigator.of(context).pushNamed('/onboarding-step1');
               },
               child: AnimatedScale(
@@ -959,7 +1083,7 @@ class _DundaVerifyOtpScreenState extends State<DundaVerifyOtpScreen> {
 
           // Support Channel Link
           GestureDetector(
-            onTap: () {},
+            onTap: _openOtpSupportSheet,
             child: RichText(
               textAlign: TextAlign.center,
               text: TextSpan(
@@ -969,7 +1093,7 @@ class _DundaVerifyOtpScreenState extends State<DundaVerifyOtpScreen> {
                 children: [
                   const TextSpan(text: "Didn't receive code? "),
                   TextSpan(
-                    text: 'WhatsApp Dunda Support (+260 96 000 DUNDA)',
+                    text: 'WhatsApp Dunda Support',
                     style: DundaTypography.bodySm(
                       color: DundaColors.secondary,
                     ).copyWith(

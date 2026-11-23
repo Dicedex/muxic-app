@@ -211,7 +211,7 @@ class _DundaLibrarySongsScreenState extends State<DundaLibrarySongsScreen> {
     final songs = _filteredSongs;
 
     return Scaffold(
-      backgroundColor: DundaColors.surface,
+      backgroundColor: DundaPalette.of(context).surface,
       body: Stack(
         children: [
           Positioned.fill(
@@ -540,7 +540,7 @@ class _DundaLibrarySongsScreenState extends State<DundaLibrarySongsScreen> {
             ),
             child: const Icon(
               Icons.play_arrow_rounded,
-              color: DundaColors.primary,
+              color: DundaColors.onPrimary,
               size: 26,
             ),
           ),

@@ -1,0 +1,12 @@
+name = "dunda-dsr-reporter"
+main = "worker.mjs"
+compatibility_date = "2025-01-01"
+
+# Runs automatically at 00:00 UTC on the 1st of every month
+[triggers]
+crons = ["0 0 1 * *"]
+
+[vars]
+DUNDA_R2_PUBLIC_URL = "https://media.dundamusic.app"
+DUNDA_RATE_PER_STREAM_ZMW = "0.0650"
+DUNDA_FX_ZMW_PER_USD = "26.00"

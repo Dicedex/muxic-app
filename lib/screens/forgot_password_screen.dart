@@ -1,7 +1,11 @@
 import 'dart:async';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../main.dart';
+import '../services/firebase_auth_service.dart';
+import '../services/radio_http_client.dart';
+import '../state/dunda_state_controller.dart';
 
 enum _DeliveryMode { sms, email }
 
@@ -67,6 +71,17 @@ class _DundaForgotPasswordScreenState extends State<DundaForgotPasswordScreen>
     });
     _spinController.repeat();
 
+    final identifier = _identifierController.text.trim();
+    if (_deliveryMode == _DeliveryMode.email &&
+        !isFlutterTestEnv &&
+        identifier.contains('@')) {
+      unawaited(
+        FirebaseAuthService.instance
+            .sendPasswordResetEmail(identifier)
+            .catchError((_) {}),
+      );
+    }
+
     _sendTimer = Timer(const Duration(milliseconds: 900), () {
       if (!mounted) return;
       _spinController.stop();
@@ -82,8 +97,9 @@ class _DundaForgotPasswordScreenState extends State<DundaForgotPasswordScreen>
     final topPadding = mediaQuery.padding.top;
     final bottomPadding = mediaQuery.padding.bottom;
 
+    final p = DundaPalette.of(context);
     return Scaffold(
-      backgroundColor: DundaColors.surface,
+      backgroundColor: p.surface,
       body: Stack(
         children: [
           // Main Content (`flex flex-col relative w-full flex-grow bg-surface px-margin pt-16 pb-safe`)
@@ -828,7 +844,7 @@ class _DundaForgotPasswordScreenState extends State<DundaForgotPasswordScreen>
           onExit: (_) => setState(() => _isSupportHovered = false),
           cursor: SystemMouseCursors.click,
           child: GestureDetector(
-            onTap: () {},
+            onTap: _openRecoverySupportSheet,
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 150),
               padding: const EdgeInsets.symmetric(
@@ -866,6 +882,127 @@ class _DundaForgotPasswordScreenState extends State<DundaForgotPasswordScreen>
           ),
         ),
       ],
+    );
+  }
+
+  void _openRecoverySupportSheet() {
+    final p = DundaPalette.of(context);
+    const supportNumber = DundaStateController.supportPhoneDisplay;
+    const supportEmail = DundaStateController.supportEmail;
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: p.cardElevated,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (sheetCtx) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: DundaColors.outlineVariant,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Container(
+                      width: 42,
+                      height: 42,
+                      decoration: BoxDecoration(
+                        color: DundaColors.primary.withValues(alpha: 0.14),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.support_agent_rounded,
+                        color: DundaColors.primary,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Dunda Account Recovery Support',
+                            style: DundaTypography.titleSm(color: p.onSurface),
+                          ),
+                          Text(
+                            '$supportEmail • 24/7 WhatsApp Support',
+                            style: DundaTypography.bodySm(
+                              color: p.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(
+                    Icons.copy_rounded,
+                    color: DundaColors.primary,
+                  ),
+                  title: Text(
+                    'Copy WhatsApp Support Contact',
+                    style: DundaTypography.bodyMd(color: p.onSurface),
+                  ),
+                  subtitle: Text(
+                    'Direct WhatsApp Concierge',
+                    style: DundaTypography.bodySm(color: p.onSurfaceVariant),
+                  ),
+                  onTap: () async {
+                    final messenger = ScaffoldMessenger.of(context);
+                    await Clipboard.setData(
+                      const ClipboardData(text: supportNumber),
+                    );
+                    if (!sheetCtx.mounted) return;
+                    Navigator.of(sheetCtx).pop();
+                    messenger.showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                          'WhatsApp Support contact copied to clipboard',
+                        ),
+                      ),
+                    );
+                  },
+                ),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(
+                    Icons.sms_rounded,
+                    color: DundaColors.secondary,
+                  ),
+                  title: Text(
+                    'Resend via Backup SMS Gateway',
+                    style: DundaTypography.bodyMd(color: p.onSurface),
+                  ),
+                  subtitle: Text(
+                    'Triggers secondary Airtel / MTN / Zamtel relay',
+                    style: DundaTypography.bodySm(color: p.onSurfaceVariant),
+                  ),
+                  onTap: () {
+                    Navigator.of(sheetCtx).pop();
+                    _handleSendCode();
+                  },
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }

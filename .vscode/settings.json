@@ -1,7 +1,16 @@
 {
   "dart.flutterSdkPath": "C:\\Users\\User\\develop\\flutter",
+  "dart.sdkPath": "C:\\Users\\User\\develop\\flutter\\bin\\cache\\dart-sdk",
+  "dart.devToolsBrowser": "default",
+  "terminal.integrated.env.windows": {
+    "PATH": "C:\\Users\\User\\develop\\flutter\\bin;C:\\Users\\User\\develop\\flutter\\bin\\cache\\dart-sdk\\bin;${env:PATH}"
+  },
   "java.jdt.ls.java.home": "C:\\Program Files\\Android\\Android Studio\\jbr",
   "java.import.gradle.java.home": "C:\\Program Files\\Android\\Android Studio\\jbr",
   "java.import.gradle.enabled": false,
-  "gradle.autoDetect": "off"
+  "gradle.autoDetect": "off",
+  "git.enabled": true,
+  "git.path": "C:\\Program Files\\Git\\cmd\\git.exe",
+  "git.autoRepositoryDetection": true,
+  "scm.alwaysShowActions": true
 }

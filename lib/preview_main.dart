@@ -2,14 +2,27 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'main.dart';
 import 'previews.dart';
+import 'screens/album_detail_screen.dart';
 import 'screens/artist_profile_screen.dart';
 import 'screens/commute_step2_screen.dart';
+import 'screens/creator_catalog_screen.dart';
 import 'screens/explore_screen.dart';
 import 'screens/forgot_password_screen.dart';
 import 'screens/home_screen.dart';
+import 'screens/legal_screens.dart';
+import 'screens/library_albums_screen.dart';
+import 'screens/library_artists_screen.dart';
+import 'screens/library_playlists_screen.dart';
+import 'screens/library_podcasts_screen.dart';
+import 'screens/library_radio_screen.dart';
 import 'screens/library_screen.dart';
+import 'screens/library_songs_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/music_player_screen.dart';
+import 'screens/playlist_detail_screen.dart';
+import 'screens/podcast_player_screen.dart';
+import 'screens/podcast_screen.dart';
+import 'screens/podcast_show_screen.dart';
 import 'screens/privacy_policy_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/radio_screen.dart';
@@ -17,6 +30,7 @@ import 'screens/radio_station_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/signup_screen.dart';
 import 'screens/soundscape_step1_screen.dart';
+import 'screens/subscription_screen.dart';
 import 'screens/verify_otp_screen.dart';
 import 'screens/vibe_step3_screen.dart';
 import 'widgets/dunda_motion.dart';
@@ -238,12 +252,39 @@ class _DundaPreviewAppState extends State<DundaPreviewApp> {
                             '/home': (_) => const DundaHomeScreen(),
                             '/explore': (_) => const DundaExploreScreen(),
                             '/library': (_) => const DundaLibraryScreen(),
+                            '/library-songs': (_) =>
+                                const DundaLibrarySongsScreen(),
+                            '/library-albums': (_) =>
+                                const DundaLibraryAlbumsScreen(),
+                            '/album': (_) => DundaAlbumDetailScreen(
+                                album: DundaAlbumData.catalog.first),
+                            '/library-artists': (_) =>
+                                const DundaLibraryArtistsScreen(),
+                            '/library-playlists': (_) =>
+                                const DundaLibraryPlaylistsScreen(),
+                            '/library-podcasts': (_) =>
+                                const DundaLibraryPodcastsScreen(),
+                            '/library-radio': (_) =>
+                                const DundaLibraryRadioScreen(),
+                            '/playlist': (_) => DundaPlaylistDetailScreen(
+                                playlist: DundaPlaylistData.catalog.first),
                             '/profile': (_) => const DundaProfileScreen(),
+                            '/edit-profile': (_) =>
+                                const DundaEditProfileScreen(),
+                            '/subscription': (_) =>
+                                const DundaSubscriptionScreen(),
+                            '/creator-catalog': (_) =>
+                                const DundaCreatorCatalogScreen(
+                                    title: 'Creator Catalog'),
                             '/artist': (_) =>
                                 const DundaArtistProfileScreen(),
                             '/settings': (_) => const DundaSettingsScreen(),
                             '/privacy-policy': (_) =>
                                 const DundaPrivacyPolicyScreen(),
+                            '/terms-of-service': (_) =>
+                                const DundaTermsOfServiceScreen(),
+                            '/music-rights': (_) =>
+                                const DundaMusicRightsScreen(),
                             '/forgot-password': (_) =>
                                 const DundaForgotPasswordScreen(),
                             '/login': (_) => const DundaLoginScreen(),
@@ -258,6 +299,11 @@ class _DundaPreviewAppState extends State<DundaPreviewApp> {
                             '/radio': (_) => const DundaRadioScreen(),
                             '/radio-station': (_) =>
                                 const DundaRadioStationScreen(),
+                            '/podcasts': (_) => const DundaPodcastScreen(),
+                            '/podcast-show': (_) =>
+                                const DundaPodcastShowScreen(),
+                            '/podcast-player': (_) =>
+                                const DundaPodcastPlayerScreen(),
                             '/player': (_) => const DundaMusicPlayerScreen(),
                           },
                           ),

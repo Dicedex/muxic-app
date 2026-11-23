@@ -325,7 +325,7 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen>
                           _buildTransportControls(),
                           const SizedBox(height: 16),
 
-                          // Interactive Utility Row (Sleep Timer, Equalizer, Add to Playlist)
+                          // Interactive Utility Row (Sleep Timer, Add to Playlist)
                           _buildPlayerUtilityRow(track),
                           const SizedBox(height: 20),
 
@@ -669,7 +669,7 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen>
               child: Icon(
                 _isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
                 size: 38,
-                color: DundaColors.primary,
+                color: DundaColors.onPrimary,
               ),
             ),
           ),
@@ -720,14 +720,6 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen>
               label: hasTimer ? 'Sleep • $sleepLabel' : 'Sleep Timer',
               isActive: hasTimer,
               onTap: _openSleepTimerSheet,
-            ),
-            const SizedBox(width: 8),
-            _buildUtilityChip(
-              chipKey: const Key('player_eq_button'),
-              icon: Icons.tune_rounded,
-              label: 'EQ • ${_appState.eqPreset}',
-              isActive: _appState.busBassBoost,
-              onTap: _openEqualizerSheet,
             ),
             const SizedBox(width: 8),
             _buildUtilityChip(
@@ -783,13 +775,13 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen>
             Icon(
               icon,
               size: 16,
-              color: isActive ? DundaColors.primary : DundaColors.secondary,
+              color: isActive ? DundaColors.onPrimary : DundaColors.secondary,
             ),
             const SizedBox(width: 6),
             Text(
               label,
               style: DundaTypography.labelMd(
-                color: isActive ? DundaColors.primary : DundaColors.onSurface,
+                color: isActive ? DundaColors.onPrimary : DundaColors.onSurface,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -894,109 +886,6 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen>
     );
   }
 
-  void _openEqualizerSheet() {
-    const presets = ['Acoustic', 'Zed Bass', 'Vocal Clarity', 'Late Night'];
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: DundaColors.surfaceContainer,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (sheetCtx) {
-        return StatefulBuilder(
-          builder: (_, setModalState) {
-            final currentEq = _appState.eqPreset;
-            final bassOn = _appState.busBassBoost;
-            return SafeArea(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(20, 14, 20, 22),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Center(
-                      child: Container(
-                        width: 40,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: DundaColors.surfaceDim,
-                          borderRadius: BorderRadius.circular(9999),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    Text(
-                      'Equalizer & Audio Output',
-                      style: DundaTypography.headlineMd(
-                        color: DundaColors.onSurface,
-                      ).copyWith(fontWeight: FontWeight.w800),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Output: Phone Speaker • ${_appState.playerQualityBadge} Hi-Fi',
-                      style: DundaTypography.bodySm(
-                        color: DundaColors.secondary,
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        for (final preset in presets)
-                          ChoiceChip(
-                            key: Key('eq_preset_${preset.replaceAll(' ', '_')}'),
-                            label: Text(preset),
-                            selected: currentEq == preset,
-                            selectedColor: DundaColors.secondary,
-                            labelStyle: DundaTypography.labelMd(
-                              color: currentEq == preset
-                                  ? DundaColors.primary
-                                  : DundaColors.onSurface,
-                              fontWeight: FontWeight.w700,
-                            ),
-                            onSelected: (_) {
-                              _appState.setEqPreset(preset);
-                              setModalState(() {});
-                            },
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 14),
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(
-                        'Bus & Speaker Bass Boost',
-                        style: DundaTypography.titleSm(
-                          color: DundaColors.onSurface,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      subtitle: Text(
-                        'Enhances vocals and sub-bass outdoors',
-                        style: DundaTypography.bodySm(
-                          color: DundaColors.onSurfaceVariant,
-                        ),
-                      ),
-                      value: bassOn,
-                      activeThumbColor: DundaColors.secondary,
-                      activeTrackColor: DundaColors.primaryContainer,
-                      onChanged: (_) {
-                        _appState.toggleBusBassBoost();
-                        setModalState(() {});
-                      },
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
-        );
-      },
-    );
-  }
-
   Widget _buildModeIconButton({
     required IconData icon,
     required bool isActive,
@@ -1078,7 +967,7 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen>
                         overflow: TextOverflow.ellipsis,
                         style: DundaTypography.labelMd(
                           color: _activeBottomTab == 0
-                              ? DundaColors.primary
+                              ? DundaColors.onPrimary
                               : DundaColors.onSurfaceVariant,
                           fontWeight: FontWeight.w700,
                         ),
@@ -1106,7 +995,7 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen>
                         overflow: TextOverflow.ellipsis,
                         style: DundaTypography.labelMd(
                           color: _activeBottomTab == 1
-                              ? DundaColors.primary
+                              ? DundaColors.onPrimary
                               : DundaColors.onSurfaceVariant,
                           fontWeight: FontWeight.w700,
                         ),
@@ -1174,8 +1063,8 @@ class _DundaMusicPlayerScreenState extends State<DundaMusicPlayerScreen>
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              DundaColors.secondary,
-              Color(0xFF251694),
+              Color(0xFF14532D),
+              Color(0xFF0A2E1A),
             ],
           ),
           borderRadius: BorderRadius.circular(20),
@@ -1571,16 +1460,16 @@ class _FullScreenLyricsView extends StatelessWidget {
             .clamp(0, lines.length - 1);
 
         return Scaffold(
-          backgroundColor: DundaColors.secondary,
+          backgroundColor: const Color(0xFF0A2E1A),
           body: Container(
             decoration: const BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  DundaColors.secondary,
-                  Color(0xFF23158D),
-                  Color(0xFF140B57),
+                  Color(0xFF14532D),
+                  Color(0xFF0D3820),
+                  Color(0xFF071F12),
                 ],
               ),
             ),
@@ -1805,7 +1694,7 @@ class _FullScreenLyricsView extends StatelessWidget {
                                         ? Icons.pause_rounded
                                         : Icons.play_arrow_rounded,
                                     size: 32,
-                                    color: DundaColors.secondary,
+                                    color: DundaColors.onPrimary,
                                   ),
                                 ),
                               ),

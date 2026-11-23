@@ -1,6 +1,7 @@
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import '../main.dart';
+import '../state/dunda_state_controller.dart';
 
 /// Screen 13: Dunda — Welcome Back / Sign In Screen
 /// Exact 1:1 conversion of the shared HTML/Tailwind/JS mobile_stack code.
@@ -31,10 +32,15 @@ class _DundaLoginScreenState extends State<DundaLoginScreen> {
   bool _isGoogleHovered = false;
   bool _isGooglePressed = false;
   bool _isCreateAccountHovered = false;
+  String? _errorMessage;
+  String _lastIdentifierText = '';
+  String _lastPasswordText = '';
 
   @override
   void initState() {
     super.initState();
+    _identifierController.addListener(_clearError);
+    _passwordController.addListener(_clearError);
     _identifierFocusNode.addListener(() {
       if (mounted) {
         setState(() => _isIdentifierFocused = _identifierFocusNode.hasFocus);
@@ -47,8 +53,22 @@ class _DundaLoginScreenState extends State<DundaLoginScreen> {
     });
   }
 
+  void _clearError() {
+    final nextId = _identifierController.text;
+    final nextPwd = _passwordController.text;
+    final textChanged =
+        nextId != _lastIdentifierText || nextPwd != _lastPasswordText;
+    _lastIdentifierText = nextId;
+    _lastPasswordText = nextPwd;
+    if (textChanged && _errorMessage != null && mounted) {
+      setState(() => _errorMessage = null);
+    }
+  }
+
   @override
   void dispose() {
+    _identifierController.removeListener(_clearError);
+    _passwordController.removeListener(_clearError);
     _identifierController.dispose();
     _passwordController.dispose();
     _identifierFocusNode.dispose();
@@ -62,8 +82,47 @@ class _DundaLoginScreenState extends State<DundaLoginScreen> {
     });
   }
 
-  void _handleSignIn() {
-    Navigator.of(context).pushNamedAndRemoveUntil('/home', (route) => false);
+  Future<void> _handleSignIn({String? provider}) async {
+    final identifier = _identifierController.text.trim();
+    if (provider == null) {
+      if (identifier.isEmpty) {
+        setState(() {
+          _errorMessage = 'Enter your mobile number or email address';
+        });
+        _identifierFocusNode.requestFocus();
+        return;
+      }
+      if (_passwordController.text.length < 6) {
+        setState(() {
+          _errorMessage = 'Password must be at least 6 characters';
+        });
+        _passwordFocusNode.requestFocus();
+        return;
+      }
+      final authError =
+          await DundaStateController.instance.authenticateWithFirebase(
+        identifier: identifier,
+        password: _passwordController.text,
+      );
+      if (!mounted) return;
+      if (authError != null) {
+        setState(() {
+          _errorMessage = authError;
+        });
+        return;
+      }
+    } else {
+      DundaStateController.instance.signIn(
+        identifier: identifier,
+        providerLabel: provider,
+      );
+    }
+
+    if (Navigator.of(context).canPop()) {
+      Navigator.of(context).pop();
+    } else {
+      Navigator.of(context).pushNamedAndRemoveUntil('/home', (route) => false);
+    }
   }
 
   @override
@@ -73,7 +132,7 @@ class _DundaLoginScreenState extends State<DundaLoginScreen> {
     final bottomPadding = mediaQuery.padding.bottom;
 
     return Scaffold(
-      backgroundColor: DundaColors.surface,
+      backgroundColor: DundaPalette.of(context).surface,
       body: Stack(
         children: [
           // Main Scrollable Form Content (`flex flex-col relative w-full flex-grow bg-surface px-margin pt-16 pb-safe`)
@@ -486,7 +545,22 @@ class _DundaLoginScreenState extends State<DundaLoginScreen> {
               ),
             ),
           ),
-          const SizedBox(height: 36), // gap-y-5 + mt-4
+          const SizedBox(height: 16),
+          if (_errorMessage != null) ...[
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                color: DundaColors.error.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Text(
+                _errorMessage!,
+                style: DundaTypography.bodySm(color: DundaColors.error),
+              ),
+            ),
+            const SizedBox(height: 14),
+          ] else
+            const SizedBox(height: 20),
 
           // Primary Electric Emerald Action Button (`Sign In`)
           MouseRegion(
@@ -585,7 +659,7 @@ class _DundaLoginScreenState extends State<DundaLoginScreen> {
               onTapDown: (_) => setState(() => _isWhatsAppPressed = true),
               onTapUp: (_) => setState(() => _isWhatsAppPressed = false),
               onTapCancel: () => setState(() => _isWhatsAppPressed = false),
-              onTap: _handleSignIn,
+              onTap: () => _handleSignIn(provider: 'WhatsApp'),
               child: AnimatedScale(
                 scale: _isWhatsAppPressed ? 0.98 : 1.0,
                 duration: const Duration(milliseconds: 200),
@@ -638,7 +712,7 @@ class _DundaLoginScreenState extends State<DundaLoginScreen> {
               onTapDown: (_) => setState(() => _isGooglePressed = true),
               onTapUp: (_) => setState(() => _isGooglePressed = false),
               onTapCancel: () => setState(() => _isGooglePressed = false),
-              onTap: _handleSignIn,
+              onTap: () => _handleSignIn(provider: 'Google'),
               child: AnimatedScale(
                 scale: _isGooglePressed ? 0.98 : 1.0,
                 duration: const Duration(milliseconds: 200),

@@ -566,7 +566,7 @@ class _DundaAlbumDetailScreenState extends State<DundaAlbumDetailScreen> {
     final album = widget.album;
 
     return Scaffold(
-      backgroundColor: DundaColors.surface,
+      backgroundColor: DundaPalette.of(context).surface,
       body: Stack(
         children: [
           Positioned.fill(
@@ -868,7 +868,7 @@ class _DundaAlbumDetailScreenState extends State<DundaAlbumDetailScreen> {
                   const Icon(
                     Icons.play_arrow_rounded,
                     size: 22,
-                    color: DundaColors.primary,
+                    color: DundaColors.onPrimary,
                   ),
                   const SizedBox(width: 6),
                   Flexible(
@@ -877,7 +877,7 @@ class _DundaAlbumDetailScreenState extends State<DundaAlbumDetailScreen> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: DundaTypography.titleSm(
-                        color: DundaColors.primary,
+                        color: DundaColors.onPrimary,
                         fontWeight: FontWeight.w700,
                       ),
                     ),

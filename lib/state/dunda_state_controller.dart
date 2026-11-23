@@ -1,4 +1,9 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
+import '../services/firebase_auth_service.dart';
+import '../services/media_notification_service.dart';
+import '../services/radio_http_client.dart';
+import '../services/spotify_api_service.dart';
 
 /// Represents a song entry stored inside a playlist.
 class DundaPlaylistSongEntry {
@@ -50,6 +55,7 @@ class DundaTrack {
   final String genreStationSubtitle;
   final String artworkUrl;
   final int durationSeconds;
+  final String? previewUrl;
 
   const DundaTrack({
     required this.id,
@@ -60,7 +66,74 @@ class DundaTrack {
     required this.genreStationSubtitle,
     required this.artworkUrl,
     this.durationSeconds = 222,
+    this.previewUrl,
   });
+
+  factory DundaTrack.fromJson(Map<String, dynamic> json) {
+    final trackMap =
+        json['track'] is Map ? Map<String, dynamic>.from(json['track'] as Map) : json;
+    final rawTitle =
+        (trackMap['title'] ?? trackMap['name'] ?? '').toString().trim();
+    final title = rawTitle.isEmpty ? 'Untitled Track' : rawTitle;
+
+    String artist = (trackMap['artist'] ?? '').toString().trim();
+    if (artist.isEmpty && trackMap['artists'] is List) {
+      final names = (trackMap['artists'] as List)
+          .map((a) => a is Map ? (a['name'] ?? '').toString().trim() : '')
+          .where((s) => s.isNotEmpty)
+          .toList();
+      if (names.isNotEmpty) artist = names.join(', ');
+    }
+    if (artist.isEmpty) artist = 'Spotify Artist';
+
+    final albumMap =
+        trackMap['album'] is Map ? Map<String, dynamic>.from(trackMap['album'] as Map) : null;
+    final albumName = (albumMap?['name'] ?? '').toString().trim();
+
+    String artworkUrl = (trackMap['artworkUrl'] ?? '').toString().trim();
+    if (artworkUrl.isEmpty && albumMap?['images'] is List) {
+      for (final img in (albumMap!['images'] as List)) {
+        if (img is Map && (img['url'] ?? '').toString().trim().isNotEmpty) {
+          artworkUrl = img['url'].toString().trim();
+          break;
+        }
+      }
+    }
+
+    int durationSeconds = 210;
+    if (trackMap['durationSeconds'] is num) {
+      durationSeconds = (trackMap['durationSeconds'] as num).round().clamp(30, 3600);
+    } else if (trackMap['duration_ms'] is num) {
+      final ms = (trackMap['duration_ms'] as num).toDouble();
+      if (ms > 0) durationSeconds = (ms / 1000).round().clamp(30, 3600);
+    }
+
+    final rawId = (trackMap['id'] ?? '').toString().trim();
+    final id = rawId.isNotEmpty
+        ? rawId
+        : 'sp_${title.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '_')}';
+
+    final primaryArtist = artist.split(',').first.trim();
+    final shortTitle = (trackMap['shortMiniPlayerTitle'] ?? '').toString().trim();
+
+    return DundaTrack(
+      id: id,
+      title: title,
+      shortMiniPlayerTitle:
+          shortTitle.isNotEmpty ? shortTitle : '$primaryArtist - $title',
+      artist: artist,
+      producerCredit: (trackMap['producerCredit'] ?? '').toString().trim().isNotEmpty
+          ? trackMap['producerCredit'].toString().trim()
+          : (albumName.isNotEmpty ? 'Album: $albumName' : 'Spotify Feed'),
+      genreStationSubtitle:
+          (trackMap['genreStationSubtitle'] ?? '').toString().trim().isNotEmpty
+              ? trackMap['genreStationSubtitle'].toString().trim()
+              : (albumName.isNotEmpty ? '$albumName • Spotify' : 'Spotify Live Feed'),
+      artworkUrl: artworkUrl,
+      durationSeconds: durationSeconds,
+      previewUrl: (trackMap['previewUrl'] ?? trackMap['preview_url'])?.toString(),
+    );
+  }
 
   String get formattedDuration {
     final mins = (durationSeconds ~/ 60).toString().padLeft(2, '0');
@@ -135,6 +208,9 @@ class DundaStateController extends ChangeNotifier {
   DundaStateController._internal();
 
   static final DundaStateController instance = DundaStateController._internal();
+
+  static const String supportEmail = 'support.dunda@gmail.com';
+  static const String supportPhoneDisplay = '+260 966537340 | 971838038';
 
   // ---------------------------------------------------------------------------
   // 1. Catalog of Tracks
@@ -216,6 +292,42 @@ class DundaStateController extends ChangeNotifier {
   bool _isShuffleEnabled = false;
   bool _isRepeatEnabled = false;
   double _playbackProgress = 0.40; // 40% default on Mini-Player
+  Timer? _playbackTicker;
+
+  void _syncPlaybackTicker() {
+    if (isFlutterTestEnv) return;
+    if (_isPlaying && _isMiniPlayerVisible) {
+      _playbackTicker ??=
+          Timer.periodic(const Duration(seconds: 1), (_) => _onPlaybackTick());
+    } else {
+      _playbackTicker?.cancel();
+      _playbackTicker = null;
+    }
+  }
+
+  void _onPlaybackTick() {
+    if (!_isPlaying || !_isMiniPlayerVisible) {
+      _playbackTicker?.cancel();
+      _playbackTicker = null;
+      return;
+    }
+    final durationSecs = currentTrack.durationSeconds;
+    if (durationSecs <= 0) return;
+    final nextProgress = _playbackProgress + (1.0 / durationSecs);
+    if (nextProgress >= 1.0) {
+      if (_isRepeatEnabled) {
+        _playbackProgress = 0.0;
+        notifyListeners();
+        _syncMusicNotification();
+      } else {
+        nextTrack();
+      }
+    } else {
+      _playbackProgress = nextProgress;
+      notifyListeners();
+      _syncMusicNotification();
+    }
+  }
   static const List<String> _defaultSavedSongKeys = [
     'aweah',
     'aweah (acoustic vip)',
@@ -284,18 +396,14 @@ class DundaStateController extends ChangeNotifier {
     ),
   ];
 
-  static const List<String> _defaultSavedPodcastIds = [
-    'show_1',
-    'ep_145',
-    'ep_142',
-    'show_3',
-  ];
+  static const List<String> _defaultSavedPodcastIds = [];
 
   final Set<String> _likedTrackIds = {'aweah_vip'};
   Set<String>? _savedSongKeys;
   Set<String>? _savedAlbumIds;
   Set<String>? _savedPlaylistIds;
   Set<String>? _savedPodcastIds;
+  final Map<String, DundaLibraryPodcastItem> _customSavedPodcasts = {};
   Set<String>? _downloadedSongKeys;
   Set<String>? _downloadedAlbumIds;
   Set<String>? _downloadedPlaylistIds;
@@ -312,15 +420,33 @@ class DundaStateController extends ChangeNotifier {
       _savedPlaylistIds ??= Set<String>.from(_defaultSavedPlaylistIds);
   Set<String> get _savedPodcasts =>
       _savedPodcastIds ??= Set<String>.from(_defaultSavedPodcastIds);
-  List<DundaLibraryPodcastItem> get savedPodcasts => catalogLibraryPodcasts
-      .where((item) => _savedPodcasts.contains(item.id))
-      .toList();
+
+  List<DundaLibraryPodcastItem> get savedPodcasts {
+    final result = <DundaLibraryPodcastItem>[];
+    final seen = <String>{};
+    for (final item in catalogLibraryPodcasts) {
+      if (_savedPodcasts.contains(item.id) && seen.add(item.id)) {
+        result.add(item);
+      }
+    }
+    for (final entry in _customSavedPodcasts.entries) {
+      if (_savedPodcasts.contains(entry.key) && seen.add(entry.key)) {
+        result.add(entry.value);
+      }
+    }
+    return result;
+  }
+
   bool isPodcastSaved(String id) => _savedPodcasts.contains(id);
-  void toggleSavePodcast(String id) {
+
+  void toggleSavePodcast(String id, {DundaLibraryPodcastItem? customItem}) {
     if (_savedPodcasts.contains(id)) {
       _savedPodcasts.remove(id);
     } else {
       _savedPodcasts.add(id);
+      if (customItem != null) {
+        _customSavedPodcasts[id] = customItem;
+      }
     }
     notifyListeners();
   }
@@ -335,7 +461,61 @@ class DundaStateController extends ChangeNotifier {
 
   static String _normalizeSongKey(String title) => title.trim().toLowerCase();
 
-  DundaTrack get currentTrack => catalogTracks[_currentTrackIndex];
+  List<DundaTrack>? _externalTrackItems;
+  List<DundaTrack> get _externalTracks => _externalTrackItems ??= <DundaTrack>[];
+  bool _hasLoadedSpotifyFeed = false;
+
+  List<DundaTrack> get allTracks =>
+      List<DundaTrack>.unmodifiable([...catalogTracks, ..._externalTracks]);
+  List<DundaTrack> get spotifyTracks =>
+      List<DundaTrack>.unmodifiable(_externalTracks);
+
+  void mergeExternalTracks(Iterable<DundaTrack> incoming) {
+    final existingIds = allTracks.map((t) => t.id).toSet();
+    bool changed = false;
+    for (final track in incoming) {
+      if (track.title.trim().isEmpty || existingIds.contains(track.id)) {
+        continue;
+      }
+      _externalTracks.add(track);
+      existingIds.add(track.id);
+      changed = true;
+    }
+    if (changed) notifyListeners();
+  }
+
+  Future<int> loadSpotifyTracks({
+    String? userAccessToken,
+    String query = '',
+    SpotifyApiService? service,
+  }) async {
+    if (service == null && isFlutterTestEnv) return 0;
+    final cleanQuery = query.trim();
+    if (_hasLoadedSpotifyFeed &&
+        cleanQuery.isEmpty &&
+        (userAccessToken ?? '').trim().isEmpty) {
+      return _externalTracks.length;
+    }
+    try {
+      final api = service ?? SpotifyApiService();
+      final fetched = cleanQuery.isNotEmpty
+          ? await api.searchTracks(cleanQuery)
+          : ((userAccessToken ?? '').trim().isNotEmpty
+              ? await api.fetchTopTracks(userAccessToken: userAccessToken)
+              : await api.fetchFeaturedTracks());
+      if (cleanQuery.isEmpty) _hasLoadedSpotifyFeed = true;
+      mergeExternalTracks(fetched);
+      return fetched.length;
+    } catch (_) {
+      return 0;
+    }
+  }
+
+  DundaTrack get currentTrack {
+    final tracks = allTracks;
+    final safeIdx = _currentTrackIndex.clamp(0, tracks.length - 1);
+    return tracks[safeIdx];
+  }
   int get currentTrackIndex => _currentTrackIndex;
   bool get isPlaying => _isPlaying;
   bool get isShuffleEnabled => _isShuffleEnabled;
@@ -373,17 +553,54 @@ class DundaStateController extends ChangeNotifier {
     return '$mins:$secs';
   }
 
+  void _syncMusicNotification() {
+    if (!_isMiniPlayerVisible) return;
+    final track = currentTrack;
+    final durationMs = track.durationSeconds * 1000;
+    final positionMs = (durationMs * _playbackProgress).round();
+    DundaMediaNotificationService.instance.showOrUpdate(
+      DundaMediaNotificationState(
+        kind: DundaMediaKind.music,
+        id: track.id,
+        title: track.title,
+        subtitle: track.artist,
+        collectionLabel: track.genreStationSubtitle,
+        artworkUrl: track.artworkUrl,
+        isPlaying: _isPlaying,
+        isLive: false,
+        isFavorite: isTrackLiked(track.id),
+        durationMs: durationMs,
+        positionMs: positionMs,
+      ),
+      onPlay: () => setPlaying(true),
+      onPause: () => setPlaying(false),
+      onNext: nextTrack,
+      onPrevious: previousTrack,
+      onStop: dismissMiniPlayer,
+      onToggleFavorite: toggleLikeCurrentTrack,
+      onSeekTo: (pos) {
+        if (track.durationSeconds > 0) {
+          seekToFraction(pos.inMilliseconds / (track.durationSeconds * 1000.0));
+        }
+      },
+    );
+  }
+
   void togglePlayPause() {
     _isPlaying = !_isPlaying;
     if (_isPlaying) _isMiniPlayerVisible = true;
+    _syncPlaybackTicker();
     notifyListeners();
+    _syncMusicNotification();
   }
 
   void setPlaying(bool playing) {
     if (_isPlaying != playing || (playing && !_isMiniPlayerVisible)) {
       _isPlaying = playing;
       if (playing) _isMiniPlayerVisible = true;
+      _syncPlaybackTicker();
       notifyListeners();
+      _syncMusicNotification();
     }
   }
 
@@ -391,21 +608,29 @@ class DundaStateController extends ChangeNotifier {
   void dismissMiniPlayer() {
     _isPlaying = false;
     _isMiniPlayerVisible = false;
+    _syncPlaybackTicker();
     notifyListeners();
+    if (DundaMediaNotificationService.instance.current?.kind ==
+        DundaMediaKind.music) {
+      DundaMediaNotificationService.instance.clear();
+    }
   }
 
   void selectTrackById(String trackId, {bool autoPlay = true}) {
-    final idx = catalogTracks.indexWhere((t) => t.id == trackId);
+    final idx = allTracks.indexWhere((t) => t.id == trackId);
     if (idx != -1) {
       _currentTrackIndex = idx;
       _isMiniPlayerVisible = true;
       if (autoPlay) _isPlaying = true;
+      _syncPlaybackTicker();
       notifyListeners();
+      _syncMusicNotification();
     }
   }
 
   void selectTrackByIndex(int index, {bool autoPlay = true}) {
-    if (index < 0 || index >= catalogTracks.length) return;
+    final tracks = allTracks;
+    if (index < 0 || index >= tracks.length) return;
     if (_currentTrackIndex == index &&
         (!autoPlay || (_isPlaying && _isMiniPlayerVisible))) {
       return;
@@ -414,12 +639,14 @@ class DundaStateController extends ChangeNotifier {
     _playbackProgress = 0.0;
     _isMiniPlayerVisible = true;
     if (autoPlay) _isPlaying = true;
+    _syncPlaybackTicker();
     notifyListeners();
+    _syncMusicNotification();
   }
 
   void selectTrackByTitle(String titleQuery, {bool autoPlay = true}) {
     final normalized = titleQuery.toLowerCase();
-    final idx = catalogTracks.indexWhere(
+    final idx = allTracks.indexWhere(
       (t) =>
           t.title.toLowerCase().contains(normalized) ||
           normalized.contains(t.title.toLowerCase()),
@@ -429,29 +656,36 @@ class DundaStateController extends ChangeNotifier {
     }
     _isMiniPlayerVisible = true;
     if (autoPlay) _isPlaying = true;
+    _syncPlaybackTicker();
     notifyListeners();
+    _syncMusicNotification();
   }
 
   void nextTrack() {
-    _currentTrackIndex = (_currentTrackIndex + 1) % catalogTracks.length;
+    _currentTrackIndex = (_currentTrackIndex + 1) % allTracks.length;
     _playbackProgress = 0.0;
     _isMiniPlayerVisible = true;
     _isPlaying = true;
+    _syncPlaybackTicker();
     notifyListeners();
+    _syncMusicNotification();
   }
 
   void previousTrack() {
-    _currentTrackIndex =
-        (_currentTrackIndex - 1 + catalogTracks.length) % catalogTracks.length;
+    final len = allTracks.length;
+    _currentTrackIndex = (_currentTrackIndex - 1 + len) % len;
     _playbackProgress = 0.0;
     _isMiniPlayerVisible = true;
     _isPlaying = true;
+    _syncPlaybackTicker();
     notifyListeners();
+    _syncMusicNotification();
   }
 
   void seekToFraction(double fraction) {
     _playbackProgress = fraction.clamp(0.0, 1.0);
     notifyListeners();
+    _syncMusicNotification();
   }
 
   void toggleShuffle() {
@@ -484,6 +718,7 @@ class DundaStateController extends ChangeNotifier {
       _likedSongsVaultCount++;
     }
     notifyListeners();
+    _syncMusicNotification();
   }
 
   bool _addSongKeyToLibraryInternal(String key) {
@@ -883,6 +1118,7 @@ class DundaStateController extends ChangeNotifier {
   // ---------------------------------------------------------------------------
   final Set<String> _followedArtists = {};
   int _totalArtistsSupported = 14;
+  bool _isSignedIn = false;
   String _userName = 'Chileshe Mwewa';
   String _userHandle = '@chileshe_beats';
   String _userEmail = 'chileshe.mwewa@dunda.fm';
@@ -893,12 +1129,12 @@ class DundaStateController extends ChangeNotifier {
   String _activePassExpiry = '3 Days, 14 Hours';
   double _activePassRemainingFraction = 0.58;
   String _sleepTimerLabel = 'Off';
-  String _eqPreset = 'Zed Bass';
-  bool _busBassBoost = true;
-  ThemeMode _themeMode = ThemeMode.system;
+  ThemeMode _themeMode = ThemeMode.dark;
 
   bool isArtistFollowed(String artistName) =>
       _followedArtists.contains(artistName);
+  bool get isSignedIn => _isSignedIn;
+  bool get hasAccount => _isSignedIn;
   int get totalArtistsSupported => _totalArtistsSupported;
   String get userName => _userName;
   String get userHandle => _userHandle;
@@ -910,8 +1146,6 @@ class DundaStateController extends ChangeNotifier {
   String get activePassExpiry => _activePassExpiry;
   double get activePassRemainingFraction => _activePassRemainingFraction;
   String get sleepTimerLabel => _sleepTimerLabel;
-  String get eqPreset => _eqPreset;
-  bool get busBassBoost => _busBassBoost;
   ThemeMode get themeMode => _themeMode;
 
   void setSleepTimer(String label) {
@@ -919,20 +1153,128 @@ class DundaStateController extends ChangeNotifier {
     notifyListeners();
   }
 
-  void setEqPreset(String preset) {
-    _eqPreset = preset;
-    notifyListeners();
-  }
-
-  void toggleBusBassBoost() {
-    _busBassBoost = !_busBassBoost;
-    notifyListeners();
-  }
-
   void setThemeMode(ThemeMode mode) {
     if (_themeMode == mode) return;
     _themeMode = mode;
     notifyListeners();
+  }
+
+  void signIn({String? identifier, String? providerLabel}) {
+    _isSignedIn = true;
+    final clean = (identifier ?? '').trim();
+    if (clean.isNotEmpty) {
+      final isEmail = clean.contains('@') && !clean.startsWith('@');
+      final isPhone = RegExp(r'[0-9]{6,}').hasMatch(clean);
+      if (isEmail) {
+        _userEmail = clean;
+        final localPart = clean.split('@').first;
+        if (localPart.isNotEmpty) {
+          _userHandle = '@${localPart.toLowerCase()}';
+        }
+      } else if (isPhone) {
+        _userPhone = clean.startsWith('+') ? clean : '+260 $clean';
+      } else if (clean.startsWith('@')) {
+        _userHandle = clean;
+      } else {
+        _userName = clean;
+      }
+    } else if (providerLabel != null && providerLabel.trim().isNotEmpty) {
+      _userName = 'Dunda Listener';
+      _userBio = 'Signed in via $providerLabel';
+    }
+    notifyListeners();
+  }
+
+  void registerAccount({
+    required String fullName,
+    required String mobile,
+  }) {
+    _isSignedIn = true;
+    final trimmedName = fullName.trim();
+    final trimmedMobile = mobile.trim();
+    if (trimmedName.isNotEmpty) {
+      _userName = trimmedName;
+      final slug = trimmedName
+          .toLowerCase()
+          .replaceAll(RegExp(r'[^a-z0-9]+'), '_')
+          .replaceAll(RegExp(r'^_+|_+$'), '');
+      if (slug.isNotEmpty) {
+        _userHandle = '@$slug';
+      }
+    }
+    if (trimmedMobile.isNotEmpty) {
+      _userPhone =
+          trimmedMobile.startsWith('+') ? trimmedMobile : '+260 $trimmedMobile';
+    }
+    notifyListeners();
+  }
+
+  void signOut() {
+    FirebaseAuthService.instance.clearSession();
+    _isSignedIn = false;
+    notifyListeners();
+  }
+
+  /// Authenticates against Firebase Auth ONLY (`dunda-music-63832`) when signing
+  /// in with an email + password outside test harness runs, leaving all data on Cloudflare.
+  Future<String?> authenticateWithFirebase({
+    required String identifier,
+    required String password,
+    FirebaseAuthService? authService,
+  }) async {
+    final clean = identifier.trim();
+    if (clean.contains('@') &&
+        !clean.startsWith('@') &&
+        (authService != null || !isFlutterTestEnv)) {
+      try {
+        final session =
+            await (authService ?? FirebaseAuthService.instance)
+                .signInWithEmailAndPassword(
+          email: clean,
+          password: password,
+        );
+        signIn(identifier: session.email);
+        if (session.displayName.trim().isNotEmpty) {
+          _userName = session.displayName.trim();
+          notifyListeners();
+        }
+        return null;
+      } on FirebaseAuthException catch (e) {
+        return e.message;
+      } catch (e) {
+        return 'Sign-in failed. Check your connection and try again.';
+      }
+    }
+    signIn(identifier: clean);
+    return null;
+  }
+
+  Future<String?> registerWithFirebase({
+    required String fullName,
+    required String mobileOrEmail,
+    required String password,
+    FirebaseAuthService? authService,
+  }) async {
+    final cleanContact = mobileOrEmail.trim();
+    final firebaseEmail = cleanContact.contains('@')
+        ? cleanContact
+        : '${cleanContact.replaceAll(RegExp(r'[^0-9a-zA-Z]'), '')}@phone.dundamusic.app';
+    if (authService != null || !isFlutterTestEnv) {
+      try {
+        await (authService ?? FirebaseAuthService.instance)
+            .signUpWithEmailAndPassword(
+          email: firebaseEmail,
+          password: password,
+          displayName: fullName.trim(),
+        );
+      } on FirebaseAuthException catch (e) {
+        return e.message;
+      } catch (_) {
+        // Proceed with local state if offline on mobile registration.
+      }
+    }
+    registerAccount(fullName: fullName, mobile: mobileOrEmail);
+    return null;
   }
 
   void updateUserProfile({
@@ -989,6 +1331,7 @@ class DundaStateController extends ChangeNotifier {
     _savedAlbumIds = Set<String>.from(_defaultSavedAlbumIds);
     _savedPlaylistIds = Set<String>.from(_defaultSavedPlaylistIds);
     _savedPodcastIds = Set<String>.from(_defaultSavedPodcastIds);
+    _customSavedPodcasts.clear();
     _downloadedSongKeys = <String>{};
     _downloadedAlbumIds = <String>{};
     _downloadedPlaylistIds = <String>{};
@@ -1005,6 +1348,7 @@ class DundaStateController extends ChangeNotifier {
     _autoCacheOnWifi = true;
     _followedArtists.clear();
     _totalArtistsSupported = 14;
+    _isSignedIn = false;
     _userName = 'Chileshe Mwewa';
     _userHandle = '@chileshe_beats';
     _userEmail = 'chileshe.mwewa@dunda.fm';
@@ -1016,10 +1360,10 @@ class DundaStateController extends ChangeNotifier {
     _activePassRemainingFraction = 0.58;
     _customPlaylists.clear();
     _playlistTrackOverrides.clear();
+    _externalTrackItems?.clear();
+    _hasLoadedSpotifyFeed = false;
     _sleepTimerLabel = 'Off';
-    _eqPreset = 'Zed Bass';
-    _busBassBoost = true;
-    _themeMode = ThemeMode.system;
+    _themeMode = ThemeMode.dark;
     notifyListeners();
   }
 }

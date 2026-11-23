@@ -1,6 +1,7 @@
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import '../main.dart';
+import '../state/dunda_state_controller.dart';
 
 class _Step3GenreChipModel {
   final String label;
@@ -169,7 +170,7 @@ class _DundaVibeStep3ScreenState extends State<DundaVibeStep3Screen> {
     final bottomPadding = mediaQuery.padding.bottom;
 
     return Scaffold(
-      backgroundColor: DundaColors.surface,
+      backgroundColor: DundaPalette.of(context).surface,
       body: Stack(
         children: [
           // Main Scrollable Area (`flex flex-col flex-1 w-full bg-surface pt-safe pb-safe` -> `pb-32`)
@@ -951,7 +952,7 @@ class _DundaVibeStep3ScreenState extends State<DundaVibeStep3Screen> {
                   child: PressableScaleButton(
                     pressedScale: 0.95,
                     onTap: () {
-                      Navigator.of(context).pushReplacementNamed('/home');
+                      DundaStateController.instance.signIn();
                       Navigator.of(context)
                           .pushNamedAndRemoveUntil('/home', (route) => false);
                     },

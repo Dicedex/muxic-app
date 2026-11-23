@@ -46,14 +46,14 @@ class SwipeableSongRow extends StatelessWidget {
           children: [
             const Icon(
               Icons.queue_music_rounded,
-              color: DundaColors.primary,
+              color: DundaColors.onPrimary,
               size: 22,
             ),
             const SizedBox(width: 8),
             Text(
               'Add to Queue',
               style: DundaTypography.labelMd(
-                color: DundaColors.primary,
+                color: DundaColors.onPrimary,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -78,9 +78,7 @@ class SwipeableSongRow extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             Icon(
-              isInLibrary
-                  ? Icons.remove_circle_outline_rounded
-                  : Icons.add_circle_outline_rounded,
+              isInLibrary ? Icons.remove_rounded : Icons.add_rounded,
               color: isInLibrary ? Colors.white : DundaColors.secondary,
               size: 22,
             ),

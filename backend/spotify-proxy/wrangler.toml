@@ -1,0 +1,6 @@
+name = "dunda-spotify-proxy"
+main = "worker.mjs"
+compatibility_date = "2025-01-01"
+
+[vars]
+SPOTIFY_REDIRECT_URI = "https://dunda-spotify-proxy.support-dunda.workers.dev/spotify/auth/callback"

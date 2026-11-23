@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import '../main.dart';
+import '../state/dunda_state_controller.dart';
 import '../widgets/dunda_motion.dart';
 import 'podcast_player_screen.dart';
 
@@ -215,7 +216,7 @@ class _DundaPodcastShowScreenState extends State<DundaPodcastShowScreen> {
     final featured = _episodes.first;
 
     return Scaffold(
-      backgroundColor: DundaColors.surface,
+      backgroundColor: DundaPalette.of(context).surface,
       body: Stack(
         children: [
           CustomScrollView(
@@ -349,6 +350,18 @@ class _DundaPodcastShowScreenState extends State<DundaPodcastShowScreen> {
                   IconButton(
                     onPressed: () {
                       setState(() => _isBookmarked = !_isBookmarked);
+                      DundaStateController.instance.toggleSavePodcast(
+                        widget.showTitle.toLowerCase().replaceAll(' ', '_'),
+                        customItem: DundaLibraryPodcastItem(
+                          id: widget.showTitle.toLowerCase().replaceAll(' ', '_'),
+                          title: widget.showTitle,
+                          hostOrShow: widget.hostName,
+                          category: widget.category,
+                          durationLabel: 'Podcast Show',
+                          imageUrl: widget.imageUrl,
+                          isEpisode: false,
+                        ),
+                      );
                       _showFeedback(
                         _isBookmarked
                             ? 'Show bookmarked'
@@ -356,9 +369,7 @@ class _DundaPodcastShowScreenState extends State<DundaPodcastShowScreen> {
                       );
                     },
                     icon: Icon(
-                      _isBookmarked
-                          ? Icons.bookmark_rounded
-                          : Icons.bookmark_border_rounded,
+                      _isBookmarked ? Icons.check_rounded : Icons.add_rounded,
                       color: _isBookmarked
                           ? DundaColors.primary
                           : DundaColors.onSurfaceVariant,
@@ -628,8 +639,8 @@ class _DundaPodcastShowScreenState extends State<DundaPodcastShowScreen> {
                     children: [
                       Icon(
                         _isSubscribed
-                            ? Icons.check_circle_rounded
-                            : Icons.add_circle_outline_rounded,
+                            ? Icons.check_rounded
+                            : Icons.add_rounded,
                         size: 20,
                         color: _isSubscribed
                             ? DundaColors.onPrimaryContainer
@@ -1523,8 +1534,8 @@ class _DundaPodcastShowScreenState extends State<DundaPodcastShowScreen> {
                           padding: const EdgeInsets.all(6),
                           child: Icon(
                             _isBookmarked
-                                ? Icons.check_circle_rounded
-                                : Icons.add_circle_outline_rounded,
+                                ? Icons.check_rounded
+                                : Icons.add_rounded,
                             color: _isBookmarked
                                 ? DundaColors.secondary
                                 : DundaColors.onSurface,
